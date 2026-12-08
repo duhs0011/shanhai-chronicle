@@ -170,46 +170,62 @@ dialog a { color: var(--accent-dark); }
   .location-section, .legend-section { padding-left: 13px; padding-right: 13px; }
   .tick.extra { display: none; }
 }
-@media (max-width: 680px) {
-  .top-inner { min-height: 56px; }
+@media (max-width: 680px), (max-width: 950px) and (max-height: 480px) {
+  .top-inner { min-height: 52px; padding-inline: 12px; }
   .brand { font-size: 21px; }
   .seal { width: 30px; height: 30px; }
-  main { padding-top: 14px; }
+  .source-button { min-height: 44px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 10px 20px; }
   .intro { margin-bottom: 12px; }
   .intro p { font-size: .875rem; }
-  main { display: grid; }
   .intro { grid-row: 1; }
-  .timeline { grid-row: 2; margin: 0 0 10px; padding: 9px 10px 8px; }
+  .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px; grid-row: 2; min-width: 0; margin: 0 0 8px; padding: 8px; }
   .atlas { grid-row: 3; grid-template-columns: minmax(0, 1fr); }
-  .timeline-top { gap: 4px 11px; flex-wrap: wrap; margin-bottom: 4px; }
-  .timeline h2 { font-size: .75rem; margin: 0; }
+  .timeline-top { grid-column: 1 / -1; gap: 4px 8px; margin: 0; }
+  .timeline h2 { flex-basis: 100%; font-size: .75rem; margin: 0; }
   #active-year { font-size: 1.18rem; }
   .year-header { column-gap: 6px; }
   .year-form label { display: none; }
-  .year-form input { height: 27px; width: 62px; padding: 0 4px; }
-  .year-form button { height: 27px; }
-  .timeline-controls { gap: 9px; }
-  .playback button { width: 27px; height: 29px; }
-  .playback svg { width: 13px; height: 13px; }
-  .periods { margin: 0; padding-top: 3px; flex-wrap: nowrap; overflow: auto; scrollbar-width: thin; }
-  .periods button { padding: 3px 6px; }
-  .map { height: clamp(310px, 70vw, 440px); min-height: 0; }
+  .year-form input { height: 44px; width: 66px; padding: 0 4px; font-size: 1rem; }
+  .year-form button { height: 44px; min-width: 44px; }
+  #year-error { top: 49px; max-width: calc(100vw - 36px); width: max-content; white-space: normal; }
+  .timeline-controls { display: contents; }
+  .range-wrap { grid-column: 1 / -1; grid-row: 2; }
+  #year-slider { height: 40px; }
+  #year-slider::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  #year-slider::-moz-range-thumb { width: 18px; height: 18px; }
+  .ticks { height: 13px; }
+  .playback { grid-row: 3; }
+  .playback button { width: 44px; height: 44px; }
+  .periods { grid-row: 3; margin: 0; padding: 0 3px; align-items: center; flex-wrap: nowrap; overflow-x: auto; border-top: 0; border-left: 1px solid var(--rule); scrollbar-width: thin; }
+  .periods button { min-height: 44px; padding-inline: 9px; }
+  .map { --toolbar-height: 55px; height: clamp(355px, 55vh, 560px); height: clamp(355px, 55svh, 560px); min-height: 0; }
+  .map canvas { height: calc(100% - var(--toolbar-height)); }
   .map-caption { top: 9px; left: 9px; font-size: .71875rem; padding: 4px 7px; gap: 5px; }
   .historical-key { top: 40px; left: 9px; gap: 8px; padding: 3px 7px; }
   .compass { top: 10px; right: 12px; }
-  .map-controls { right: 8px; bottom: 29px; gap: 5px; }
-  .map-group button, .city-toggle { width: 34px; }
-  .map-group button { height: 33px; }
-  .city-toggle { min-height: 37px; }
-  .map-scale { left: 9px; bottom: 9px; }
-  .map-disclaimer { right: 8px; bottom: 6px; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: auto; min-height: 140px; border-left: 0; border-top: 1px solid var(--line); }
-  .location-section { border-bottom: 0; border-right: 1px solid var(--rule); }
-  .legend-section { max-height: 220px; }
+  .map-controls { display: flex; align-items: center; justify-content: space-between; inset: auto 0 0; height: var(--toolbar-height); gap: 4px; padding-inline: 7px; border-top: 1px solid var(--line); background: var(--paper); }
+  .map-group { display: flex; box-shadow: none; }
+  .map-group button, .city-toggle { width: 44px; height: 44px; min-height: 44px; }
+  .map-group button + button { border-top: 0; border-left: 1px solid var(--rule); }
+  .city-toggle { box-shadow: none; }
+  .map-scale { left: 9px; bottom: calc(var(--toolbar-height) + 9px); }
+  .map-disclaimer { right: 8px; bottom: calc(var(--toolbar-height) + 6px); }
+  .panel { height: auto; border-left: 0; border-top: 1px solid var(--line); }
+  .location-section, .legend-section { padding: 10px 12px; }
+  .location-summary { min-height: 0; margin-top: 2px; }
+  .location-history:not(:empty) { margin-top: 6px; }
+  .history-button, .clear-location { min-height: 44px; }
+  .clear-location { width: 44px; }
+  .legend-section { overflow: visible; }
+  .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 6px; }
+  .legend-sub, .legend-none { grid-column: 1 / -1; }
 }
-@media (max-width: 360px) {
-  .panel { grid-template-columns: minmax(0, 1fr); }
-  .location-section { border-right: 0; border-bottom: 1px solid var(--rule); }
+@media (max-width: 400px) {
+  .tick.near-start { display: none; }
+}
+@media (max-width: 950px) and (max-height: 480px) {
+  .map { height: 330px; }
 }
 
 </style>
@@ -1084,7 +1100,7 @@ const create = (tag, className, value) => {
   return el;
 };
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const [MIN_YEAR, MAX_YEAR] = [ATLAS.slices[0][0], ATLAS.slices.at(-1)[1]];
+const [MIN_YEAR, MAX_YEAR] = [ATLAS.slices[0][0], ATLAS.slices[ATLAS.slices.length - 1][1]];
 const numberOfSteps = MAX_YEAR - MIN_YEAR - 1;
 const indexFor = (year) => year - MIN_YEAR - (year > 0 ? 1 : 0);
 const yearFor = (index) => MIN_YEAR + index + (index >= -MIN_YEAR ? 1 : 0);
@@ -1133,7 +1149,7 @@ const digits = new Map([...alphabet].map((c, i) => [c,i]));
 const ringCache = new Map();
 const featureCache = new Map();
 const mass = (ring) => ring.reduce((area, a, i) => {
-  const b = ring.at(i - 1);
+  const b = ring[i === 0 ? ring.length - 1 : i - 1];
   return area + b[0] * a[1] - a[0] * b[1];
 }, 0) / 2;
 
@@ -1249,12 +1265,14 @@ function resetView() {
 function resizeMap() {
   const box = canvas.getBoundingClientRect();
   if (!box.width || !box.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (view.width === box.width && view.height === box.height && view.dpr === dpr) return;
   view.width = box.width;
   view.height = box.height;
-  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.dpr = dpr;
   canvas.width = Math.round(box.width * view.dpr);
   canvas.height = Math.round(box.height * view.dpr);
-  scheduleMap();
+  drawMap();
 }
 function zoomAt(factor, x = view.width / 2, y = view.height / 2) {
   const [lon, lat] = unproject(x, y);
@@ -1367,18 +1385,54 @@ function refreshHistoricalCities() {
     state.selected = {lon,lat};
   }
 }
-function drawHistoricalCities(claim, wide) {
+function visibleHistoricalMarkers() {
   const chosen = state.selected;
-  const places = state.historicalCities
-    .filter((city) => !state.highlighted || city.polity === state.highlighted)
-    .sort((a,b) => (b === chosen) - (a === chosen) || isCapital(b) - isCapital(a));
-  const markers = [];
-  for (const city of places) {
+  const candidates = [];
+  let selectedMarker;
+  let nearestDistance = 14;
+  const chosenPoint = chosen?.name && !chosen.polity ? project(chosen.lon,chosen.lat) : null;
+  for (const city of state.historicalCities) {
+    if (state.highlighted && city.polity !== state.highlighted) continue;
     const [x,y] = project(city.lon,city.lat);
     if (x < 8 || y < 8 || x > view.width - 8 || y > view.height - 8) continue;
-    if (markers.some((marker) => Math.hypot(x - marker.x,y - marker.y) < 10)) continue;
+    const marker = {x,y,city,radius:isCapital(city) ? 7 : 5};
+    candidates.push(marker);
+    if (city === chosen) selectedMarker = marker;
+    else if (chosenPoint && Math.hypot(chosen.lon - city.lon,chosen.lat - city.lat) < .3) {
+      const distance = Math.hypot(chosenPoint[0] - x,chosenPoint[1] - y);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        selectedMarker = marker;
+      }
+    }
+  }
+  if (selectedMarker) {
+    selectedMarker.selected = true;
+    selectedMarker.radius = 12;
+  }
+  candidates.sort((a,b) => b.radius - a.radius);
+  const markers = [];
+  for (const candidate of candidates) {
+    const crowded = markers.some(other => Math.hypot(candidate.x - other.x,candidate.y - other.y) < candidate.radius + other.radius + 1);
+    if (!crowded) markers.push(candidate);
+  }
+  return markers;
+}
+function drawSelectionRing(x,y,radius) {
+  ctx.beginPath();
+  ctx.arc(x,y,radius,0,Math.PI * 2);
+  ctx.strokeStyle = '#fff9e8';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.strokeStyle = '#983d2d';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+function drawHistoricalCities(markers, claim, wide) {
+  for (const marker of markers) {
+    const {x,y,city} = marker;
     const capital = isCapital(city);
-    const selected = chosen === city;
+    const selected = state.selected === city;
     const radius = capital ? 6.5 : 4.4;
     const color = capital ? '#70490c' : '#5f334d';
     ctx.beginPath();
@@ -1394,20 +1448,20 @@ function drawHistoricalCities(claim, wide) {
     ctx.closePath();
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#fff9e8';
-    ctx.lineWidth = selected ? 6 : 4;
+    ctx.lineWidth = 4;
     ctx.stroke();
     ctx.fillStyle = capital ? '#f5d77c' : '#8a5474';
     ctx.fill();
     ctx.strokeStyle = color;
-    ctx.lineWidth = selected ? 1.8 : 1;
+    ctx.lineWidth = 1;
     ctx.stroke();
+    if (marker.selected) drawSelectionRing(x,y,10.5);
 
-    const marker = {x,y,city};
-    markers.push(marker);
     ctx.textAlign = 'left';
     ctx.font = `${capital || selected ? 700 : 600} ${wide ? 12 : 11}px -apple-system, "PingFang SC", sans-serif`;
     const width = ctx.measureText(city.name).width + 6;
-    const options = [[x + 8,y - 8],[x - width - 8,y - 8],[x - width / 2,y + 7],[x - width / 2,y - 21]];
+    const gap = marker.radius + 1;
+    const options = [[x + gap,y - 8],[x - width - gap,y - 8],[x - width / 2,y + gap],[x - width / 2,y - gap - 15]];
     for (const [left,top] of options) {
       if (!claim(left,top,width,15)) continue;
       paintLabel(city.name,left + 3,top + 7.5,color,'#fff9e8',3.4);
@@ -1415,13 +1469,14 @@ function drawHistoricalCities(claim, wide) {
       break;
     }
   }
-  return markers;
 }
 function drawLabels() {
-  const boxes = [];
   ctx.textBaseline = 'middle';
   const wide = view.width > 570;
   const active = state.selected;
+  const historicalMarkers = state.showHistoricalCities ? visibleHistoricalMarkers() : [];
+  const boxes = historicalMarkers.map(({x,y,radius}) => ({x:x-radius, y:y-radius, width:2*radius, height:2*radius}));
+  const selectedMarker = historicalMarkers.find(marker => marker.selected);
   function claim(x, y, width, height) {
     if (x < 7 || y < 8 || x + width > view.width - 7 || y + height > view.height - 6) return false;
     if (boxes.some((b) => x < b.x + b.width && x + width > b.x && y < b.y + b.height && y + height > b.y)) return false;
@@ -1434,27 +1489,43 @@ function drawLabels() {
     const name = active.name || '所选地点';
     ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
     const width = ctx.measureText(name).width + 22;
-    const right = x < view.width - width - 53;
-    const left = right ? x + 12 : x - width - 12;
-    claim(left - 3, y - 15, width + 6, 29);
-    ctx.fillStyle = '#fffdf2';
-    ctx.strokeStyle = '#983d2d';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x,y,6.5,0,Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#983d2d';
-    ctx.beginPath();
-    ctx.arc(x,y,2.75,0,Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(left,y - 12,width,24,5);
-    ctx.fillStyle = '#8c372b';
-    ctx.fill();
-    ctx.fillStyle = '#fff8eb';
-    ctx.textAlign = 'center';
-    ctx.fillText(name,left + width / 2,y);
+    const anchorX = selectedMarker?.x ?? x;
+    const anchorY = selectedMarker?.y ?? y;
+    const gap = selectedMarker ? 16 : 12;
+    const right = anchorX + gap;
+    const left = anchorX - width - gap;
+    const sides = right + width < view.width - 48 ? [right,left] : [left,right];
+    const center = anchorX - width / 2;
+    const options = [0,-26,26,-52,52,-78,78].flatMap(dy =>
+      (dy ? [center,...sides] : sides).map(x => [x,anchorY + dy]));
+    const onScreen = anchorX >= 0 && anchorY >= 0 && anchorX <= view.width && anchorY <= view.height;
+    const label = onScreen && options.find(([x,y]) => claim(x - 3,y - 14,width + 6,28));
+    if (label && label[1] !== anchorY) {
+      ctx.beginPath();
+      ctx.moveTo(anchorX,anchorY);
+      ctx.lineTo(clamp(anchorX,label[0],label[0] + width),clamp(anchorY,label[1] - 12,label[1] + 12));
+      ctx.strokeStyle = '#983d2d';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    if (!selectedMarker) {
+      ctx.fillStyle = '#983d2d';
+      ctx.beginPath();
+      ctx.arc(x,y,2.75,0,Math.PI * 2);
+      ctx.fill();
+      drawSelectionRing(x,y,6.5);
+    }
+    if (label) {
+      const [labelX,labelY] = label;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(labelX,labelY - 12,width,24,5);
+      else ctx.rect(labelX,labelY - 12,width,24);
+      ctx.fillStyle = '#8c372b';
+      ctx.fill();
+      ctx.fillStyle = '#fff8eb';
+      ctx.textAlign = 'center';
+      ctx.fillText(name,labelX + width / 2,labelY);
+    }
     if (active.name) cityMarkers.push({ x, y, city: active });
   }
 
@@ -1473,7 +1544,7 @@ function drawLabels() {
     paintLabel(f.title,x,y,muted ? '#576353' : '#2e3e33',muted ? '#f9f5e692' : '#fff9e5a6',wide ? 3 : 2);
   }
 
-  const historicalMarkers = state.showHistoricalCities ? drawHistoricalCities(claim,wide) : [];
+  drawHistoricalCities(historicalMarkers,claim,wide);
   cityMarkers.push(...historicalMarkers);
   if (state.showCities || state.cityControlMarkers.length) {
     const maxPriority = wide ? (view.zoom > 1.45 ? 3 : 2) : view.zoom > 1.6 ? 2 : 1;
@@ -1523,7 +1594,11 @@ function regimeAt(location, layer, year = state.year) {
   return controlAtCity(location,year) ?? featureAt(location.lon, location.lat, layer);
 }
 function historicName(city, year) {
-  return city.names?.findLast(([from]) => year >= from)?.[1] || '';
+  const names = city.names || [];
+  for (let i = names.length - 1; i >= 0; i--) {
+    if (year >= names[i][0]) return names[i][1];
+  }
+  return '';
 }
 function renderLocation() {
   const info = $('location-summary');
@@ -1625,16 +1700,18 @@ $('legend').addEventListener('click', (event) => {
 
 const slider = $('year-slider');
 slider.max = numberOfSteps;
+const periods = $('periods');
 const periodButtons = dynasties.map((dynasty) => {
   const button = create('button','',dynasty.name);
   button.type = 'button';
   button.title = `跳到${yearRange(dynasty.from,dynasty.to)}`;
   button.addEventListener('click', () => jumpTo(dynasty.sample));
-  $('periods').append(button);
+  periods.append(button);
   return button;
 });
 for (const year of [MIN_YEAR,1,400,800,1200,1600,MAX_YEAR]) {
   const tick = create('span','tick',shortYear(year));
+  if (year === 1) tick.classList.add('near-start');
   if ([400,1600].includes(year)) tick.classList.add('extra');
   tick.style.left = `${indexFor(year) / numberOfSteps * 100}%`;
   $('ticks').append(tick);
@@ -1642,6 +1719,7 @@ for (const year of [MIN_YEAR,1,400,800,1200,1600,MAX_YEAR]) {
 
 function changeYear(year) {
   const previousYear = state.year;
+  const previousPeriod = ranges[state.sliceIndex]?.dynasty;
   state.year = year;
   const index = sliceIndexFor(year);
   const range = ranges[index];
@@ -1663,6 +1741,7 @@ function changeYear(year) {
     $('legend').parentElement.scrollTop = 0;
     $('slice-range').textContent = year === 1945 ? '1945年末 · 抗战胜利后' : yearRange(range.from,range.to);
     for (const [i, button] of periodButtons.entries()) button.setAttribute('aria-current',String(i === range.dynasty));
+    if (previousPeriod !== range.dynasty) revealCurrentPeriod();
     renderLegend();
     hideTooltip();
     scheduleMap();
@@ -1678,6 +1757,15 @@ function changeYear(year) {
     scheduleMap();
   }
   renderLocation();
+}
+
+function revealCurrentPeriod() {
+  if (periods.scrollWidth <= periods.clientWidth) return;
+  const current = periodButtons[ranges[state.sliceIndex].dynasty].getBoundingClientRect();
+  const rail = periods.getBoundingClientRect();
+  if (current.left < rail.left || current.right > rail.right) {
+    periods.scrollLeft += current.left - rail.left - (rail.width - current.width) / 2;
+  }
 }
 
 function updatePlayButton(playing) {
@@ -1914,7 +2002,18 @@ $('sources').addEventListener('click',(event) => {
 document.addEventListener('visibilitychange',() => { if (document.hidden) stopPlaying(); });
 
 changeYear(state.year);
+const narrowLayout = window.matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
+const timeline = $('timeline-title').closest('section');
+const atlas = $('map').closest('section');
+function orderPageSections() {
+  if (narrowLayout.matches) atlas.before(timeline);
+  else atlas.after(timeline);
+  revealCurrentPeriod();
+}
+narrowLayout.addEventListener('change',orderPageSections);
+orderPageSections();
 new ResizeObserver(resizeMap).observe($('map'));
+new ResizeObserver(revealCurrentPeriod).observe(periods);
 resizeMap();
 
 </script>
