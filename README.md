@@ -1,5 +1,7 @@
 # 山河纪 · 中国历史地图
 
+[访问 GitHub Pages](https://duhs0011.github.io/shanhai-chronicle/)
+
 从公元前 403 年到公元 1945 年，拖动时间轴查看政权变化。点击地图或搜索城市，可以看到对应年份的归属和政权纪年。1945 年显示抗战胜利后的年末形势。
 
 双击 `index.html` 就能离线使用。通过 GitHub Pages 部署时，在 **Settings → Pages** 选择 **Deploy from a branch**，使用 `main` 分支的 `/ (root)` 目录。
