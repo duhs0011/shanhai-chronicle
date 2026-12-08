@@ -1,0 +1,15 @@
+.site-header { border-bottom: 1px solid #dfded5; background: #fbfaf5; }
+.site-head { max-width: 1580px; min-height: 63px; margin: 0 auto; padding: 0 clamp(16px, 3.45vw, 56px); display: grid; grid-template-columns: minmax(max-content, 1fr) max-content minmax(max-content, 1fr); align-items: center; gap: 10px; }
+.site-brand { display: inline-flex; justify-self: start; align-items: center; gap: 9px; color: #28332a; text-decoration: none; white-space: nowrap; font: 700 22px/1 "Songti SC", SimSun, serif; letter-spacing: .1em; }
+.site-seal { display: grid; width: 32px; height: 32px; place-items: center; color: #fff7e8; background: #963e31; border-radius: 6px; letter-spacing: 0; font-size: 20px; }
+.site-nav { display: flex; min-width: 0; gap: 2px; padding: 3px; border: 1px solid #e6e2d6; border-radius: 8px; background: #f1efe5; }
+.site-nav a { display: grid; place-items: center; min-height: 36px; padding: 3px 11px; border-radius: 5px; color: #505b52; font-size: .875rem; text-decoration: none; white-space: nowrap; }
+.site-nav a:hover { background: #f8f6ed; color: #78352b; }
+.site-nav a[aria-current="page"] { background: #fffdf4; color: #78352b; box-shadow: 0 1px 2px #3e262016; font-weight: 650; }
+.site-head > .source-button { justify-self: end; white-space: nowrap; }
+@media (max-width: 540px) {
+  .site-head { min-height: 0; padding: 7px 10px 8px; grid-template-columns: 1fr max-content; gap: 5px; }
+  .site-nav { grid-row: 2; grid-column: 1 / -1; }
+  .site-nav a { flex: 1 0 auto; min-height: 39px; }
+  .site-head > .source-button { grid-row: 1; grid-column: 2; min-height: 39px; }
+}
