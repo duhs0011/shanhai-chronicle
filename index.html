@@ -50,7 +50,7 @@ h1 { font: 700 clamp(32px, 3.2vw, 49px)/1.14 var(--serif); letter-spacing: .055e
 .map canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .map canvas:focus-visible { outline-offset: -3px; }
 .map canvas.dragging { cursor: grabbing; }
-.map canvas.over-feature { cursor: crosshair; }
+.map canvas.over-city { cursor: pointer; }
 .map-caption { position: absolute; top: 15px; left: 15px; display: flex; gap: 9px; align-items: center; max-width: calc(100% - 68px); padding: 6px 10px; border: 1px solid #e2dfd2; border-radius: 6px; background: #fdfbf1f2; font-size: .8125rem; box-shadow: 0 1px 5px #273b2b0e; pointer-events: none; white-space: nowrap; }
 .map-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; flex: none; }
 #map-period { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
@@ -60,15 +60,15 @@ h1 { font: 700 clamp(32px, 3.2vw, 49px)/1.14 var(--serif); letter-spacing: .055e
 .compass svg { width: 22px; height: 29px; }
 .compass-fill { fill: currentColor; }
 .map-controls { position: absolute; right: 14px; bottom: 33px; display: grid; justify-items: end; gap: 8px; }
+.map-layers { display: grid; justify-items: end; gap: 8px; }
 .map-group { display: grid; overflow: hidden; border: 1px solid #d8d8cd; border-radius: 7px; box-shadow: 0 1px 5px #243a2930; }
 .map-group button, .city-toggle { width: 39px; height: 39px; display: grid; place-items: center; border: 0; background: #fffef5; color: #354a42; }
 .map-group button + button { border-top: 1px solid #e8e7db; }
 .map-group button:hover, .city-toggle:hover { background: #f2efe3; }
 .map-group button:focus-visible { outline-offset: -3px; }
-.city-toggle { height: auto; min-height: 47px; padding: 4px 0; border-radius: 7px; border: 1px solid #d8d8cd; font-size: .6875rem; box-shadow: 0 1px 5px #243a2930; }
+.city-toggle { width: max-content; min-width: 44px; height: auto; min-height: 47px; padding: 4px 7px; border-radius: 7px; border: 1px solid #d8d8cd; font-size: .6875rem; box-shadow: 0 1px 5px #243a2930; }
 .city-toggle[aria-pressed="true"] { color: var(--accent-dark); }
 .city-toggle svg { height: 16px; width: 16px; }
-.city-toggle.historical-toggle { width: max-content; padding-inline: 7px; }
 .historical-toggle[aria-pressed="true"] { color: #6c480e; border-color: #a97d31; background: #f9e8b9; }
 .historical-key { position: absolute; top: 54px; left: 15px; display: flex; align-items: center; gap: 12px; padding: 4px 9px; border: 1px solid #e2dfd2; border-radius: 6px; background: #fdfbf1f2; font-size: .75rem; pointer-events: none; }
 .historical-key span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -82,29 +82,10 @@ h1 { font: 700 clamp(32px, 3.2vw, 49px)/1.14 var(--serif); letter-spacing: .055e
 .map-disclaimer { position: absolute; bottom: 10px; right: 13px; background: #fffef2cf; color: #4b5950; padding: 1px 5px; border-radius: 3px; font-size: .6875rem; pointer-events: none; }
 .map-tooltip { position: absolute; z-index: 3; padding: 4px 9px; border: 1px solid #e4dfd4; border-radius: 5px; box-shadow: 0 3px 10px #2a38241a; max-width: 155px; background: var(--paper); font-size: .8125rem; pointer-events: none; }
 
-.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: clamp(460px, calc(100vh - 354px), 760px); border-left: 1px solid #d9d9ce; }
-.location-section { flex: none; padding: 17px 17px 14px; border-bottom: 1px solid var(--rule); }
-.section-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 23px; }
-.section-label h2 { display: flex; gap: 7px; align-items: center; font-size: .875rem; font-weight: 650; color: #495850; }
-.section-label svg { width: 17px; height: 17px; }
-.clear-location { display: grid; place-items: center; width: 25px; height: 25px; border: 0; border-radius: 4px; color: var(--muted); }
-.clear-location:hover { background: var(--rule); }
-.location-summary { min-height: 68px; margin-top: 8px; }
-.location-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 9px; }
-.location-title h3 { margin: 0; font: 700 1.72rem/1.2 var(--serif); letter-spacing: .05em; }
-.location-title small { font-size: .75rem; color: var(--muted); }
-.location-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; color: var(--muted); font-size: .8125rem; margin-top: 7px; }
-.regime-pill { display: inline-flex; gap: 6px; align-items: center; color: #36413a; background: #efeee6; border-radius: 4px; padding: 2px 7px; font-weight: 650; font-size: .8125rem; }
-.historical-role { color: #633850; font-weight: 650; }
-.historical-role.is-capital { color: #714b0d; }
+.panel { min-width: 0; min-height: 0; height: clamp(460px, calc(100vh - 354px), 760px); border-left: 1px solid #d9d9ce; overflow: auto; padding: 14px 17px; scrollbar-width: thin; scrollbar-color: #d4d7ca transparent; }
+.panel h2 { display: flex; gap: 7px; align-items: center; min-height: 23px; margin-bottom: 5px; font-size: .875rem; font-weight: 650; color: #495850; }
+.panel h2 svg { width: 17px; height: 17px; }
 .swatch { display: block; width: 11px; height: 11px; border: 1px solid #24322234; border-radius: 2px; background: var(--swatch, #f4efdc); flex: none; }
-.empty-location { color: var(--muted); font-size: .875rem; padding: 9px 0; }
-.location-history { display: flex; flex-wrap: wrap; gap: 5px; }
-.history-button { display: inline-flex; gap: 5px; align-items: center; padding: 4px 6px; border: 1px solid #e8e5db; background: #faf9f3; color: #505850; border-radius: 5px; font-size: .75rem; line-height: 1.4; }
-.history-button:hover { background: var(--soft-accent); color: var(--accent-dark); }
-.history-button svg { width: 11px; height: 11px; }
-.legend-section { overflow: auto; flex: 1; padding: 14px 17px 14px; scrollbar-width: thin; scrollbar-color: #d4d7ca transparent; }
-.legend-section h2 { margin-bottom: 5px; }
 .legend { display: grid; gap: 1px; }
 .legend-button { display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: 44px; text-align: left; border: 1px solid transparent; border-radius: 5px; background: transparent; padding: 4px 6px; font-size: .875rem; }
 .legend-button:hover { border-color: var(--rule); background: #f7f6ee; }
@@ -167,7 +148,7 @@ dialog a { color: var(--accent-dark); }
 
 @media (max-width: 900px) {
   .atlas { grid-template-columns: minmax(0, 1fr) 235px; }
-  .location-section, .legend-section { padding-left: 13px; padding-right: 13px; }
+  .panel { padding-inline: 13px; }
   .tick.extra { display: none; }
 }
 @media (max-width: 680px), (max-width: 950px) and (max-height: 480px) {
@@ -175,12 +156,13 @@ dialog a { color: var(--accent-dark); }
   .brand { font-size: 21px; }
   .seal { width: 30px; height: 30px; }
   .source-button { min-height: 44px; }
-  main { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 10px 20px; }
-  .intro { margin-bottom: 12px; }
-  .intro p { font-size: .875rem; }
-  .intro { grid-row: 1; }
-  .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px; grid-row: 2; min-width: 0; margin: 0 0 8px; padding: 8px; }
-  .atlas { grid-row: 3; grid-template-columns: minmax(0, 1fr); }
+  main { padding: 9px 10px 20px; }
+  h1 { font-size: clamp(25px, 7vw, 32px); }
+  .intro { margin-bottom: 9px; }
+  .intro p { display: none; }
+  .atlas { grid-template-columns: minmax(0, 1fr); }
+  .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; min-width: 0; margin: 0; padding: 6px 9px 8px; }
+  .atlas > .timeline { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
   .timeline-top { grid-column: 1 / -1; gap: 4px 8px; margin: 0; }
   .timeline h2 { flex-basis: 100%; font-size: .75rem; margin: 0; }
   #active-year { font-size: 1.18rem; }
@@ -191,7 +173,7 @@ dialog a { color: var(--accent-dark); }
   #year-error { top: 49px; max-width: calc(100vw - 36px); width: max-content; white-space: normal; }
   .timeline-controls { display: contents; }
   .range-wrap { grid-column: 1 / -1; grid-row: 2; }
-  #year-slider { height: 40px; }
+  #year-slider { height: 44px; }
   #year-slider::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
   #year-slider::-moz-range-thumb { width: 18px; height: 18px; }
   .ticks { height: 13px; }
@@ -199,25 +181,22 @@ dialog a { color: var(--accent-dark); }
   .playback button { width: 44px; height: 44px; }
   .periods { grid-row: 3; margin: 0; padding: 0 3px; align-items: center; flex-wrap: nowrap; overflow-x: auto; border-top: 0; border-left: 1px solid var(--rule); scrollbar-width: thin; }
   .periods button { min-height: 44px; padding-inline: 9px; }
-  .map { --toolbar-height: 55px; height: clamp(355px, 55vh, 560px); height: clamp(355px, 55svh, 560px); min-height: 0; }
-  .map canvas { height: calc(100% - var(--toolbar-height)); }
+  .map { --toolbar-height: 55px; height: clamp(280px, calc(100vh - 285px), 490px); height: clamp(280px, calc(100svh - 285px), 490px); min-height: 0; }
+  .map canvas { height: calc(100% - var(--toolbar-height)); touch-action: pan-y; }
+  .map canvas.is-zoomed { touch-action: none; }
   .map-caption { top: 9px; left: 9px; font-size: .71875rem; padding: 4px 7px; gap: 5px; }
   .historical-key { top: 40px; left: 9px; gap: 8px; padding: 3px 7px; }
   .compass { top: 10px; right: 12px; }
-  .map-controls { display: flex; align-items: center; justify-content: space-between; inset: auto 0 0; height: var(--toolbar-height); gap: 4px; padding-inline: 7px; border-top: 1px solid var(--line); background: var(--paper); }
+  .map-controls { display: flex; align-items: center; inset: auto 0 0; height: var(--toolbar-height); gap: 6px; padding-inline: 7px; border-top: 1px solid var(--line); background: var(--paper); }
   .map-group { display: flex; box-shadow: none; }
-  .map-group button, .city-toggle { width: 44px; height: 44px; min-height: 44px; }
+  .map-group button, .city-toggle { height: 44px; min-height: 44px; }
+  .map-group button { width: 44px; }
   .map-group button + button { border-top: 0; border-left: 1px solid var(--rule); }
   .city-toggle { box-shadow: none; }
+  .map-layers { display: flex; gap: 6px; margin-inline-start: auto; }
   .map-scale { left: 9px; bottom: calc(var(--toolbar-height) + 9px); }
   .map-disclaimer { right: 8px; bottom: calc(var(--toolbar-height) + 6px); }
-  .panel { height: auto; border-left: 0; border-top: 1px solid var(--line); }
-  .location-section, .legend-section { padding: 10px 12px; }
-  .location-summary { min-height: 0; margin-top: 2px; }
-  .location-history:not(:empty) { margin-top: 6px; }
-  .history-button, .clear-location { min-height: 44px; }
-  .clear-location { width: 44px; }
-  .legend-section { overflow: visible; }
+  .panel { height: auto; border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 10px 12px; }
   .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 6px; }
   .legend-sub, .legend-none { grid-column: 1 / -1; }
 }
@@ -225,7 +204,14 @@ dialog a { color: var(--accent-dark); }
   .tick.near-start { display: none; }
 }
 @media (max-width: 950px) and (max-height: 480px) {
-  .map { height: 330px; }
+  .map { height: clamp(210px, 58vh, 270px); height: clamp(210px, 58svh, 270px); }
+}
+@media (min-width: 540px) and (max-width: 950px) and (max-height: 480px) {
+  .timeline { grid-template-columns: minmax(260px, max-content) minmax(0, 1fr); column-gap: 14px; }
+  .timeline-top { grid-column: 1; min-width: 0; }
+  .range-wrap { grid-column: 2; grid-row: 1; }
+  .playback, .periods { grid-row: 2; }
+  #year-slider { height: 36px; }
 }
 
 </style>
@@ -246,13 +232,13 @@ dialog a { color: var(--accent-dark); }
 <main>
   <section class="intro" aria-labelledby="page-title">
     <h1 id="page-title">中国历史地图</h1>
-    <p>拖动时间轴，查看同一地点在不同时代所属的政权。</p>
+    <p>拖动时间轴查看历代疆域，点选地图上的城市可高亮标注。</p>
   </section>
 
   <section class="atlas" aria-label="历史地图与政权图例">
     <div class="map" id="map">
       <canvas id="map-canvas" tabindex="0" aria-label="可交互历史地图" aria-describedby="map-help"></canvas>
-      <span id="map-help" class="sr-only">点击地图定位。地图获得键盘焦点时，用方向键移动地图，用空格查询地图中心。</span>
+      <span id="map-help" class="sr-only">点选城市圆点或名称可高亮标注，再次点选可取消。地图获得键盘焦点时，用方向键移动地图，用空格选中最靠近地图中心的可见城市。</span>
       <div class="map-caption">
         <span class="map-dot"></span><span id="map-period"></span>
         <span class="caption-divider"></span><span id="slice-range"></span>
@@ -268,12 +254,14 @@ dialog a { color: var(--accent-dark); }
           <button id="zoom-out" type="button" title="缩小地图" aria-label="缩小地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <button id="map-reset" type="button" title="恢复初始视野" aria-label="恢复初始视野"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
-        <button class="city-toggle" id="city-toggle" type="button" aria-pressed="true" title="显示或隐藏城市标注">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg>地名
-        </button>
-        <button class="city-toggle historical-toggle" id="historical-city-toggle" type="button" aria-pressed="false" aria-controls="historical-city-key" title="显示或隐藏历史城市">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.8 6.4.7-4.8 4.3 1.3 6.2-5.5-3.2L6.5 20l1.3-6.2L3 9.5l6.4-.7Z"/></svg>历史城市
-        </button>
+        <div class="map-layers" role="group" aria-label="城市图层">
+          <button class="city-toggle" id="city-toggle" type="button" aria-pressed="true" title="显示或隐藏现代城市">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg>现代城市
+          </button>
+          <button class="city-toggle historical-toggle" id="historical-city-toggle" type="button" aria-pressed="false" aria-controls="historical-city-key" title="显示或隐藏历史城市">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.8 6.4.7-4.8 4.3 1.3 6.2-5.5-3.2L6.5 20l1.3-6.2L3 9.5l6.4-.7Z"/></svg>历史城市
+          </button>
+        </div>
       </div>
       <div class="historical-key" id="historical-city-key" hidden>
         <span class="capital-key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.8 6.4.7-4.8 4.3 1.3 6.2-5.5-3.2L6.5 20l1.3-6.2L3 9.5l6.4-.7Z"/></svg>都城／行在</span>
@@ -283,21 +271,9 @@ dialog a { color: var(--accent-dark); }
       <span class="map-disclaimer">历史疆域示意</span>
     </div>
 
-    <aside class="panel" aria-label="政权与地点">
-      <section class="location-section">
-        <div class="section-label">
-          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg>地点查询</h2>
-          <button id="clear-location" class="clear-location" type="button" aria-label="清除选中地点" title="清除选中地点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
-        </div>
-        <div id="location-summary" class="location-summary" aria-live="polite"></div>
-        <div id="location-history" class="location-history"></div>
-      </section>
-      <section class="legend-section">
-        <div class="section-label">
-          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>政权图例</h2>
-        </div>
-        <div id="legend" class="legend"></div>
-      </section>
+    <aside class="panel" aria-labelledby="legend-title">
+      <h2 id="legend-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>政权图例</h2>
+      <div id="legend" class="legend"></div>
     </aside>
   </section>
 
@@ -335,8 +311,8 @@ dialog a { color: var(--accent-dark); }
     <form method="dialog"><button type="submit" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></form>
   </div>
   <p>覆盖公元前 403 年至公元 1945 年。每张地图对应一段年份，同一图幅内的年份共用一套边界。边界及控制范围经过概化，交界与转折年份的查询仅供概览。</p>
-  <p>圆点按现代城市坐标定位，部分城市提供对应时期的旧称。留白表示此图幅未标示归属。浅色表示周边政权或区域，虚线用于区分都护府等辖区。</p>
-  <p>「历史城市」标示选定的首都、行在、地方治所和名城，采用当时名称及约略位置。城市随所选年份更新，点选政权图例可聚焦该政权的城市。迁都年份通常采用迁入后的都城，频繁迁移时期只标注部分地点。</p>
+  <p>圆点按现代城市坐标定位，点选圆点或城市名可高亮标注。放大地图会显示更多城市。留白表示此图幅未标示归属。浅色表示周边政权或区域，虚线用于区分都护府等辖区。</p>
+  <p>「历史城市」标示选定的首都、行在、地方治所和名城，采用当时名称及约略位置。放大地图会显示更多治所和重镇。城市随所选年份更新，点选政权图例可聚焦该政权的城市。迁都年份通常采用迁入后的都城，频繁迁移时期只标注部分地点。</p>
   <p>民国时期的色块示意主要势力范围。彩色圆点补充部分城市的年末控制或驻军情况。抗战占领区及根据地仅标示部分城市，1945 年采用抗战胜利后的年末视角。</p>
   <p>图例的起止年份指政权存续期。年数按起止年份之差估算，跨公元前后时跳过公元 0 年。部分政权的起止有不同口径，图例可悬停查看具体说明。</p>
   <ul>
@@ -344,7 +320,9 @@ dialog a { color: var(--accent-dark); }
     <li>海岸、湖泊和河流来自 <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/" target="_blank" rel="noreferrer">Natural Earth</a>（公有领域），使用现代自然地理底图作定位参考。</li>
     <li>历史背景可参阅国家博物馆 <a href="https://www.chnmuseum.cn/portals/0/web/zt/gudai/default.html" target="_blank" rel="noreferrer">《古代中国》</a> 和 <a href="https://history-map.osgeo.cn/" target="_blank" rel="noreferrer">《中国历史地图集》在线版</a>。</li>
     <li>政权纪年参考<a href="https://wwj.gansu.gov.cn/wwj/c105446/201907/1801894/files/1975609b04394df388339db7de4eec4e.pdf#page=32" target="_blank" rel="noreferrer">《中国历史年代简表》</a>、<a href="https://www.dpm.org.cn/court/lineages.html" target="_blank" rel="noreferrer">故宫博物院</a>和<a href="https://www.metmuseum.org/ko/toah/ht/06/eak.html" target="_blank" rel="noreferrer">大都会艺术博物馆的朝鲜半岛历史年表</a>。</li>
+    <li>补充的现代城市坐标来自 <a href="https://github.com/zhuyf8899/China_City_Geolocation_List" target="_blank" rel="noreferrer">中国城市地理坐标</a>（© 2017 ZhuYifan，MIT），用于定位城市中心，归属按历史图幅与现有城控资料查询。</li>
     <li>历史城市标注参考<a href="https://history-map.osgeo.cn/" target="_blank" rel="noreferrer">《中国历史地图集》</a>、<a href="https://chgis.fas.harvard.edu/" target="_blank" rel="noreferrer">中国历史地理信息系统</a>、<a href="https://www1.ihp.sinica.edu.tw/storage/publish3L/42-1.pdf" target="_blank" rel="noreferrer">《進取或退讓：南宋定都臨安》</a>及<a href="https://www.bjrd.gov.cn/fwhd/bjrdzz/2025n/d2q/bjsq02/202503/t20250318_4037622.html" target="_blank" rel="noreferrer">《北京从这里走来》</a>。</li>
+    <li>补充治所和重镇参考<a href="https://zh.wikisource.org/zh-hans/漢書/卷028" target="_blank" rel="noreferrer">《汉书·地理志》</a>、<a href="https://www.shidianguji.com/book/CADAL01026176/chapter/1lfti2fe674er" target="_blank" rel="noreferrer">《后汉书·郡国志》</a>、<a href="https://zh.wikisource.org/zh-hans/舊唐書_(四庫全書本)/卷040" target="_blank" rel="noreferrer">《旧唐书·地理志》</a>、<a href="https://zh.wikisource.org/zh-hans/宋史/卷088" target="_blank" rel="noreferrer">《宋史·地理志》</a>、<a href="https://zh.wikisource.org/zh-hans/元史/卷062" target="_blank" rel="noreferrer">《元史·地理志》</a>、<a href="https://www.hanyuguoxue.com/book/mingshi/40" target="_blank" rel="noreferrer">《明史·地理志》</a>、<a href="https://www.qj.hk/jingdian/book/79/3821.html" target="_blank" rel="noreferrer">《清史稿·地理志》</a>、<a href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2984/site/attach/0/65e4f5ea681a4e4e87eb03e1c422ff6e.pdf#page=6" target="_blank" rel="noreferrer">《宁波概览》</a>、<a href="https://www.xjyl.gov.cn/xjylz/c112876/200911/2c107ff1d42f4348939aeb6d1c9de9e1.shtml" target="_blank" rel="noreferrer">伊犁州政府惠远古城资料</a>。标注年份结合史料与对应图幅选取。</li>
     <li>民国时期参考<a href="https://maphub.cn/map/m8502/" target="_blank" rel="noreferrer">《中国抗日战争史地图集》</a>、<a href="https://www.zjda.gov.cn/art/2014/8/14/art_1378529_12510707.html" target="_blank" rel="noreferrer">浙江省档案馆</a>、<a href="https://daj.shaanxi.gov.cn/Article/View?id=461" target="_blank" rel="noreferrer">陕西省档案馆</a>和<a href="http://cpc.people.com.cn/GB/64162/64164/4416000.html" target="_blank" rel="noreferrer">1945 年大事记</a>。</li>
   </ul>
 </dialog>
@@ -477,6 +455,29 @@ function formatLegendChronology(chronology) {
 }
 
 
+/* Additional modern city coordinates from China_City_Geolocation_List.
+MIT License
+
+Copyright (c) 2017 ZhuYifan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 // City coordinates are modern reference points. Historical names are keyed by their first display year.
 const cities = [
   ['北京', 116.407, 39.904, 1, [[-403,'蓟'],[938,'幽州（辽南京）'],[1153,'中都'],[1272,'大都'],[1368,'北平'],[1403,'北京'],[1928,'北平']]],
@@ -524,7 +525,274 @@ const cities = [
   ['合肥', 117.227, 31.820, 3, [[581,'庐州']]],
   ['香港', 114.169, 22.319, 3],
   ['澳门', 113.544, 22.200, 3],
-].map(([name, lon, lat, priority, names = []]) => ({name, lon, lat, priority, names}));
+  // Additional city-center reference points, ordered by label priority below.
+  ['阿克苏', 80.27, 41.17, 4],
+  ['阿勒泰', 88.13, 47.85, 4],
+  ['安康', 109.02, 32.68, 4],
+  ['安庆', 117.05, 30.53, 4],
+  ['安顺', 105.95, 26.25, 4],
+  ['安阳', 114.38, 36.1, 3],
+  ['鞍山', 122.98, 41.1, 4],
+  ['巴彦淖尔', 107.42, 40.75, 4],
+  ['巴中', 106.77, 31.85, 4],
+  ['白城', 122.83, 45.62, 4],
+  ['白山', 126.42, 41.93, 4],
+  ['白银', 104.18, 36.55, 4],
+  ['百色', 106.62, 23.9, 4],
+  ['蚌埠', 117.38, 32.92, 4],
+  ['包头', 109.83, 40.65, 3],
+  ['宝鸡', 107.13, 34.37, 3],
+  ['保定', 115.47, 38.87, 3],
+  ['保山', 99.17, 25.12, 4],
+  ['北海', 109.12, 21.48, 4],
+  ['本溪', 123.77, 41.3, 4],
+  ['毕节', 105.28, 27.3, 4],
+  ['滨州', 117.97, 37.38, 4],
+  ['亳州', 115.78, 33.85, 4],
+  ['沧州', 116.83, 38.3, 4],
+  ['昌都', 97.18, 31.13, 4],
+  ['昌吉', 87.3, 44.02, 4],
+  ['常德', 111.68, 29.05, 4],
+  ['常州', 119.95, 31.78, 3],
+  ['朝阳', 120.47, 41.58, 4],
+  ['潮州', 116.62, 23.67, 4],
+  ['郴州', 113.02, 25.78, 4],
+  ['池州', 117.48, 30.67, 4],
+  ['赤峰', 118.92, 42.27, 3],
+  ['崇左', 107.37, 22.4, 4],
+  ['滁州', 118.32, 32.3, 4],
+  ['达州', 107.5, 31.22, 4],
+  ['大连', 121.62, 38.92, 3],
+  ['大庆', 125.03, 46.58, 4],
+  ['丹东', 124.38, 40.13, 4],
+  ['德阳', 104.38, 31.13, 4],
+  ['德州', 116.3, 37.45, 4],
+  ['定西', 104.62, 35.58, 4],
+  ['东莞', 113.75, 23.05, 3],
+  ['东营', 118.67, 37.43, 4],
+  ['鄂尔多斯', 109.8, 39.62, 4],
+  ['鄂州', 114.88, 30.4, 4],
+  ['防城港', 108.35, 21.7, 4],
+  ['佛山', 113.12, 23.02, 3],
+  ['抚顺', 123.9, 41.88, 4],
+  ['抚州', 116.35, 28, 4],
+  ['阜新', 121.75, 42.07, 4],
+  ['阜阳', 115.82, 32.9, 4],
+  ['赣州', 114.93, 25.83, 3],
+  ['高雄', 120.37, 22.63, 3],
+  ['固原', 106.28, 36, 4],
+  ['广安', 106.63, 30.47, 4],
+  ['广元', 105.83, 32.43, 4],
+  ['贵港', 109.6, 23.1, 4],
+  ['桂林', 110.28, 25.28, 3],
+  ['哈密', 93.52, 42.83, 3],
+  ['海东', 102.12, 36.5, 4],
+  ['邯郸', 114.48, 36.62, 4],
+  ['汉中', 107.02, 33.07, 3],
+  ['和田', 79.92, 37.12, 4],
+  ['河池', 108.07, 24.7, 4],
+  ['河源', 114.7, 23.73, 4],
+  ['菏泽', 115.585, 35.26, 4],
+  ['贺州', 111.55, 24.42, 4],
+  ['鹤壁', 114.28, 35.75, 4],
+  ['鹤岗', 130.27, 47.33, 4],
+  ['黑河', 127.48, 50.25, 4],
+  ['衡水', 115.68, 37.73, 4],
+  ['衡阳', 112.57, 26.9, 3],
+  ['呼伦贝尔', 119.77, 49.22, 4],
+  ['湖州', 120.08, 30.9, 3],
+  ['葫芦岛', 120.83, 40.72, 4],
+  ['怀化', 110, 27.57, 4],
+  ['淮安', 119.02, 33.62, 4],
+  ['淮北', 116.8, 33.95, 4],
+  ['淮南', 117, 32.63, 4],
+  ['黄冈', 114.87, 30.45, 4],
+  ['黄山', 118.33, 29.72, 4],
+  ['黄石', 115.03, 30.2, 4],
+  ['惠州', 114.42, 23.12, 4],
+  ['鸡西', 130.97, 45.3, 4],
+  ['基隆', 121.73, 25.13, 4],
+  ['吉安', 114.9, 27.05, 4],
+  ['吉林', 126.55, 43.83, 3],
+  ['济宁', 116.58, 35.42, 4],
+  ['佳木斯', 130.37, 46.82, 4],
+  ['嘉兴', 120.75, 30.75, 3],
+  ['嘉义', 120.43, 23.48, 4],
+  ['嘉峪关', 98.27, 39.8, 4],
+  ['江门', 113.08, 22.58, 4],
+  ['焦作', 113.25, 35.22, 4],
+  ['揭阳', 116.37, 23.55, 4],
+  ['金昌', 102.18, 38.5, 4],
+  ['金华', 119.65, 29.08, 3],
+  ['锦州', 121.13, 41.1, 4],
+  ['晋城', 112.83, 35.5, 4],
+  ['晋中', 112.75, 37.68, 4],
+  ['荆门', 112.2, 31.03, 4],
+  ['荆州', 112.23, 30.33, 3],
+  ['景德镇', 117.17, 29.27, 3],
+  ['九江', 115.88, 29.62, 3],
+  ['酒泉', 98.52, 39.75, 4],
+  ['克拉玛依', 84.87, 45.6, 3],
+  ['来宾', 109.23, 23.73, 4],
+  ['廊坊', 116.7, 39.52, 4],
+  ['乐山', 103.77, 29.57, 3],
+  ['丽江', 100.23, 26.88, 3],
+  ['丽水', 119.92, 28.45, 4],
+  ['连云港', 119.22, 34.6, 4],
+  ['辽阳', 123.07, 41.22, 4],
+  ['辽源', 125.13, 42.88, 4],
+  ['聊城', 115.98, 36.45, 4],
+  ['林芝', 94.37, 29.68, 4],
+  ['临沧', 100.08, 23.88, 4],
+  ['临汾', 111.52, 36.08, 4],
+  ['临沂', 118.35, 35.05, 4],
+  ['柳州', 109.42, 24.33, 3],
+  ['六安', 116.5, 31.77, 4],
+  ['六盘水', 104.83, 26.6, 4],
+  ['龙岩', 117.03, 25.1, 4],
+  ['陇南', 104.92, 33.4, 4],
+  ['娄底', 112, 27.73, 4],
+  ['泸州', 105.43, 28.87, 4],
+  ['吕梁', 111.13, 37.52, 4],
+  ['漯河', 114.02, 33.58, 4],
+  ['马鞍山', 118.5, 31.7, 4],
+  ['茂名', 110.92, 21.67, 4],
+  ['眉山', 103.83, 30.05, 4],
+  ['梅州', 116.12, 24.28, 4],
+  ['绵阳', 104.73, 31.47, 3],
+  ['牡丹江', 129.6, 44.58, 3],
+  ['那曲', 92.07, 31.48, 4],
+  ['南充', 106.08, 30.78, 4],
+  ['南平', 118.17, 26.65, 4],
+  ['南通', 120.88, 31.98, 3],
+  ['内江', 105.05, 29.58, 4],
+  ['宁德', 119.52, 26.67, 4],
+  ['攀枝花', 101.72, 26.58, 4],
+  ['盘锦', 122.07, 41.12, 4],
+  ['平顶山', 113.18, 33.77, 4],
+  ['平凉', 106.67, 35.55, 4],
+  ['萍乡', 113.85, 27.63, 4],
+  ['莆田', 119, 25.43, 4],
+  ['濮阳', 115.03, 35.77, 4],
+  ['普洱', 100.735, 23.43, 4],
+  ['七台河', 130.95, 45.78, 4],
+  ['齐齐哈尔', 123.95, 47.33, 3],
+  ['钦州', 108.62, 21.95, 4],
+  ['秦皇岛', 119.6, 39.93, 3],
+  ['青岛', 120.38, 36.07, 3],
+  ['清远', 113.03, 23.7, 4],
+  ['庆阳', 107.63, 35.73, 4],
+  ['曲靖', 103.8, 25.5, 4],
+  ['衢州', 118.87, 28.93, 4],
+  ['日喀则', 88.88, 29.27, 3],
+  ['日照', 119.52, 35.42, 4],
+  ['三门峡', 111.2, 34.78, 4],
+  ['三明', 117.62, 26.27, 4],
+  ['三亚', 109.5, 18.25, 3],
+  ['山南', 91.77, 29.23, 4],
+  ['汕头', 116.68, 23.35, 3],
+  ['汕尾', 115.37, 22.78, 4],
+  ['商洛', 109.93, 33.87, 4],
+  ['商丘', 115.65, 34.45, 4],
+  ['上饶', 117.92, 28.43, 4],
+  ['韶关', 113.6, 24.82, 4],
+  ['邵阳', 111.47, 27.25, 4],
+  ['绍兴', 120.47, 30.08, 3],
+  ['深圳', 114.05, 22.55, 3],
+  ['十堰', 110.78, 32.65, 4],
+  ['石家庄', 114.52, 38.05, 2],
+  ['石嘴山', 106.38, 39.02, 4],
+  ['双鸭山', 131.15, 46.63, 4],
+  ['朔州', 112.43, 39.33, 4],
+  ['四平', 124.35, 43.17, 4],
+  ['松原', 124.82, 45.13, 4],
+  ['宿迁', 118.28, 33.97, 4],
+  ['宿州', 116.98, 33.63, 4],
+  ['绥化', 126.98, 46.63, 4],
+  ['随州', 113.37, 31.72, 4],
+  ['遂宁', 105.57, 30.52, 4],
+  ['塔城', 82.98, 46.75, 4],
+  ['台南', 120.32, 23.32, 3],
+  ['台中', 120.67, 24.15, 3],
+  ['台州', 121.43, 28.68, 3],
+  ['泰安', 117.08, 36.2, 4],
+  ['泰州', 119.92, 32.45, 4],
+  ['唐山', 118.2, 39.63, 3],
+  ['桃园', 121.3, 24.97, 4],
+  ['天津', 117.2, 39.12, 2],
+  ['天水', 105.72, 34.58, 3],
+  ['铁岭', 123.83, 42.3, 4],
+  ['通化', 125.93, 41.73, 4],
+  ['通辽', 122.27, 43.62, 3],
+  ['铜川', 108.93, 34.9, 4],
+  ['铜陵', 117.78, 30.95, 4],
+  ['吐鲁番', 89.17, 42.95, 4],
+  ['威海', 122.12, 37.52, 3],
+  ['潍坊', 119.15, 36.7, 3],
+  ['渭南', 109.5, 34.5, 4],
+  ['温州', 120.7, 28, 3],
+  ['乌海', 106.82, 39.67, 4],
+  ['乌兰察布', 113.12, 40.98, 4],
+  ['无锡', 120.3, 31.57, 3],
+  ['吴忠', 106.2, 37.98, 4],
+  ['芜湖', 118.57, 31.15, 4],
+  ['梧州', 111.27, 23.48, 4],
+  ['武威', 102.63, 37.93, 4],
+  ['咸宁', 114.32, 29.85, 4],
+  ['咸阳', 108.7, 34.33, 3],
+  ['湘潭', 112.95, 27.78, 4],
+  ['襄阳', 112.15, 32.02, 3],
+  ['孝感', 113.92, 30.93, 4],
+  ['忻州', 112.73, 38.42, 4],
+  ['新乡', 113.8, 35.2, 4],
+  ['新余', 114.92, 27.82, 4],
+  ['信阳', 114.07, 32.13, 4],
+  ['邢台', 114.48, 37.07, 4],
+  ['许昌', 113.83, 34, 4],
+  ['宣城', 118.75, 30.95, 4],
+  ['雅安', 103, 29.98, 4],
+  ['烟台', 121.43, 37.45, 3],
+  ['盐城', 120.15, 33.35, 4],
+  ['扬州', 119.4, 32.4, 3],
+  ['阳江', 111.98, 21.87, 4],
+  ['阳泉', 113.57, 37.85, 4],
+  ['伊春', 128.9, 47.73, 3],
+  ['宜宾', 104.55, 28.7, 3],
+  ['宜昌', 111.28, 30.7, 3],
+  ['宜春', 114.38, 27.8, 4],
+  ['益阳', 112.32, 28.6, 4],
+  ['鹰潭', 117.07, 28.27, 4],
+  ['营口', 122.23, 40.67, 4],
+  ['永州', 111.62, 26.43, 4],
+  ['榆林', 109.73, 38.28, 4],
+  ['玉林', 110.17, 22.63, 4],
+  ['玉树', 97.02, 33, 4],
+  ['玉溪', 102.55, 24.35, 4],
+  ['岳阳', 113.12, 29.15, 3],
+  ['云浮', 112.03, 22.92, 4],
+  ['运城', 110.98, 35.02, 3],
+  ['枣庄', 117.32, 34.82, 4],
+  ['湛江', 110.35, 21.27, 4],
+  ['张家界', 110.47, 29.13, 4],
+  ['张家口', 114.88, 40.82, 4],
+  ['漳州', 117.65, 24.52, 4],
+  ['长治', 113.03, 36.05, 4],
+  ['昭通', 103.72, 27.33, 4],
+  ['肇庆', 112.47, 23.05, 4],
+  ['镇江', 119.45, 32.2, 3],
+  ['郑州', 113.62, 34.75, 2],
+  ['中山', 121.63, 38.92, 4],
+  ['中卫', 105.18, 37.52, 4],
+  ['舟山', 122.2, 30, 4],
+  ['周口', 114.65, 33.62, 4],
+  ['株洲', 113.13, 27.72, 4],
+  ['珠海', 113.57, 22.27, 3],
+  ['驻马店', 114.02, 32.98, 4],
+  ['资阳', 112.32, 28.6, 4],
+  ['淄博', 118.05, 36.82, 3],
+  ['自贡', 104.78, 29.35, 4],
+  ['遵义', 106.92, 27.73, 3],
+].map(([name, lon, lat, priority, names = []]) => ({name, lon, lat, priority, names})).sort((a,b) => a.priority - b.priority);
 
 // Control at the city center by the end of the selected calendar year.
 const occupiedCities = new Map([
@@ -552,7 +820,8 @@ function controlAtCity(city,year) {
 
 // Selected capitals, seats of government, and major cities. Years are inclusive.
 // The coordinates locate the historical site approximately, with the present-day location for reference.
-// Records follow the atlas's polity names so only polities in the current map are shown.
+// Years describe the display span supported by the corresponding map snapshots.
+// Priority 1 appears in the overview; priorities 2 and 3 require progressively closer zoom.
 const historicalCitiesByPolity = new Map(Object.entries({
   '周': [
     ['都城','洛邑',112.46,34.67,-403,-256,'今河南洛阳'],
@@ -563,6 +832,10 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','咸阳',108.83,34.42,-350,-207,'今陕西西咸新区一带'],
     ['重镇','上邽',105.73,34.58,-403,-207,'今甘肃天水一带'],
     ['重镇','番禺',113.27,23.13,-214,-207,'今广东广州'],
+    ['治所','成都',104.07,30.67,-316,-207,'今四川成都，蜀郡治',1],
+    ['重镇','南郑',107.03,33.07,-312,-207,'今陕西汉中',2],
+    ['治所','宛',112.53,32.99,-272,-207,'今河南南阳，南阳郡治',2],
+    ['治所','临淄',118.35,36.82,-221,-210,'今山东淄博临淄',2],
   ],
   '齐': [
     ['都城','临淄',118.35,36.82,-403,-221,'今山东淄博临淄'],
@@ -616,6 +889,14 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','雒阳',112.69,34.73,-202,8,'今河南洛阳汉魏故城一带'],
     ['重镇','彭城',117.18,34.27,-202,8,'今江苏徐州'],
     ['重镇','敦煌',94.66,40.14,-111,8,'今甘肃敦煌一带'],
+    ['治所','成都',104.07,30.67,-202,8,'今四川成都，蜀郡治',1],
+    ['治所','临淄',118.35,36.82,-180,8,'今山东淄博临淄',2],
+    ['治所','蓟',116.34,39.88,-128,8,'今北京城区西南',2],
+    ['治所','临湘',112.98,28.20,-202,8,'今湖南长沙，长沙国治',2],
+    ['治所','江陵',112.19,30.36,-202,8,'今湖北荆州，南郡治',1],
+    ['治所','番禺',113.27,23.13,-110,8,'今广东广州，南海郡治',1],
+    ['治所','吴县',120.62,31.31,-202,8,'今江苏苏州',2],
+    ['治所','南昌',115.89,28.68,-202,8,'今江西南昌，豫章郡治',2],
   ],
   '南越': [
     ['都城','番禺',113.27,23.13,-204,-111,'今广东广州'],
@@ -635,6 +916,10 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','雒阳',112.69,34.73,25,189,'今河南洛阳汉魏故城一带'],
     ['重镇','长安',108.87,34.30,25,189,'今陕西西安汉长安城遗址'],
     ['重镇','宛',112.53,32.99,25,189,'今河南南阳'],
+    ['治所','吴县',120.62,31.31,129,188,'今江苏苏州，吴郡治',2],
+    ['治所','山阴',120.58,30.00,129,188,'今浙江绍兴，会稽郡治',2],
+    ['治所','南昌',115.89,28.68,25,188,'今江西南昌，豫章郡治',2],
+    ['治所','番禺',113.27,23.13,25,188,'今广东广州，南海郡治',1],
   ],
   '曹操': [
     ['重镇','许都',113.94,34.05,196,219,'今河南许昌一带'],
@@ -657,6 +942,10 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','建业',118.80,32.05,267,279,'今江苏南京'],
     ['重镇','武昌',114.90,30.40,229,264,'今湖北鄂州'],
     ['重镇','夏口',114.33,30.55,223,279,'今湖北武汉武昌一带'],
+    ['治所','吴县',120.62,31.31,222,279,'今江苏苏州，吴郡治',2],
+    ['治所','山阴',120.58,30.00,222,279,'今浙江绍兴，会稽郡治',2],
+    ['治所','南昌',115.89,28.68,222,279,'今江西南昌，豫章郡治',2],
+    ['治所','番禺',113.27,23.13,226,279,'今广东广州，南海郡治',1],
   ],
   '公孙氏（辽东）': [
     ['治所','襄平',123.18,41.27,189,237,'今辽宁辽阳'],
@@ -671,6 +960,8 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','建康',118.80,32.05,317,419,'今江苏南京'],
     ['重镇','京口',119.46,32.21,317,419,'今江苏镇江'],
     ['重镇','襄阳',112.15,32.01,317,377,'今湖北襄阳'],
+    ['重镇','江陵',112.19,30.36,317,419,'今湖北荆州',1],
+    ['治所','山阴',120.58,30.00,317,419,'今浙江绍兴，会稽郡治',2],
   ],
   '成汉': [
     ['都城','成都',104.07,30.67,304,346,'今四川成都'],
@@ -736,6 +1027,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','洛阳',112.69,34.73,494,533,'今河南洛阳汉魏故城一带'],
     ['重镇','平城',113.30,40.10,494,523,'今山西大同'],
     ['重镇','云中',111.15,40.27,398,523,'今内蒙古托克托一带'],
+    ['重镇','怀朔镇',110.14,41.21,450,522,'今内蒙古固阳北，北魏六镇之一',2],
   ],
   '南齐': [
     ['都城','建康',118.80,32.05,479,501,'今江苏南京'],
@@ -773,6 +1065,8 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','东都洛阳',112.46,34.65,605,617,'今河南洛阳隋唐洛阳城'],
     ['重镇','大兴',108.94,34.25,605,617,'今陕西西安城区'],
     ['重镇','江都',119.44,32.40,589,617,'今江苏扬州'],
+    ['治所','洪州',115.89,28.68,589,606,'今江西南昌',2],
+    ['治所','豫章郡',115.89,28.68,607,617,'今江西南昌',2],
   ],
   '唐': [
     ['都城','长安',108.94,34.25,618,689,'今陕西西安城区'],
@@ -782,11 +1076,34 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','扬州',119.44,32.40,625,903,'今江苏扬州'],
     ['重镇','广州',113.27,23.13,621,903,'今广东广州'],
     ['重镇','成都',104.07,30.67,618,903,'今四川成都'],
+    ['治所','越州',120.58,30.00,621,741,'今浙江绍兴',2],
+    ['治所','会稽郡',120.58,30.00,742,757,'今浙江绍兴',2],
+    ['治所','越州',120.58,30.00,758,884,'今浙江绍兴',2],
+    ['治所','苏州',120.62,31.31,624,741,'今江苏苏州',2],
+    ['治所','吴郡',120.62,31.31,742,757,'今江苏苏州',2],
+    ['治所','苏州',120.62,31.31,758,884,'今江苏苏州',2],
+    ['治所','明州',121.55,29.88,821,884,'今浙江宁波三江口',3],
+    ['治所','洪州',115.89,28.68,622,741,'今江西南昌',2],
+    ['治所','豫章郡',115.89,28.68,742,757,'今江西南昌',2],
+    ['治所','洪州',115.89,28.68,758,884,'今江西南昌',2],
+    ['治所','鄂州',114.31,30.55,621,741,'今湖北武汉武昌',2],
+    ['治所','江夏郡',114.31,30.55,742,757,'今湖北武汉武昌',2],
+    ['治所','鄂州',114.31,30.55,758,884,'今湖北武汉武昌',2],
+    ['治所','福州',119.29,26.08,725,741,'今福建福州',2],
+    ['治所','长乐郡',119.29,26.08,742,757,'今福建福州',2],
+    ['治所','福州',119.29,26.08,758,884,'今福建福州',2],
+    ['治所','沙州',94.61,40.15,622,741,'今甘肃敦煌',1],
+    ['治所','敦煌郡',94.61,40.15,742,757,'今甘肃敦煌',1],
+    ['治所','沙州',94.61,40.15,758,763,'今甘肃敦煌',1],
+    ['治所','兴元府',107.03,33.07,784,884,'今陕西汉中，山南西道治所',2],
   ],
   '武周': [
     ['都城','神都洛阳',112.46,34.65,690,704,'今河南洛阳隋唐洛阳城'],
     ['重镇','长安',108.94,34.25,690,704,'今陕西西安城区'],
     ['重镇','扬州',119.44,32.40,690,704,'今江苏扬州'],
+    ['治所','越州',120.58,30.00,690,704,'今浙江绍兴',2],
+    ['治所','洪州',115.89,28.68,690,704,'今江西南昌',2],
+    ['治所','鄂州',114.31,30.55,690,704,'今湖北武汉武昌',2],
   ],
   '唐 · 岐': [
     ['都城','长安',108.94,34.25,885,903,'今陕西西安城区'],
@@ -837,6 +1154,9 @@ const historicalCitiesByPolity = new Map(Object.entries({
   '吴越': [
     ['都城','杭州',120.16,30.23,907,977,'今浙江杭州吴山一带'],
     ['重镇','越州',120.58,30.00,907,977,'今浙江绍兴'],
+    ['治所','明州',121.55,29.88,907,977,'今浙江宁波',2],
+    ['治所','温州',120.65,28.02,907,977,'今浙江温州',2],
+    ['治所','婺州',119.65,29.09,907,977,'今浙江金华',3],
   ],
   '前蜀': [
     ['都城','成都',104.07,30.67,907,924,'今四川成都'],
@@ -876,6 +1196,12 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','泉州',118.60,24.91,978,1126,'今福建泉州'],
     ['重镇','成都府',104.07,30.67,965,1126,'今四川成都'],
     ['重镇','太原府',112.55,37.88,982,1125,'今山西太原'],
+    ['治所','越州',120.58,30.00,978,1126,'今浙江绍兴',2],
+    ['治所','明州',121.55,29.88,978,1126,'今浙江宁波',2],
+    ['治所','福州',119.29,26.08,978,1126,'今福建福州',2],
+    ['治所','江陵府',112.19,30.36,963,1126,'今湖北荆州',1],
+    ['重镇','广州',113.27,23.13,971,1126,'今广东广州',1],
+    ['治所','真定府',114.57,38.14,1048,1126,'今河北正定',2],
   ],
   '契丹': [
     ['都城','皇都',119.36,43.96,918,937,'今内蒙古巴林左旗辽上京遗址'],
@@ -895,6 +1221,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','中兴府',106.27,38.47,1205,1226,'今宁夏银川'],
     ['重镇','甘州',100.45,38.93,1038,1226,'今甘肃张掖'],
     ['重镇','凉州',102.64,37.93,1038,1226,'今甘肃武威'],
+    ['重镇','沙州',94.61,40.15,1053,1225,'今甘肃敦煌',2],
   ],
   '大理': [
     ['都城','羊苴咩城',100.15,25.69,937,1252,'今云南大理古城一带'],
@@ -910,6 +1237,8 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','南京开封府',114.35,34.80,1153,1213,'今河南开封'],
     ['重镇','东京辽阳府',123.18,41.27,1116,1214,'今辽宁辽阳'],
     ['重镇','西京大同府',113.30,40.10,1122,1209,'今山西大同'],
+    ['治所','北京大定府',119.29,41.57,1153,1214,'今内蒙古宁城辽中京遗址',2],
+    ['治所','济南府',117.02,36.67,1137,1212,'今山东济南',2],
   ],
   '南宋': [
     ['都城','南京应天府',115.65,34.39,1127,1127,'今河南商丘'],
@@ -923,6 +1252,16 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','泉州',118.60,24.91,1127,1275,'今福建泉州'],
     ['重镇','平江府',120.62,31.31,1129,1274,'今江苏苏州'],
     ['重镇','襄阳府',112.15,32.01,1127,1272,'今湖北襄阳'],
+    ['治所','绍兴府',120.58,30.00,1131,1275,'今浙江绍兴',2],
+    ['治所','明州',121.55,29.88,1127,1193,'今浙江宁波',2],
+    ['治所','庆元府',121.55,29.88,1194,1275,'今浙江宁波',2],
+    ['治所','鄂州',114.31,30.55,1127,1273,'今湖北武汉武昌',2],
+    ['治所','潭州',112.98,28.20,1127,1274,'今湖南长沙',2],
+    ['治所','福州',119.29,26.08,1127,1275,'今福建福州',1],
+    ['重镇','广州',113.27,23.13,1127,1275,'今广东广州',1],
+    ['治所','隆兴府',115.89,28.68,1165,1274,'今江西南昌',2],
+    ['治所','重庆府',106.58,29.56,1189,1275,'今重庆渝中',2],
+    ['治所','成都府',104.07,30.67,1127,1235,'今四川成都',1],
   ],
   '南宋（闽广行朝）': [
     ['行在','福州',119.29,26.08,1276,1276,'今福建福州，端宗在此即位'],
@@ -940,6 +1279,15 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','杭州路',120.16,30.25,1278,1358,'今浙江杭州'],
     ['重镇','泉州路',118.60,24.91,1278,1356,'今福建泉州'],
     ['重镇','平江路',120.62,31.31,1276,1355,'今江苏苏州'],
+    ['治所','庆元路',121.55,29.88,1277,1347,'今浙江宁波',2],
+    ['治所','绍兴路',120.58,30.00,1276,1350,'今浙江绍兴',2],
+    ['治所','婺州路',119.65,29.09,1276,1350,'今浙江金华',3],
+    ['治所','中庆路',102.71,25.04,1276,1362,'今云南昆明，云南行省治所',1],
+    ['治所','武昌路',114.31,30.55,1301,1350,'今湖北武汉武昌',2],
+    ['治所','福州路',119.29,26.08,1279,1356,'今福建福州',2],
+  ],
+  '元梁王': [
+    ['治所','中庆路',102.71,25.04,1363,1367,'今云南昆明，元梁王驻地',1],
   ],
   '明': [
     ['都城','应天府',118.83,32.04,1368,1420,'今江苏南京明故宫一带'],
@@ -949,6 +1297,15 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','杭州府',120.16,30.25,1368,1643,'今浙江杭州'],
     ['重镇','广州府',113.27,23.13,1368,1643,'今广东广州'],
     ['重镇','西安府',108.94,34.26,1369,1642,'今陕西西安'],
+    ['治所','宁波府',121.55,29.88,1381,1643,'今浙江宁波',2],
+    ['治所','绍兴府',120.58,30.00,1368,1643,'今浙江绍兴',2],
+    ['治所','开封府',114.35,34.80,1368,1641,'今河南开封',2],
+    ['治所','武昌府',114.31,30.55,1368,1642,'今湖北武汉武昌',1],
+    ['治所','济南府',117.02,36.67,1368,1643,'今山东济南',2],
+    ['治所','太原府',112.55,37.88,1368,1643,'今山西太原',2],
+    ['治所','成都府',104.07,30.67,1371,1643,'今四川成都',1],
+    ['治所','云南府',102.71,25.04,1382,1643,'今云南昆明',1],
+    ['治所','福州府',119.29,26.08,1368,1643,'今福建福州',2],
   ],
   '后金': [
     ['都城','赫图阿拉',124.85,41.71,1616,1620,'今辽宁新宾赫图阿拉城'],
@@ -966,6 +1323,20 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','广州府',113.27,23.13,1650,1911,'今广东广州'],
     ['重镇','杭州府',120.16,30.25,1645,1911,'今浙江杭州'],
     ['重镇','迪化',87.62,43.80,1763,1911,'今新疆乌鲁木齐'],
+    ['治所','台湾府',120.20,23.00,1684,1886,'今台湾台南',2],
+    ['治所','台南府',120.20,23.00,1887,1894,'今台湾台南',2],
+    ['治所','台北府',121.51,25.04,1879,1894,'今台湾台北',2],
+    ['治所','惠远城',80.91,43.93,1763,1863,'今新疆霍城，伊犁将军驻地',1],
+    ['治所','惠远城',80.91,43.98,1894,1911,'今新疆霍城，伊犁将军驻地',1],
+    ['重镇','上海县',121.49,31.23,1843,1911,'今上海，开埠后的上海县城',2],
+    ['治所','天津府',117.19,39.14,1731,1911,'今天津',2],
+    ['治所','福州府',119.29,26.08,1646,1672,'今福建福州',2],
+    ['治所','福州府',119.29,26.08,1681,1911,'今福建福州',2],
+    ['治所','成都府',104.07,30.67,1660,1672,'今四川成都',1],
+    ['治所','成都府',104.07,30.67,1681,1911,'今四川成都',1],
+    ['治所','云南府',102.71,25.04,1661,1672,'今云南昆明',1],
+    ['治所','云南府',102.71,25.04,1682,1911,'今云南昆明',1],
+    ['治所','济南府',117.02,36.67,1645,1911,'今山东济南',2],
   ],
   '大顺（李自成）': [
     ['都城','西京',108.94,34.26,1644,1644,'今陕西西安，李自成在此建立大顺政权'],
@@ -994,6 +1365,11 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['重镇','上海',121.49,31.23,1912,1936,'今上海'],
     ['重镇','广州',113.27,23.13,1928,1937,'今广东广州'],
     ['重镇','成都',104.07,30.67,1928,1945,'今四川成都'],
+    ['重镇','北平',116.40,39.92,1928,1936,'今北京',2],
+    ['重镇','汉口',114.28,30.59,1929,1937,'今湖北武汉汉口',2],
+    ['重镇','昆明',102.71,25.04,1938,1945,'今云南昆明，抗战时期西南联大所在地',1],
+    ['重镇','西安',108.94,34.26,1936,1945,'今陕西西安',2],
+    ['重镇','长沙',112.98,28.20,1937,1943,'今湖南长沙',2],
   ],
   '北洋政府 · 皖系（段祺瑞）': [
     ['首都','北京',116.40,39.92,1916,1919,'今北京'],
@@ -1065,8 +1441,8 @@ const historicalCitiesByPolity = new Map(Object.entries({
   ],
 }).map(([polity, places]) => [
   polity,
-  places.map(([kind, name, lon, lat, from, to, modern]) => ({
-    kind, name, lon, lat, from, to, modern, polity,
+  places.map(([kind, name, lon, lat, from, to, modern, priority = 1]) => ({
+    kind, name, lon, lat, from, to, modern, polity, priority,
   })),
 ]));
 
@@ -1141,6 +1517,7 @@ const state = {
   timer: null,
 };
 const view = { lon: 105.5, lat: 35.7, zoom: 1, width: 0, height: 0, scale: 1, dpr: 1 };
+const maximumZoom = 6;
 const horizontalScale = .82;
 const canvas = $('map-canvas');
 const ctx = canvas.getContext('2d');
@@ -1255,8 +1632,9 @@ function updateView() {
   view.scale = baseScale() * view.zoom;
   view.lon = clamp(view.lon, 70, 143);
   view.lat = clamp(view.lat, 13, 57);
-  $('zoom-in').disabled = view.zoom >= 4;
+  $('zoom-in').disabled = view.zoom >= maximumZoom;
   $('zoom-out').disabled = view.zoom <= .78;
+  canvas.classList.toggle('is-zoomed', view.zoom > 1);
 }
 function resetView() {
   Object.assign(view, { lon: 105.5, lat: 35.7, zoom: 1 });
@@ -1276,7 +1654,7 @@ function resizeMap() {
 }
 function zoomAt(factor, x = view.width / 2, y = view.height / 2) {
   const [lon, lat] = unproject(x, y);
-  view.zoom = clamp(view.zoom * factor, .78, 4);
+  view.zoom = clamp(view.zoom * factor, .78, maximumZoom);
   updateView();
   const [newLon, newLat] = unproject(x, y);
   view.lon += lon - newLon;
@@ -1380,19 +1758,17 @@ function refreshHistoricalCities() {
     ? [...titles].flatMap((title) => historicalCitiesByPolity.get(title) ?? [])
       .filter((city) => state.year >= city.from && state.year <= city.to)
     : [];
-  if (state.selected?.polity && !state.historicalCities.includes(state.selected)) {
-    const {lon,lat} = state.selected;
-    state.selected = {lon,lat};
-  }
 }
 function visibleHistoricalMarkers() {
   const chosen = state.selected;
+  const maxPriority = view.zoom >= 1.8 ? 3 : view.zoom >= 1.3 ? 2 : 1;
   const candidates = [];
   let selectedMarker;
   let nearestDistance = 14;
   const chosenPoint = chosen?.name && !chosen.polity ? project(chosen.lon,chosen.lat) : null;
   for (const city of state.historicalCities) {
     if (state.highlighted && city.polity !== state.highlighted) continue;
+    if (city.priority > maxPriority && city !== chosen) continue;
     const [x,y] = project(city.lon,city.lat);
     if (x < 8 || y < 8 || x > view.width - 8 || y > view.height - 8) continue;
     const marker = {x,y,city,radius:isCapital(city) ? 7 : 5};
@@ -1410,7 +1786,7 @@ function visibleHistoricalMarkers() {
     selectedMarker.selected = true;
     selectedMarker.radius = 12;
   }
-  candidates.sort((a,b) => b.radius - a.radius);
+  candidates.sort((a,b) => b.radius - a.radius || a.city.priority - b.city.priority);
   const markers = [];
   for (const candidate of candidates) {
     const crowded = markers.some(other => Math.hypot(candidate.x - other.x,candidate.y - other.y) < candidate.radius + other.radius + 1);
@@ -1484,9 +1860,9 @@ function drawLabels() {
     return true;
   }
   cityMarkers.length = 0;
-  if (active && !active.polity) {
+  if (active && !historicalMarkers.some(marker => marker.city === active)) {
     const [x,y] = project(active.lon, active.lat);
-    const name = active.name || '所选地点';
+    const name = active.name;
     ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
     const width = ctx.measureText(name).width + 22;
     const anchorX = selectedMarker?.x ?? x;
@@ -1526,7 +1902,10 @@ function drawLabels() {
       ctx.textAlign = 'center';
       ctx.fillText(name,labelX + width / 2,labelY);
     }
-    if (active.name) cityMarkers.push({ x, y, city: active });
+    if (onScreen) {
+      const labelBox = label && {left:label[0], top:label[1] - 12, width, height:24};
+      cityMarkers.push({x:anchorX, y:anchorY, city:active, label:labelBox, hasPoint:!selectedMarker});
+    }
   }
 
   const labels = [...new Map(state.activeFeatures.map((feature) => [feature.title,feature])).values()]
@@ -1547,17 +1926,23 @@ function drawLabels() {
   drawHistoricalCities(historicalMarkers,claim,wide);
   cityMarkers.push(...historicalMarkers);
   if (state.showCities || state.cityControlMarkers.length) {
-    const maxPriority = wide ? (view.zoom > 1.45 ? 3 : 2) : view.zoom > 1.6 ? 2 : 1;
-    const ownFont = `500 ${wide ? 11 : 10}px -apple-system, "PingFang SC", sans-serif`;
+    const maxPriority = view.zoom >= 1.8 ? 4 : view.zoom >= 1.3 ? 3 : wide || view.zoom >= 1.12 ? 2 : 1;
+    const ownFont = '500 11px -apple-system, "PingFang SC", sans-serif';
+    const modernPoints = [];
     for (const city of cities) {
       const localControl = controlAtCity(city,state.year);
       if (city === active || !localControl && (!state.showCities || city.priority > maxPriority)) continue;
       const [x,y] = project(city.lon, city.lat);
       if (x < 5 || y < 5 || x >= view.width - 5 || y >= view.height - 5) continue;
       if (!localControl && boxes.some((b) => x >= b.x && y >= b.y && x <= b.x + b.width && y <= b.y + b.height)) continue;
-      const sharesPoint = historicalMarkers.some((marker) => Math.hypot(x - marker.x,y - marker.y) < 8);
-      if (!sharesPoint) {
-        cityMarkers.push({ x, y, city });
+      const nearbyHistorical = historicalMarkers.find((marker) => Math.hypot(x - marker.x,y - marker.y) < marker.radius + 4);
+      const sharesPoint = Boolean(nearbyHistorical);
+      const crowded = modernPoints.some(point => Math.hypot(x - point.x,y - point.y) < 8);
+      const hasPoint = !sharesPoint && !crowded;
+      const marker = {x,y,city,hasPoint};
+      if (hasPoint) {
+        modernPoints.push(marker);
+        cityMarkers.push(marker);
         ctx.globalAlpha = state.highlighted && localControl?.title !== state.highlighted && localControl ? .42 : 1;
         ctx.fillStyle = localControl?.color || '#3f5147';
         ctx.strokeStyle = '#f9f3df';
@@ -1568,12 +1953,26 @@ function drawLabels() {
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      if (!state.showCities) continue;
+      if (!state.showCities || crowded || nearbyHistorical?.label && nearbyHistorical.city.name === city.name) continue;
       ctx.font = ownFont;
       ctx.textAlign = 'left';
       const width = ctx.measureText(city.name).width;
-      const labelY = y + (sharesPoint ? 17 : 0);
-      if (claim(x + 5,labelY - 6,width + 5,14)) paintLabel(city.name,x + 6,labelY,'#39473e','#fffaece2',2.65);
+      const labelWidth = width + 4;
+      const labelHeight = 14;
+      const gap = sharesPoint ? 16 : 5;
+      const positions = [
+        [x + gap,y - labelHeight / 2],
+        [x - gap - labelWidth,y - labelHeight / 2],
+        [x - labelWidth / 2,y + gap],
+        [x - labelWidth / 2,y - gap - labelHeight],
+      ];
+      const position = positions.find(([left,top]) => claim(left,top,labelWidth,labelHeight));
+      if (position) {
+        const [left,top] = position;
+        paintLabel(city.name,left + 2,top + labelHeight / 2,'#39473e','#fffaece2',2.65);
+        marker.label = {left,top,width:labelWidth,height:labelHeight};
+        if (!hasPoint) cityMarkers.push(marker);
+      }
     }
   }
   ctx.font = `500 ${wide ? 13 : 11}px "Songti SC", SimSun, serif`;
@@ -1590,60 +1989,8 @@ function swatch(color) {
   chip.style.setProperty('--swatch',color);
   return chip;
 }
-function regimeAt(location, layer, year = state.year) {
-  return controlAtCity(location,year) ?? featureAt(location.lon, location.lat, layer);
-}
-function historicName(city, year) {
-  const names = city.names || [];
-  for (let i = names.length - 1; i >= 0; i--) {
-    if (year >= names[i][0]) return names[i][1];
-  }
-  return '';
-}
-function renderLocation() {
-  const info = $('location-summary');
-  const history = $('location-history');
-  const here = state.selected;
-  $('clear-location').hidden = !here;
-  history.replaceChildren();
-  if (!here) {
-    info.replaceChildren(create('p','empty-location','点击地图，查看该地在当前年份的归属。'));
-    return;
-  }
-
-  const title = create('div','location-title');
-  title.append(create('h3','',here.name || '所选地点'));
-  const name = historicName(here,state.year);
-  const subtitle = here.modern || (here.name
-    ? (name && name !== here.name ? `时称${name}` : '今地坐标')
-    : `${here.lon.toFixed(2)}°E，${here.lat.toFixed(2)}°N`);
-  title.append(create('small','',subtitle));
-  const status = create('div','location-meta');
-  const mappedFeature = regimeAt(here,state.activeFeatures);
-  const feature = here.polity ? state.activeFeatures.find((entry) => entry.title === here.polity) : mappedFeature;
-  const badge = create('span','regime-pill');
-  if (feature) badge.append(swatch(feature.color));
-  badge.append(feature?.title || '图幅未标示归属');
-  status.append(create('span','',shortYear(state.year)),badge);
-  if (here.polity) status.append(create('span',isCapital(here) ? 'historical-role is-capital' : 'historical-role',here.kind));
-  info.replaceChildren(title,status);
-
-  for (const step of [-1,1]) {
-    for (let i = state.sliceIndex + step; i >= 0 && i < ranges.length; i += step) {
-      const range = ranges[i];
-      const year = step < 0 ? range.to : range.from;
-      const other = regimeAt(here,layerFor(range),year);
-      if ((other?.title || '') === (mappedFeature?.title || '')) continue;
-      const label = other?.title || '未标示';
-      const jump = create('button','history-button',`${step < 0 ? '此前' : '此后'} · ${label}`);
-      jump.type = 'button';
-      jump.title = `查看${fullYear(year)}`;
-      jump.setAttribute('aria-label',`${jump.textContent}，跳到${fullYear(year)}`);
-      jump.addEventListener('click', () => jumpTo(year));
-      history.append(jump);
-      break;
-    }
-  }
+function regimeAt(location) {
+  return controlAtCity(location,state.year) ?? featureAt(location.lon, location.lat, state.activeFeatures);
 }
 function legendEntries(features) {
   const names = new Map();
@@ -1756,7 +2103,6 @@ function changeYear(year) {
     hideTooltip();
     scheduleMap();
   }
-  renderLocation();
 }
 
 function revealCurrentPeriod() {
@@ -1832,8 +2178,7 @@ yearInput.addEventListener('input',() => {
 });
 
 function selectPlace(location) {
-  state.selected = location;
-  renderLocation();
+  state.selected = state.selected === location ? null : location;
   hideTooltip();
   scheduleMap();
 }
@@ -1841,14 +2186,14 @@ function selectPlace(location) {
 const tooltip = $('map-tooltip');
 function hideTooltip() {
   tooltip.hidden = true;
-  canvas.classList.remove('over-feature');
+  canvas.classList.remove('over-city');
 }
-function cityAt(x,y) {
+function cityAt(x,y,radius = 10) {
   let nearest;
-  let distance = 10;
-  for (const {city,x: px,y: py,label} of cityMarkers) {
-    if (city.polity && (!state.historicalCities.includes(city) || state.highlighted && city.polity !== state.highlighted)) continue;
-    if (label && x >= label.left && x <= label.left + label.width && y >= label.top && y <= label.top + 15) return city;
+  let distance = radius;
+  for (const {city,x: px,y: py,label,hasPoint} of cityMarkers) {
+    if (label && x >= label.left && x <= label.left + label.width && y >= label.top && y <= label.top + (label.height ?? 15)) return city;
+    if (hasPoint === false && Number.isFinite(radius)) continue;
     const candidate = Math.hypot(x - px,y - py);
     if (candidate < distance) {
       nearest = city;
@@ -1863,10 +2208,10 @@ function featureOnScreen(x,y) {
 function updateTooltip(position) {
   const city = cityAt(position.x,position.y);
   const feature = featureOnScreen(position.x,position.y);
-  canvas.classList.toggle('over-feature',Boolean(city || feature));
+  canvas.classList.toggle('over-city',Boolean(city));
   const name = city?.polity
     ? [city.name,city.polity,city.kind].join(' · ')
-    : city ? [city.name,regimeAt(city,state.activeFeatures)?.title].filter(Boolean).join(' · ') : feature?.title;
+    : city ? [city.name,regimeAt(city)?.title].filter(Boolean).join(' · ') : feature?.title;
   if (!name) {
     tooltip.hidden = true;
     return;
@@ -1876,16 +2221,6 @@ function updateTooltip(position) {
   tooltip.style.left = `${clamp(position.x + 12,5,view.width - tooltip.offsetWidth - 5)}px`;
   tooltip.style.top = `${clamp(position.y + 14,5,view.height - tooltip.offsetHeight - 5)}px`;
 }
-function selectAt(x,y) {
-  const city = cityAt(x,y);
-  if (city) {
-    selectPlace(city);
-    return;
-  }
-  const [lon,lat] = unproject(x,y);
-  selectPlace({lon,lat});
-}
-
 const pointers = new Map();
 let hasDragged = false;
 let panOrigin = null;
@@ -1931,7 +2266,9 @@ canvas.addEventListener('pointermove',(event) => {
   hasDragged = true;
   canvas.classList.add('dragging');
   view.lon = panOrigin.lon - dx / (view.scale * horizontalScale);
-  view.lat = panOrigin.lat + dy / view.scale;
+  if (event.pointerType !== 'touch' || view.zoom > 1 || !narrowLayout.matches) {
+    view.lat = panOrigin.lat + dy / view.scale;
+  }
   scheduleMap();
 });
 function finishGesture(event) {
@@ -1943,7 +2280,8 @@ function finishGesture(event) {
   canvas.classList.remove('dragging');
   if (event.type === 'pointerup' && !hasDragged) {
     const {x,y} = mapPosition(event);
-    selectAt(x,y);
+    const city = cityAt(x,y,event.pointerType === 'touch' ? 15 : 10);
+    if (city) selectPlace(city);
   }
   panOrigin = null;
 }
@@ -1969,7 +2307,8 @@ canvas.addEventListener('keydown',(event) => {
   }
   if (event.key === ' ' || event.key === 'Enter') {
     event.preventDefault();
-    selectAt(view.width / 2,view.height / 2);
+    const city = cityAt(view.width / 2,view.height / 2,Infinity);
+    if (city) selectPlace(city);
   }
 });
 $('zoom-in').addEventListener('click',() => zoomAt(1.35));
@@ -1986,11 +2325,9 @@ historicalCityToggle.addEventListener('click',() => {
   historicalCityToggle.setAttribute('aria-pressed',String(state.showHistoricalCities));
   $('historical-city-key').hidden = !state.showHistoricalCities;
   refreshHistoricalCities();
-  renderLocation();
   hideTooltip();
   scheduleMap();
 });
-$('clear-location').addEventListener('click',() => selectPlace(null));
 $('open-sources').addEventListener('click',() => $('sources').showModal());
 $('sources').addEventListener('click',(event) => {
   if (event.target === $('sources')) {
@@ -2005,9 +2342,18 @@ changeYear(state.year);
 const narrowLayout = window.matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
 const timeline = $('timeline-title').closest('section');
 const atlas = $('map').closest('section');
+const playback = $('play').parentElement;
+const rangeWrap = slider.parentElement;
 function orderPageSections() {
-  if (narrowLayout.matches) atlas.before(timeline);
-  else atlas.after(timeline);
+  const focused = timeline.contains(document.activeElement) ? document.activeElement : null;
+  if (narrowLayout.matches) {
+    $('map').after(timeline);
+    playback.before(rangeWrap);
+  } else {
+    atlas.after(timeline);
+    rangeWrap.before(playback);
+  }
+  if (focused) focused.focus({preventScroll:true});
   revealCurrentPeriod();
 }
 narrowLayout.addEventListener('change',orderPageSections);
