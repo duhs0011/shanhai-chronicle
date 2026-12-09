@@ -2,15 +2,18 @@
 
 function createHeritageLayer() {
   const toggle = $('heritage-toggle');
+  const layerMenu = $('heritage-layer-menu');
+  const categoryOptions = $('heritage-category-options');
+  const clearCategories = $('heritage-clear-categories');
   const ticks = $('heritage-ticks');
   const eventList = $('heritage-events');
   const nearby = $('heritage-nearby');
   const search = $('heritage-search');
-  const category = $('heritage-category');
   const province = $('heritage-province');
   const list = $('heritage-list');
   const pageSize = 12;
   const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
+  const activeCategories = new Set();
   const sourceLink = (label, url) => {
     const link = create('a', '', label);
     link.href = url;
@@ -29,7 +32,6 @@ function createHeritageLayer() {
     return latest;
   };
   let catalogue;
-  let enabled = false;
   let selected = null;
   let matched = [];
   let active = [];
@@ -76,7 +78,7 @@ function createHeritageLayer() {
   function refreshMatches() {
     const words = search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
     matched = catalogue.filter(site =>
-      (category.value === '' || site.category === Number(category.value)) &&
+      activeCategories.has(site.category) &&
       (province.value === '' || site.province === Number(province.value)) &&
       (!regionScope || regionScope.has(site.province)) &&
       words.every(word => site.search.includes(word))
@@ -230,14 +232,14 @@ function createHeritageLayer() {
       $('heritage-name').focus({preventScroll:true});
       $('heritage-panel').scrollIntoView({block:'nearest'});
     }
-    if (enabled) updateYear();
+    if (activeCategories.size) updateYear();
     hideTooltip();
     scheduleMap();
   }
 
   function markers() {
     drawn = [];
-    if (!enabled) return drawn;
+    if (!activeCategories.size) return drawn;
     const exact = active.filter(site => site.coordinateSource);
     const ordered = exact.includes(selected) ? [selected, ...exact.filter(site => site !== selected)] : exact;
     const onScreen = (x,y,r) => x >= r && y >= r && x <= view.width-r && y <= view.height-r;
@@ -379,7 +381,7 @@ function createHeritageLayer() {
   }
 
   function hit(x,y,radius = 11) {
-    if (!enabled) return;
+    if (!activeCategories.size) return;
     let nearest;
     let distance = Infinity;
     for (const marker of drawn) {
@@ -423,25 +425,72 @@ function createHeritageLayer() {
     scheduleMap();
   }
 
-  toggle.addEventListener('click', () => {
-    enabled = !enabled;
-    toggle.setAttribute('aria-pressed',String(enabled));
-    $('heritage-panel').hidden = !enabled;
-    if (enabled) {
-      if (!catalogue) {
-        catalogue = buildHeritageCatalogue();
-        addOptions(category,heritageCategories);
-        addOptions(province,heritageProvinces.map(([name]) => name));
-      }
-      refreshMatches();
-    } else {
+  function updateCategories() {
+    const count = activeCategories.size;
+    toggle.setAttribute('data-active', String(count > 0));
+    toggle.setAttribute('aria-label', count ? '国保文物，显示 ' + count + ' 类' : '国保文物，图层关闭');
+    clearCategories.disabled = !count;
+    $('heritage-panel').hidden = !count;
+    regionScope = undefined;
+    if (!count) {
       view.zoom = Math.min(view.zoom,maximumZoom());
-      select(null);
+      matched = [];
       active = [];
       drawn = [];
+      select(null);
+      return;
     }
+    if (!catalogue) {
+      catalogue = buildHeritageCatalogue();
+      addOptions(province,heritageProvinces.map(([name]) => name));
+    }
+    if (selected && !activeCategories.has(selected.category)) select(null);
+    refreshMatches();
+  }
+
+  const categoryInputs = heritageCategories.map((name,index) => {
+    const label = create('label','heritage-layer-option');
+    const input = create('input');
+    input.type = 'checkbox';
+    input.id = 'heritage-category-' + index;
+    input.style.accentColor = pinColors[index];
+    input.addEventListener('change', () => {
+      if (input.checked) activeCategories.add(index);
+      else activeCategories.delete(index);
+      updateCategories();
+    });
+    label.append(input,create('span','',name));
+    categoryOptions.append(label);
+    return input;
   });
-  for (const [control,event] of [[search,'input'],[category,'change'],[province,'change']]) {
+
+  function setLayerMenu(open) {
+    layerMenu.hidden = !open;
+    toggle.setAttribute('aria-expanded',String(open));
+    if (open) {
+      hideTooltip();
+      categoryInputs[0].focus({preventScroll:true});
+    }
+  }
+
+  toggle.addEventListener('click', () => setLayerMenu(layerMenu.hidden));
+  clearCategories.addEventListener('click', () => {
+    activeCategories.clear();
+    categoryInputs.forEach(input => { input.checked = false; });
+    updateCategories();
+    setLayerMenu(false);
+    toggle.focus({preventScroll:true});
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!layerMenu.hidden && !layerMenu.contains(event.target) && !toggle.contains(event.target)) setLayerMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || layerMenu.hidden) return;
+    event.preventDefault();
+    setLayerMenu(false);
+    toggle.focus({preventScroll:true});
+  });
+  for (const [control,event] of [[search,'input'],[province,'change']]) {
     control.addEventListener(event, () => {
       regionScope = undefined;
       refreshMatches();
@@ -468,5 +517,5 @@ function createHeritageLayer() {
     });
   }
 
-  return {get enabled(){return enabled;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
+  return {get enabled(){return activeCategories.size > 0;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
 }
