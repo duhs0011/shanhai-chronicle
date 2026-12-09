@@ -15,6 +15,7 @@ function harness() {
       removeAttribute(name) { delete this.attributes[name]; },
       addEventListener(name, handler) { this.listeners[name] = handler; },
       classList: {toggle() {}},
+      showModal() { this.open = true; }, close() { this.open = false; },
       scrollIntoView() {}, focus() {}
     };
   }
@@ -56,7 +57,7 @@ function harness() {
     option.listeners.click();
   };
   const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
-  return {layer, sites, catalogue, find, get, state, view, project, at, choose, visible};
+  return {layer, sites, catalogue, photos:vm.runInContext('heritagePhotographs',context), find, get, state, view, project, at, choose, visible};
 }
 
 test('the picker switches between individual categories and turns the entire layer off', () => {
@@ -224,21 +225,42 @@ test('regional counts have a distinct marker and open the matching catalogue ent
   assert.equal(get('heritage-clear-region').hidden,true);
 });
 
-test('real-photo cards rotate, give credit and retain a source link if the image fails', () => {
+test('details load small previews, retain photo credit and only open the chosen full image on demand', () => {
   const {choose,get,find} = harness();
   choose(2);
   find('六和塔');
   assert.equal(get('heritage-photo').hidden,false);
+  const thumbnails = get('heritage-thumbnails').children;
+  assert.equal(thumbnails.length,2);
+  assert.match(thumbnails[1].children[0].src,/thumbs\/.+\.webp$/);
+  assert.equal(get('heritage-photo-image').src,undefined);
+  thumbnails[1].listeners.click();
+  assert.equal(get('heritage-viewer').open,true);
+  assert.equal(get('heritage-photo-number').textContent,'2 / 2');
+  get('heritage-photo-next').listeners.click();
   assert.equal(get('heritage-photo-number').textContent,'1 / 2');
   assert.equal(get('heritage-photo-image').src,'heritage-photos/Hangzhou_Liuhe_Ta_20120518-03.jpg');
-  get('heritage-photo-next').listeners.click();
-  assert.equal(get('heritage-photo-number').textContent,'2 / 2');
   assert.equal(get('heritage-photo-credit').children[0].textContent,'Zhangzhugang');
   assert.match(get('heritage-photo-credit').children[1].href,/creativecommons/);
   get('heritage-photo-image').listeners.error();
   assert.equal(get('heritage-photo-fallback').hidden,false);
-  assert.match(get('heritage-photo-original').href,/commons.wikimedia.org/);
+  assert.match(get('heritage-photo-credit').children[2].href,/commons.wikimedia.org/);
+  get('heritage-viewer').close();
   choose(4);
   find('7-1991-5-330');
   assert.equal(get('heritage-photo').hidden,true);
+  assert.equal(get('heritage-thumbnails').children.length,0);
+});
+
+test('each credited photograph belongs to a catalogue site and ships with a lightweight thumbnail', () => {
+  const {catalogue,photos} = harness();
+  const ids = new Set(catalogue.map(site => site.id));
+  for (const [id,file,caption,author,license] of photos) {
+    assert.ok(ids.has(id) && caption && author && license,file);
+    const path = join(__dirname,'../china/heritage-photos',file);
+    assert.equal(readFileSync(path).readUInt16BE(),0xffd8,file);
+    const thumbnail = readFileSync(join(__dirname,'../china/heritage-photos/thumbs',file+'.webp'));
+    assert.equal(thumbnail.toString('ascii',8,12),'WEBP',file);
+    assert.ok(thumbnail.length < 30000,file);
+  }
 });

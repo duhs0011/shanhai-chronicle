@@ -294,24 +294,11 @@ dialog a { color: var(--accent-dark); }
           <p id="heritage-location"></p>
           <p id="heritage-unit"></p>
           <p id="heritage-location-note" hidden></p>
-          <figure class="heritage-photo" id="heritage-photo" hidden>
-            <a id="heritage-photo-original" target="_blank" rel="noreferrer">
-              <img id="heritage-photo-image" alt="" decoding="async" loading="lazy">
-              <span id="heritage-photo-fallback" hidden>查看实拍原图</span>
-            </a>
-            <figcaption>
-              <div class="heritage-photo-title">
-                <span id="heritage-photo-caption"></span>
-                <div id="heritage-photo-nav" hidden>
-                  <button id="heritage-photo-prev" type="button" aria-label="上一张照片">‹</button>
-                  <span id="heritage-photo-number"></span>
-                  <button id="heritage-photo-next" type="button" aria-label="下一张照片">›</button>
-                </div>
-              </div>
-              <p id="heritage-photo-credit"></p>
-            </figcaption>
-          </figure>
           <p id="heritage-status"></p>
+          <div class="heritage-photos" id="heritage-photo" role="group" aria-labelledby="heritage-photo-label" hidden>
+            <span id="heritage-photo-label">实拍</span>
+            <div id="heritage-thumbnails"></div>
+          </div>
           <ol id="heritage-events" aria-label="遗产沿革"></ol>
           <details id="heritage-references"><summary>核对资料与位置</summary><div id="heritage-links"></div></details>
         </div>
@@ -351,6 +338,30 @@ dialog a { color: var(--accent-dark); }
   </section>
 </main>
 <div class="heritage-category-menu" id="heritage-category-menu" role="menu" aria-label="国保文物类别" hidden></div>
+<dialog id="heritage-viewer" aria-labelledby="heritage-viewer-title">
+  <div class="photo-heading">
+    <h2 id="heritage-viewer-title"></h2>
+    <form method="dialog"><button type="submit" class="photo-close" aria-label="关闭照片" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></form>
+  </div>
+  <figure>
+    <div class="photo-stage">
+      <img id="heritage-photo-image" alt="" decoding="async">
+      <span id="heritage-photo-fallback" hidden>照片暂时无法显示，可查看原图。</span>
+    </div>
+    <figcaption>
+      <div class="photo-info" aria-live="polite" aria-atomic="true">
+        <strong id="heritage-photo-caption"></strong>
+        <div id="heritage-photo-credit"></div>
+      </div>
+      <div id="heritage-photo-nav" hidden>
+        <button id="heritage-photo-prev" type="button" aria-label="上一张照片">‹</button>
+        <span id="heritage-photo-number"></span>
+        <button id="heritage-photo-next" type="button" aria-label="下一张照片">›</button>
+      </div>
+    </figcaption>
+  </figure>
+</dialog>
+
 <dialog id="sources">
   <div class="dialog-title">
     <h2>数据与说明</h2>

@@ -126,6 +126,8 @@ function createHeritageLayer() {
     });
   }
 
+  const viewer = $('heritage-viewer');
+  const thumbnails = $('heritage-thumbnails');
   const photoImage = $('heritage-photo-image');
   const photoFallback = $('heritage-photo-fallback');
   photoImage.addEventListener('error', () => {
@@ -135,26 +137,69 @@ function createHeritageLayer() {
 
   function renderPhoto() {
     const row = photos[photoIndex];
-    $('heritage-photo').hidden = !row;
     if (!row) return;
     const [,file,caption,author,license] = row;
     const filename = encodeURIComponent(file);
     const original = 'https://commons.wikimedia.org/wiki/File:' + filename;
-    $('heritage-photo-original').href = original;
     $('heritage-photo-caption').textContent = caption;
     $('heritage-photo-number').textContent = (photoIndex + 1) + ' / ' + photos.length;
     $('heritage-photo-nav').hidden = photos.length < 2;
     const credit = [sourceLink(author,original)];
-    const version = license.match(/^CC BY-SA (\d\.\d)$/);
-    const licenseUrl = version ? 'https://creativecommons.org/licenses/by-sa/' + version[1] + '/' :
+    const cc = license.match(/^CC (BY(?:-SA)?) (\d\.\d)$/);
+    const licenseUrl = cc ? 'https://creativecommons.org/licenses/' + cc[1].toLowerCase() + '/' + cc[2] + '/' :
       license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '';
     credit.push(licenseUrl ? sourceLink(license,licenseUrl) : create('span','',license));
+    credit.push(sourceLink('查看原图', original));
     $('heritage-photo-credit').replaceChildren(...credit);
     photoImage.hidden = false;
     photoFallback.hidden = true;
     photoImage.alt = caption;
     photoImage.src = 'heritage-photos/' + filename;
   }
+
+  function renderThumbnails(site) {
+    photos = heritagePhotographs.filter(([id]) => site.id === id);
+    $('heritage-photo').hidden = photos.length === 0;
+    thumbnails.replaceChildren(...photos.map(([,file,caption], index) => {
+      const button = create('button','photo-thumb');
+      button.type = 'button';
+      button.setAttribute('aria-label', '查看实拍：' + caption);
+      button.setAttribute('aria-haspopup','dialog');
+      button.title = caption;
+      const img = create('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => { button.textContent = '照片 ' + (index + 1); });
+      img.src = 'heritage-photos/thumbs/' + encodeURIComponent(file) + '.webp';
+      button.append(img);
+      button.addEventListener('click', () => {
+        photoIndex = index;
+        renderPhoto();
+        $('heritage-viewer-title').textContent = site.name + ' · 实拍';
+        button.focus({preventScroll:true});
+        viewer.showModal();
+      });
+      return button;
+    }));
+  }
+
+  function stepPhoto(step) {
+    if (photos.length < 2) return;
+    photoIndex = (photoIndex + step + photos.length) % photos.length;
+    renderPhoto();
+  }
+
+  viewer.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    stepPhoto(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target !== viewer) return;
+    const box = viewer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) viewer.close();
+  });
 
   function renderHistory(site) {
     eventList.replaceChildren();
@@ -210,9 +255,7 @@ function createHeritageLayer() {
     locationNote.textContent = site.regionalSource
       ? '地图标出参考位置。建筑群和遗址的保护范围可查阅原始资料。'
       : '地图定位到所在省区，遗产本体坐标待核对。';
-    photos = heritagePhotographs.filter(([id]) => site.id === id);
-    photoIndex = 0;
-    renderPhoto();
+    renderThumbnails(site);
   }
 
   function select(site, center = false) {
@@ -569,10 +612,7 @@ function createHeritageLayer() {
     });
   }
   for (const [id,step] of [['heritage-photo-prev',-1],['heritage-photo-next',1]]) {
-    $(id).addEventListener('click', () => {
-      photoIndex = (photoIndex + step + photos.length) % photos.length;
-      renderPhoto();
-    });
+    $(id).addEventListener('click', () => stepPhoto(step));
   }
 
   return {get enabled(){return activeCategory !== null;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
