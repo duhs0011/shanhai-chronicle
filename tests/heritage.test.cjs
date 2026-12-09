@@ -8,7 +8,7 @@ function harness() {
   const elements = new Map();
   function element(tag, className, textContent) {
     return {
-      tag, textContent, children: [], attributes: {}, style: {}, listeners: {},
+      tag, textContent, value: '', children: [], attributes: {}, style: {}, listeners: {},
       append(...nodes) { this.children.push(...nodes); },
       replaceChildren(...nodes) { this.children = nodes; },
       setAttribute(name, value) { this.attributes[name] = value; },
@@ -31,15 +31,25 @@ function harness() {
     narrowLayout:{matches:false}, hideTooltip() {}, scheduleMap() {}, stopPlaying() {},
     jumpTo: year => {state.year=year; layer.updateYear();}, maximumZoom: () => 64
   });
-  for (const file of ['heritage-data.js','heritage.js']) {
+  for (const file of ['heritage-data.js','heritage-catalogue.js','heritage-places.js','heritage-wikidata.js','heritage-catalogue-view.js','heritage.js']) {
     vm.runInContext(readFileSync(join(__dirname,'../china',file),'utf8'),context);
   }
   const layer = vm.runInContext('createHeritageLayer()',context);
   const sites = vm.runInContext('heritageBuildings',context);
+  const catalogue = vm.runInContext('buildHeritageCatalogue()',context);
+  const find = value => {
+    get('heritage-back').listeners.click();
+    const search = get('heritage-search');
+    search.value = value;
+    search.listeners.input();
+    const result = get('heritage-list').children[0]?.children[0];
+    assert.ok(result,value);
+    result.listeners.click();
+  };
   const at = year => {state.year=year; layer.updateYear();};
   const toggle = () => get('heritage-toggle').listeners.click();
-  const visible = () => layer.markers().flatMap(m => m.sites).map(site => site.id);
-  return {layer, sites, get, state, view, project, at, toggle, visible};
+  const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
+  return {layer, sites, catalogue, find, get, state, view, project, at, toggle, visible};
 }
 
 test('each building has individual coordinates, ordered events and traceable sources', () => {
@@ -73,19 +83,17 @@ test('markers follow exact years, rebuilding gaps, and the end of an uncertain p
     assert.equal(visible().includes(id),shown,year+' '+id);
   }
   at(1945);
-  assert.equal(visible().length,sites.length);
+  assert.ok(sites.every(site => visible().includes(site.id)));
   toggle();
   assert.equal(visible().length,0);
 });
 
 test('all catalogue records are reachable, milestone buttons jump and out-of-range years stay readable', () => {
-  const {toggle,at,get,layer,sites,state} = harness();
+  const {toggle,at,get,layer,sites,state,catalogue,find} = harness();
   toggle();
-  const picker = get('heritage-picker');
   for (const site of sites) {
-    picker.value = site.id;
-    picker.listeners.change();
-    assert.equal(layer.selected,site);
+    find(catalogue.find(record => record.id === site.id).nationalId);
+    assert.equal(layer.selected.id,site.id);
     assert.equal(get('heritage-name').textContent,site.name);
     for (let i=0;i<site.events.length;i++) {
       const event = site.events[i];
@@ -115,7 +123,7 @@ test('clusters open a disambiguation list and their geographic anchor stays on a
   toggle();
   at(1945);
   const groups = layer.markers();
-  const group = groups.find(g => g.sites.length > 1);
+  const group = groups.find(g => g.sites?.length > 1);
   assert.ok(group);
   const [x,y] = project(group.sites[0].lon,group.sites[0].lat);
   assert.equal(layer.hit(x,y),group);
@@ -125,4 +133,60 @@ test('clusters open a disambiguation list and their geographic anchor stays on a
   choices.children[2].listeners.click();
   assert.equal(layer.selected,group.sites[1]);
   assert.equal(choices.hidden,true);
+});
+
+test('full catalogue preserves national and merged counts across all six categories', () => {
+  const {catalogue, toggle, get, find, layer} = harness();
+  assert.equal(catalogue.length,5108);
+  assert.equal(catalogue.filter(site => !site.nationalId.startsWith('8-0000-')).length,5058);
+  assert.equal(new Set(catalogue.map(site => site.nationalId)).size,5108);
+  assert.equal(new Set(catalogue.map(site => site.province)).size,31);
+  assert.equal(new Set(catalogue.map(site => site.category)).size,6);
+  assert.ok(catalogue.filter(site => site.coordinateSource).length > 4900);
+  assert.ok(catalogue.filter(site => site.coordinateSource).every(site =>
+    site.lon >= 73 && site.lon <= 135 && site.lat >= 15 && site.lat <= 54));
+  toggle();
+  assert.equal(get('heritage-list').children.length,12);
+  const first = get('heritage-list').children[0].children[0].textContent;
+  get('heritage-next').listeners.click();
+  assert.notEqual(get('heritage-list').children[0].children[0].textContent,first);
+  find('7-1991-5-330');
+  assert.equal(layer.selected.name,'北京市八宝山革命公墓');
+  const regionOnly = catalogue.find(site => !site.coordinateSource);
+  find(regionOnly.nationalId);
+  assert.equal(get('heritage-location-note').hidden,false);
+  assert.equal(get('heritage-links').children.length,1);
+});
+
+test('regional counts have a distinct marker and open the matching catalogue entries', () => {
+  const {toggle,layer,get} = harness();
+  toggle();
+  const regions = layer.markers().filter(m => m.provinces);
+  assert.ok(regions.length);
+  const marker = regions[0];
+  assert.ok(marker.count > 0 && !marker.sites);
+  layer.openMarker(marker);
+  assert.ok(get('heritage-clear-region').textContent);
+  assert.equal(get('heritage-clear-region').hidden,false);
+  assert.equal(get('heritage-results').textContent,'找到 ' + marker.count.toLocaleString('zh-CN') + ' 条');
+  get('heritage-clear-region').listeners.click();
+  assert.equal(get('heritage-clear-region').hidden,true);
+});
+
+test('real-photo cards rotate, give credit and retain a source link if the image fails', () => {
+  const {toggle,get,find} = harness();
+  toggle();
+  find('六和塔');
+  assert.equal(get('heritage-photo').hidden,false);
+  assert.equal(get('heritage-photo-number').textContent,'1 / 2');
+  assert.equal(get('heritage-photo-image').src,'heritage-photos/Hangzhou_Liuhe_Ta_20120518-03.jpg');
+  get('heritage-photo-next').listeners.click();
+  assert.equal(get('heritage-photo-number').textContent,'2 / 2');
+  assert.equal(get('heritage-photo-credit').children[0].textContent,'Zhangzhugang');
+  assert.match(get('heritage-photo-credit').children[1].href,/creativecommons/);
+  get('heritage-photo-image').listeners.error();
+  assert.equal(get('heritage-photo-fallback').hidden,false);
+  assert.match(get('heritage-photo-original').href,/commons.wikimedia.org/);
+  find('7-1991-5-330');
+  assert.equal(get('heritage-photo').hidden,true);
 });
