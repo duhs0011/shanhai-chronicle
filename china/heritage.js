@@ -162,6 +162,7 @@ function createHeritageLayer() {
       license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '';
     credit.push(licenseUrl ? sourceLink(license,licenseUrl) : create('span','',license));
     credit.push(sourceLink('查看原图', original));
+    credit.push(create('span','','本站已缩放压缩'));
     $('heritage-photo-credit').replaceChildren(...credit);
     photoImage.hidden = false;
     photoFallback.hidden = true;
