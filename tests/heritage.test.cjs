@@ -23,14 +23,11 @@ function harness() {
     return elements.get(id);
   };
   const state = {year:1142};
-  get('heritage-layer-menu').hidden = true;
-  get('heritage-category-count').hidden = true;
-  get('heritage-clear-categories').hidden = true;
   get('heritage-panel').hidden = true;
   const view = {width:1200, height:800, lon:108, lat:35, zoom:1};
   const project = (lon,lat) => [view.width/2+(lon-view.lon)*view.zoom*12,view.height/2-(lat-view.lat)*view.zoom*12];
   const context = vm.createContext({
-    create:element, $:get, document:{addEventListener() {}}, state, view, project, MIN_YEAR:-403, MAX_YEAR:1945,
+    create:element, $:get, state, view, project, MIN_YEAR:-403, MAX_YEAR:1945,
     shortYear: n => n+'年', indexFor: n => n+402, numberOfSteps:2347,
     narrowLayout:{matches:false}, hideTooltip() {}, scheduleMap() {}, stopPlaying() {},
     jumpTo: year => {state.year=year; layer.updateYear();}, maximumZoom: () => layer.enabled ? 64 : 6
@@ -51,60 +48,45 @@ function harness() {
     result.listeners.click();
   };
   const at = year => {state.year=year; layer.updateYear();};
-  const open = () => get('heritage-toggle').listeners.click({detail:1});
-  const buttons = get('heritage-category-options').children;
-  const choose = (category,pressed = true) => {
-    const button = buttons[category];
-    if (button.attributes['aria-pressed'] !== String(pressed)) button.listeners.click();
+  const picker = get('heritage-category');
+  const choose = category => {
+    picker.value = String(category);
+    picker.listeners.change();
   };
-  const chooseAll = () => buttons.forEach((_,category) => choose(category));
-  const clear = () => get('heritage-clear-categories').listeners.click();
   const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
-  return {layer, sites, catalogue, find, get, state, view, project, at, open, choose, chooseAll, clear, visible};
+  return {layer, sites, catalogue, find, get, state, view, project, at, choose, visible};
 }
 
-test('the layer stays off until categories are chosen and filters the map and catalogue together', () => {
-  const {layer, catalogue, get, at, open, choose, find, clear, view} = harness();
-  open();
-  assert.equal(get('heritage-layer-menu').hidden,false);
-  assert.equal(get('heritage-toggle').attributes['aria-expanded'],'true');
+test('the picker switches between individual categories and turns the entire layer off', () => {
+  const {layer,catalogue,get,at,choose,find,view} = harness();
+  assert.deepEqual(get('heritage-category').children.map(option => option.value),['0','1','2','3','4','5']);
   assert.equal(layer.enabled,false);
   assert.equal(layer.markers().length,0);
   assert.equal(get('heritage-panel').hidden,true);
-  assert.equal(get('heritage-category-count').hidden,true);
-  assert.equal(get('heritage-clear-categories').hidden,true);
   at(1945);
 
-  const check = (...categories) => {
+  const check = (category,label) => {
+    choose(category);
     const pins = layer.markers().flatMap(marker => marker.sites ?? []);
     assert.ok(pins.length);
-    assert.deepEqual([...new Set(pins.map(site => site.category))].sort(),categories);
-    const count = catalogue.filter(site => categories.includes(site.category)).length;
+    assert.ok(pins.every(site => site.category === category));
+    const count = catalogue.filter(site => site.category === category).length;
     assert.equal(get('heritage-results').textContent,'找到 ' + count.toLocaleString('zh-CN') + ' 条');
+    assert.equal(get('heritage-category-label').textContent,label);
+    assert.equal(get('heritage-layer-control').attributes['data-active'],'true');
   };
-  choose(2);
-  check(2);
-  assert.equal(get('heritage-category-count').hidden,false);
-  assert.equal(get('heritage-category-count').textContent,'1');
-  choose(4);
-  check(2,4);
-  assert.equal(get('heritage-category-count').textContent,'2');
-  open();
-  assert.equal(get('heritage-layer-menu').hidden,true);
-  check(2,4);
-
+  check(0,'古遗址');
+  check(2,'古建筑');
   find('六和塔');
-  open();
-  choose(2,false);
+  choose(4);
+  assert.equal(get('heritage-category-label').textContent,'近现代');
   assert.equal(layer.selected,null);
   assert.equal(get('heritage-detail').hidden,true);
   view.zoom = 16;
-  clear();
+  choose('');
   assert.equal(layer.enabled,false);
-  assert.equal(get('heritage-toggle').attributes['data-active'],'false');
-  assert.equal(get('heritage-layer-menu').hidden,false);
-  assert.equal(get('heritage-category-count').hidden,true);
-  assert.equal(get('heritage-clear-categories').hidden,true);
+  assert.equal(get('heritage-layer-control').attributes['data-active'],'false');
+  assert.equal(get('heritage-category-label').textContent,'国保文物');
   assert.equal(get('heritage-panel').hidden,true);
   assert.equal(layer.markers().length,0);
   assert.equal(view.zoom,6);
@@ -128,29 +110,34 @@ test('each building has individual coordinates, ordered events and traceable sou
 });
 
 test('markers follow exact years, rebuilding gaps, and the end of an uncertain period', () => {
-  const {layer,chooseAll,clear,visible,at,sites} = harness();
+  const {layer,choose,visible,at,sites,catalogue} = harness();
+  const categoryOf = id => catalogue.find(record => record.id === id).category;
   assert.equal(layer.enabled,false);
   assert.equal(visible().length,0);
-  chooseAll();
   for (const [year,id,shown] of [
     [117,'taishi',false],[118,'taishi',true],[597,'anji',false],[605,'anji',true],
     [781,'nanchan',false],[782,'nanchan',true],[1120,'liuhe',true],[1121,'liuhe',false],
     [1155,'liuhe',false],[1156,'liuhe',true],[1739,'chengtian',false],[1820,'chengtian',true]
   ]) {
+    choose(categoryOf(id));
     at(year);
     assert.equal(visible().includes(id),shown,year+' '+id);
   }
   at(1945);
-  assert.ok(sites.every(site => visible().includes(site.id)));
-  clear();
+  for (const site of sites) {
+    choose(categoryOf(site.id));
+    assert.ok(visible().includes(site.id),site.id);
+  }
+  choose('');
   assert.equal(visible().length,0);
 });
 
 test('all catalogue records are reachable, milestone buttons jump and out-of-range years stay readable', () => {
-  const {chooseAll,clear,at,get,layer,sites,state,catalogue,find} = harness();
-  chooseAll();
+  const {choose,at,get,layer,sites,state,catalogue,find} = harness();
   for (const site of sites) {
-    find(catalogue.find(record => record.id === site.id).nationalId);
+    const record = catalogue.find(entry => entry.id === site.id);
+    choose(record.category);
+    find(record.nationalId);
     assert.equal(layer.selected.id,site.id);
     assert.equal(get('heritage-name').textContent,site.name);
     for (let i=0;i<site.events.length;i++) {
@@ -170,15 +157,15 @@ test('all catalogue records are reachable, milestone buttons jump and out-of-ran
     }
   }
   at(1142);
-  clear();
+  choose('');
   assert.equal(layer.selected,null);
   assert.equal(get('heritage-ticks').hidden,true);
   assert.equal(get('heritage-detail').hidden,true);
 });
 
 test('clusters open a disambiguation list and their geographic anchor stays on a member', () => {
-  const {chooseAll,at,layer,project,get} = harness();
-  chooseAll();
+  const {choose,at,layer,project,get} = harness();
+  choose(2);
   at(1945);
   const groups = layer.markers();
   const group = groups.find(g => g.sites?.length > 1);
@@ -194,7 +181,7 @@ test('clusters open a disambiguation list and their geographic anchor stays on a
 });
 
 test('full catalogue preserves national and merged counts across all six categories', () => {
-  const {catalogue, chooseAll, get, find, layer} = harness();
+  const {catalogue,choose,get,find,layer} = harness();
   assert.equal(catalogue.length,5108);
   assert.equal(catalogue.filter(site => !site.nationalId.startsWith('8-0000-')).length,5058);
   assert.equal(new Set(catalogue.map(site => site.nationalId)).size,5108);
@@ -203,7 +190,7 @@ test('full catalogue preserves national and merged counts across all six categor
   assert.ok(catalogue.filter(site => site.coordinateSource).length > 4900);
   assert.ok(catalogue.filter(site => site.coordinateSource).every(site =>
     site.lon >= 73 && site.lon <= 135 && site.lat >= 15 && site.lat <= 54));
-  chooseAll();
+  choose(4);
   assert.equal(get('heritage-list').children.length,12);
   const first = get('heritage-list').children[0].children[0].textContent;
   get('heritage-next').listeners.click();
@@ -211,14 +198,15 @@ test('full catalogue preserves national and merged counts across all six categor
   find('7-1991-5-330');
   assert.equal(layer.selected.name,'北京市八宝山革命公墓');
   const regionOnly = catalogue.find(site => !site.coordinateSource);
+  choose(regionOnly.category);
   find(regionOnly.nationalId);
   assert.equal(get('heritage-location-note').hidden,false);
   assert.equal(get('heritage-links').children.length,1);
 });
 
 test('regional counts have a distinct marker and open the matching catalogue entries', () => {
-  const {chooseAll,layer,get} = harness();
-  chooseAll();
+  const {choose,layer,get} = harness();
+  choose(2);
   const regions = layer.markers().filter(m => m.provinces);
   assert.ok(regions.length);
   const marker = regions[0];
@@ -232,8 +220,8 @@ test('regional counts have a distinct marker and open the matching catalogue ent
 });
 
 test('real-photo cards rotate, give credit and retain a source link if the image fails', () => {
-  const {chooseAll,get,find} = harness();
-  chooseAll();
+  const {choose,get,find} = harness();
+  choose(2);
   find('六和塔');
   assert.equal(get('heritage-photo').hidden,false);
   assert.equal(get('heritage-photo-number').textContent,'1 / 2');
@@ -245,6 +233,7 @@ test('real-photo cards rotate, give credit and retain a source link if the image
   get('heritage-photo-image').listeners.error();
   assert.equal(get('heritage-photo-fallback').hidden,false);
   assert.match(get('heritage-photo-original').href,/commons.wikimedia.org/);
+  choose(4);
   find('7-1991-5-330');
   assert.equal(get('heritage-photo').hidden,true);
 });

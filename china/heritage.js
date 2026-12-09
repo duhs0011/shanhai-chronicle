@@ -1,11 +1,9 @@
 'use strict';
 
 function createHeritageLayer() {
-  const toggle = $('heritage-toggle');
-  const layerMenu = $('heritage-layer-menu');
-  const categoryOptions = $('heritage-category-options');
-  const categoryCount = $('heritage-category-count');
-  const clearCategories = $('heritage-clear-categories');
+  const categorySelect = $('heritage-category');
+  const categoryControl = $('heritage-layer-control');
+  const categoryLabel = $('heritage-category-label');
   const ticks = $('heritage-ticks');
   const eventList = $('heritage-events');
   const nearby = $('heritage-nearby');
@@ -14,7 +12,7 @@ function createHeritageLayer() {
   const list = $('heritage-list');
   const pageSize = 12;
   const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
-  const activeCategories = new Set();
+  const compactCategoryLabels = {'石窟寺及石刻':'石窟石刻','近现代史迹及建筑':'近现代'};
   const sourceLink = (label, url) => {
     const link = create('a', '', label);
     link.href = url;
@@ -33,6 +31,7 @@ function createHeritageLayer() {
     return latest;
   };
   let catalogue;
+  let activeCategory = null;
   let selected = null;
   let matched = [];
   let active = [];
@@ -79,7 +78,7 @@ function createHeritageLayer() {
   function refreshMatches() {
     const words = search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
     matched = catalogue.filter(site =>
-      activeCategories.has(site.category) &&
+      site.category === activeCategory &&
       (province.value === '' || site.province === Number(province.value)) &&
       (!regionScope || regionScope.has(site.province)) &&
       words.every(word => site.search.includes(word))
@@ -233,14 +232,14 @@ function createHeritageLayer() {
       $('heritage-name').focus({preventScroll:true});
       $('heritage-panel').scrollIntoView({block:'nearest'});
     }
-    if (activeCategories.size) updateYear();
+    if (activeCategory !== null) updateYear();
     hideTooltip();
     scheduleMap();
   }
 
   function markers() {
     drawn = [];
-    if (!activeCategories.size) return drawn;
+    if (activeCategory === null) return drawn;
     const exact = active.filter(site => site.coordinateSource);
     const ordered = exact.includes(selected) ? [selected, ...exact.filter(site => site !== selected)] : exact;
     const onScreen = (x,y,r) => x >= r && y >= r && x <= view.width-r && y <= view.height-r;
@@ -382,7 +381,7 @@ function createHeritageLayer() {
   }
 
   function hit(x,y,radius = 11) {
-    if (!activeCategories.size) return;
+    if (activeCategory === null) return;
     let nearest;
     let distance = Infinity;
     for (const marker of drawn) {
@@ -426,17 +425,16 @@ function createHeritageLayer() {
     scheduleMap();
   }
 
-  function updateCategories() {
-    const count = activeCategories.size;
-    toggle.setAttribute('data-active', String(count > 0));
-    toggle.setAttribute('aria-label', count ? '国保文物，显示 ' + count + ' 类' : '国保文物，图层关闭');
-    categoryCount.textContent = String(count);
-    categoryCount.hidden = !count;
-    clearCategories.hidden = !count;
-    categoryButtons.forEach((button,index) => button.setAttribute('aria-pressed',String(activeCategories.has(index))));
-    $('heritage-panel').hidden = !count;
+  addOptions(categorySelect,heritageCategories);
+  categorySelect.addEventListener('change', () => {
+    activeCategory = categorySelect.value === '' ? null : Number(categorySelect.value);
+    const enabled = activeCategory !== null;
+    const name = enabled ? heritageCategories[activeCategory] : '国保文物';
+    categoryLabel.textContent = compactCategoryLabels[name] ?? name;
+    categoryControl.setAttribute('data-active',String(enabled));
+    $('heritage-panel').hidden = !enabled;
     regionScope = undefined;
-    if (!count) {
+    if (!enabled) {
       view.zoom = Math.min(view.zoom,maximumZoom());
       matched = [];
       active = [];
@@ -448,48 +446,8 @@ function createHeritageLayer() {
       catalogue = buildHeritageCatalogue();
       addOptions(province,heritageProvinces.map(([name]) => name));
     }
-    if (selected && !activeCategories.has(selected.category)) select(null);
+    if (selected && selected.category !== activeCategory) select(null);
     refreshMatches();
-  }
-
-  const compactCategoryLabels = {'石窟寺及石刻':'石窟石刻','近现代史迹及建筑':'近现代'};
-  const categoryButtons = heritageCategories.map((name,index) => {
-    const button = create('button','heritage-layer-option',compactCategoryLabels[name] ?? name);
-    button.type = 'button';
-    button.id = 'heritage-category-' + index;
-    button.title = name;
-    button.setAttribute('aria-label',name);
-    button.setAttribute('aria-pressed','false');
-    button.addEventListener('click', () => {
-      if (activeCategories.has(index)) activeCategories.delete(index);
-      else activeCategories.add(index);
-      updateCategories();
-    });
-    categoryOptions.append(button);
-    return button;
-  });
-
-  function setLayerMenu(open,keyboard = false) {
-    layerMenu.hidden = !open;
-    toggle.setAttribute('aria-expanded',String(open));
-    if (open) {
-      hideTooltip();
-      layerMenu.scrollIntoView({block:'nearest',inline:'nearest'});
-      if (keyboard) (categoryButtons[[...activeCategories][0]] ?? categoryButtons[0]).focus({preventScroll:true});
-    }
-  }
-
-  toggle.addEventListener('click', event => setLayerMenu(layerMenu.hidden,event.detail === 0));
-  clearCategories.addEventListener('click', () => {
-    activeCategories.clear();
-    updateCategories();
-    categoryButtons[0].focus({preventScroll:true});
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || layerMenu.hidden || !(layerMenu.contains(event.target) || toggle.contains(event.target))) return;
-    event.preventDefault();
-    setLayerMenu(false);
-    toggle.focus({preventScroll:true});
   });
   for (const [control,event] of [[search,'input'],[province,'change']]) {
     control.addEventListener(event, () => {
@@ -518,5 +476,5 @@ function createHeritageLayer() {
     });
   }
 
-  return {get enabled(){return activeCategories.size > 0;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
+  return {get enabled(){return activeCategory !== null;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
 }
