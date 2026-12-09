@@ -4,6 +4,7 @@ function createHeritageLayer() {
   const toggle = $('heritage-toggle');
   const layerMenu = $('heritage-layer-menu');
   const categoryOptions = $('heritage-category-options');
+  const categoryCount = $('heritage-category-count');
   const clearCategories = $('heritage-clear-categories');
   const ticks = $('heritage-ticks');
   const eventList = $('heritage-events');
@@ -429,7 +430,10 @@ function createHeritageLayer() {
     const count = activeCategories.size;
     toggle.setAttribute('data-active', String(count > 0));
     toggle.setAttribute('aria-label', count ? '国保文物，显示 ' + count + ' 类' : '国保文物，图层关闭');
-    clearCategories.disabled = !count;
+    categoryCount.textContent = String(count);
+    categoryCount.hidden = !count;
+    clearCategories.hidden = !count;
+    categoryButtons.forEach((button,index) => button.setAttribute('aria-pressed',String(activeCategories.has(index))));
     $('heritage-panel').hidden = !count;
     regionScope = undefined;
     if (!count) {
@@ -448,44 +452,41 @@ function createHeritageLayer() {
     refreshMatches();
   }
 
-  const categoryInputs = heritageCategories.map((name,index) => {
-    const label = create('label','heritage-layer-option');
-    const input = create('input');
-    input.type = 'checkbox';
-    input.id = 'heritage-category-' + index;
-    input.style.accentColor = pinColors[index];
-    input.addEventListener('change', () => {
-      if (input.checked) activeCategories.add(index);
-      else activeCategories.delete(index);
+  const compactCategoryLabels = {'石窟寺及石刻':'石窟石刻','近现代史迹及建筑':'近现代'};
+  const categoryButtons = heritageCategories.map((name,index) => {
+    const button = create('button','heritage-layer-option',compactCategoryLabels[name] ?? name);
+    button.type = 'button';
+    button.id = 'heritage-category-' + index;
+    button.title = name;
+    button.setAttribute('aria-label',name);
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click', () => {
+      if (activeCategories.has(index)) activeCategories.delete(index);
+      else activeCategories.add(index);
       updateCategories();
     });
-    label.append(input,create('span','',name));
-    categoryOptions.append(label);
-    return input;
+    categoryOptions.append(button);
+    return button;
   });
 
-  function setLayerMenu(open) {
+  function setLayerMenu(open,keyboard = false) {
     layerMenu.hidden = !open;
     toggle.setAttribute('aria-expanded',String(open));
     if (open) {
       hideTooltip();
-      categoryInputs[0].focus({preventScroll:true});
+      layerMenu.scrollIntoView({block:'nearest',inline:'nearest'});
+      if (keyboard) (categoryButtons[[...activeCategories][0]] ?? categoryButtons[0]).focus({preventScroll:true});
     }
   }
 
-  toggle.addEventListener('click', () => setLayerMenu(layerMenu.hidden));
+  toggle.addEventListener('click', event => setLayerMenu(layerMenu.hidden,event.detail === 0));
   clearCategories.addEventListener('click', () => {
     activeCategories.clear();
-    categoryInputs.forEach(input => { input.checked = false; });
     updateCategories();
-    setLayerMenu(false);
-    toggle.focus({preventScroll:true});
-  });
-  document.addEventListener('pointerdown', event => {
-    if (!layerMenu.hidden && !layerMenu.contains(event.target) && !toggle.contains(event.target)) setLayerMenu(false);
+    categoryButtons[0].focus({preventScroll:true});
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || layerMenu.hidden) return;
+    if (event.key !== 'Escape' || layerMenu.hidden || !(layerMenu.contains(event.target) || toggle.contains(event.target))) return;
     event.preventDefault();
     setLayerMenu(false);
     toggle.focus({preventScroll:true});

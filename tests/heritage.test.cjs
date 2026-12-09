@@ -24,6 +24,8 @@ function harness() {
   };
   const state = {year:1142};
   get('heritage-layer-menu').hidden = true;
+  get('heritage-category-count').hidden = true;
+  get('heritage-clear-categories').hidden = true;
   get('heritage-panel').hidden = true;
   const view = {width:1200, height:800, lon:108, lat:35, zoom:1};
   const project = (lon,lat) => [view.width/2+(lon-view.lon)*view.zoom*12,view.height/2-(lat-view.lat)*view.zoom*12];
@@ -49,13 +51,13 @@ function harness() {
     result.listeners.click();
   };
   const at = year => {state.year=year; layer.updateYear();};
-  const open = () => get('heritage-toggle').listeners.click();
-  const inputs = get('heritage-category-options').children.map(label => label.children[0]);
-  const choose = (category,checked = true) => {
-    inputs[category].checked = checked;
-    inputs[category].listeners.change();
+  const open = () => get('heritage-toggle').listeners.click({detail:1});
+  const buttons = get('heritage-category-options').children;
+  const choose = (category,pressed = true) => {
+    const button = buttons[category];
+    if (button.attributes['aria-pressed'] !== String(pressed)) button.listeners.click();
   };
-  const chooseAll = () => inputs.forEach((_,category) => choose(category));
+  const chooseAll = () => buttons.forEach((_,category) => choose(category));
   const clear = () => get('heritage-clear-categories').listeners.click();
   const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
   return {layer, sites, catalogue, find, get, state, view, project, at, open, choose, chooseAll, clear, visible};
@@ -69,6 +71,8 @@ test('the layer stays off until categories are chosen and filters the map and ca
   assert.equal(layer.enabled,false);
   assert.equal(layer.markers().length,0);
   assert.equal(get('heritage-panel').hidden,true);
+  assert.equal(get('heritage-category-count').hidden,true);
+  assert.equal(get('heritage-clear-categories').hidden,true);
   at(1945);
 
   const check = (...categories) => {
@@ -80,13 +84,17 @@ test('the layer stays off until categories are chosen and filters the map and ca
   };
   choose(2);
   check(2);
+  assert.equal(get('heritage-category-count').hidden,false);
+  assert.equal(get('heritage-category-count').textContent,'1');
   choose(4);
   check(2,4);
+  assert.equal(get('heritage-category-count').textContent,'2');
   open();
   assert.equal(get('heritage-layer-menu').hidden,true);
   check(2,4);
 
   find('六和塔');
+  open();
   choose(2,false);
   assert.equal(layer.selected,null);
   assert.equal(get('heritage-detail').hidden,true);
@@ -94,6 +102,9 @@ test('the layer stays off until categories are chosen and filters the map and ca
   clear();
   assert.equal(layer.enabled,false);
   assert.equal(get('heritage-toggle').attributes['data-active'],'false');
+  assert.equal(get('heritage-layer-menu').hidden,false);
+  assert.equal(get('heritage-category-count').hidden,true);
+  assert.equal(get('heritage-clear-categories').hidden,true);
   assert.equal(get('heritage-panel').hidden,true);
   assert.equal(layer.markers().length,0);
   assert.equal(view.zoom,6);
