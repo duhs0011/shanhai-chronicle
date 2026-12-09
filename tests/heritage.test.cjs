@@ -24,10 +24,12 @@ function harness() {
   };
   const state = {year:1142};
   get('heritage-panel').hidden = true;
+  get('heritage-category-menu').hidden = true;
   const view = {width:1200, height:800, lon:108, lat:35, zoom:1};
   const project = (lon,lat) => [view.width/2+(lon-view.lon)*view.zoom*12,view.height/2-(lat-view.lat)*view.zoom*12];
   const context = vm.createContext({
     create:element, $:get, state, view, project, MIN_YEAR:-403, MAX_YEAR:1945,
+    document:{addEventListener() {}}, window:{addEventListener() {}},
     shortYear: n => n+'年', indexFor: n => n+402, numberOfSteps:2347,
     narrowLayout:{matches:false}, hideTooltip() {}, scheduleMap() {}, stopPlaying() {},
     jumpTo: year => {state.year=year; layer.updateYear();}, maximumZoom: () => layer.enabled ? 64 : 6
@@ -48,10 +50,10 @@ function harness() {
     result.listeners.click();
   };
   const at = year => {state.year=year; layer.updateYear();};
-  const picker = get('heritage-category');
+  const picker = get('heritage-category-menu');
   const choose = category => {
-    picker.value = String(category);
-    picker.listeners.change();
+    const option = picker.children.find(item => item.attributes['data-heritage-category'] === String(category));
+    option.listeners.click();
   };
   const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
   return {layer, sites, catalogue, find, get, state, view, project, at, choose, visible};
@@ -59,7 +61,9 @@ function harness() {
 
 test('the picker switches between individual categories and turns the entire layer off', () => {
   const {layer,catalogue,get,at,choose,find,view} = harness();
-  assert.deepEqual(get('heritage-category').children.map(option => option.value),['0','1','2','3','4','5']);
+  const options = get('heritage-category-menu').children;
+  assert.deepEqual(options.map(option => option.attributes['data-heritage-category']),['0','1','2','3','4','5','']);
+  assert.equal(options.at(-1).attributes['aria-checked'],'true');
   assert.equal(layer.enabled,false);
   assert.equal(layer.markers().length,0);
   assert.equal(get('heritage-panel').hidden,true);
@@ -74,6 +78,7 @@ test('the picker switches between individual categories and turns the entire lay
     assert.equal(get('heritage-results').textContent,'找到 ' + count.toLocaleString('zh-CN') + ' 条');
     assert.equal(get('heritage-category-label').textContent,label);
     assert.equal(get('heritage-layer-control').attributes['data-active'],'true');
+    assert.deepEqual(options.filter(option => option.attributes['aria-checked'] === 'true'),[options[category]]);
   };
   check(0,'古遗址');
   check(2,'古建筑');

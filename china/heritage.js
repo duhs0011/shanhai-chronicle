@@ -1,9 +1,9 @@
 'use strict';
 
 function createHeritageLayer() {
-  const categorySelect = $('heritage-category');
   const categoryControl = $('heritage-layer-control');
   const categoryLabel = $('heritage-category-label');
+  const categoryMenu = $('heritage-category-menu');
   const ticks = $('heritage-ticks');
   const eventList = $('heritage-events');
   const nearby = $('heritage-nearby');
@@ -425,13 +425,17 @@ function createHeritageLayer() {
     scheduleMap();
   }
 
-  addOptions(categorySelect,heritageCategories);
-  categorySelect.addEventListener('change', () => {
-    activeCategory = categorySelect.value === '' ? null : Number(categorySelect.value);
+  function setCategory(category) {
+    if (activeCategory === category) return;
+    activeCategory = category;
     const enabled = activeCategory !== null;
     const name = enabled ? heritageCategories[activeCategory] : '国保文物';
     categoryLabel.textContent = compactCategoryLabels[name] ?? name;
+    categoryControl.setAttribute('aria-label',enabled ? '国保文物类别，当前显示' + name : '国保文物类别');
     categoryControl.setAttribute('data-active',String(enabled));
+    categoryOptions.forEach((option,index) => {
+      option.setAttribute('aria-checked',String(index === (activeCategory ?? heritageCategories.length)));
+    });
     $('heritage-panel').hidden = !enabled;
     regionScope = undefined;
     if (!enabled) {
@@ -448,7 +452,102 @@ function createHeritageLayer() {
     }
     if (selected && selected.category !== activeCategory) select(null);
     refreshMatches();
+  }
+
+  const categoryOptions = [...heritageCategories,'关闭国保文物'].map((name,index) => {
+    const category = index < heritageCategories.length ? index : null;
+    const option = create('button','heritage-category-option');
+    option.type = 'button';
+    option.tabIndex = -1;
+    option.setAttribute('role','menuitemradio');
+    option.setAttribute('aria-checked',String(category === null));
+    option.setAttribute('data-heritage-category',String(category ?? ''));
+    const swatch = create('span','heritage-category-swatch');
+    swatch.setAttribute('aria-hidden','true');
+    swatch.style.backgroundColor = pinColors[index] ?? 'transparent';
+    option.append(swatch,create('span','',name));
+    option.addEventListener('click', () => {
+      setCategory(category);
+      closeCategoryMenu(true);
+    });
+    categoryMenu.append(option);
+    return option;
   });
+
+  function focusCategoryOption(option) {
+    option.focus({preventScroll:true});
+    if (option.offsetTop < categoryMenu.scrollTop) categoryMenu.scrollTop = option.offsetTop;
+    const bottom = option.offsetTop + option.offsetHeight;
+    if (bottom > categoryMenu.scrollTop + categoryMenu.clientHeight) categoryMenu.scrollTop = bottom - categoryMenu.clientHeight;
+  }
+
+  function openCategoryMenu(option = categoryOptions[activeCategory ?? 0]) {
+    const edge = 8;
+    const gap = 7;
+    const {clientWidth,clientHeight} = document.documentElement;
+    const anchor = categoryControl.getBoundingClientRect();
+    categoryMenu.style.maxHeight = '';
+    categoryMenu.hidden = false;
+    categoryMenu.scrollTop = 0;
+    const {width,height} = categoryMenu.getBoundingClientRect();
+    const viewportLimit = Math.max(0,clientHeight - 2 * edge);
+    let left = anchor.left - width - gap;
+    let maxHeight = viewportLimit;
+    let top = anchor.bottom - height;
+    if (narrowLayout.matches || left < edge) {
+      left = clamp(anchor.right - width,edge,Math.max(edge,clientWidth - width - edge));
+      const above = anchor.top - gap - edge;
+      const below = clientHeight - anchor.bottom - gap - edge;
+      const opensAbove = height <= above || above >= below;
+      maxHeight = clamp(opensAbove ? above : below,0,viewportLimit);
+      top = opensAbove ? anchor.top - gap - Math.min(height,maxHeight) : anchor.bottom + gap;
+    }
+    top = clamp(top,edge,Math.max(edge,clientHeight - Math.min(height,maxHeight) - edge));
+    categoryMenu.style.left = left + 'px';
+    categoryMenu.style.top = top + 'px';
+    categoryMenu.style.maxHeight = maxHeight + 'px';
+    categoryControl.setAttribute('aria-expanded','true');
+    hideTooltip();
+    focusCategoryOption(option);
+  }
+
+  function closeCategoryMenu(restoreFocus = false) {
+    if (categoryMenu.hidden) return;
+    categoryMenu.hidden = true;
+    categoryControl.setAttribute('aria-expanded','false');
+    if (restoreFocus) categoryControl.focus({preventScroll:true});
+  }
+
+  categoryControl.addEventListener('click', () => {
+    if (categoryMenu.hidden) openCategoryMenu();
+    else closeCategoryMenu(true);
+  });
+  categoryControl.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openCategoryMenu(event.key === 'ArrowDown' ? categoryOptions[0] : categoryOptions.at(-1));
+  });
+  categoryMenu.addEventListener('keydown', event => {
+    const length = categoryOptions.length;
+    const index = categoryOptions.indexOf(document.activeElement);
+    let next;
+    switch (event.key) {
+      case 'ArrowDown': next = (index+1) % length; break;
+      case 'ArrowUp': next = (index+length-1) % length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = length-1; break;
+      case 'Escape': event.preventDefault(); closeCategoryMenu(true); return;
+      case 'Tab': closeCategoryMenu(true); return;
+      default: return;
+    }
+    event.preventDefault();
+    focusCategoryOption(categoryOptions[next]);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!categoryMenu.contains(event.target) && !categoryControl.contains(event.target)) closeCategoryMenu();
+  });
+  window.addEventListener('scroll', () => closeCategoryMenu(), {passive:true});
+  window.addEventListener('resize', () => closeCategoryMenu());
   for (const [control,event] of [[search,'input'],[province,'change']]) {
     control.addEventListener(event, () => {
       regionScope = undefined;
