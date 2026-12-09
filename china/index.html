@@ -316,7 +316,7 @@ dialog a { color: var(--accent-dark); }
         <div class="ticks" id="ticks" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="periods" id="periods" aria-label="快速跳转历史时期与政权"></div>
+    <div class="periods" id="periods" aria-label="快速跳转历史时期"></div>
   </section>
 </main>
 <dialog id="sources">
@@ -1504,6 +1504,9 @@ const yearRange = (from, to) => from === to ? shortYear(from) : `${shortYear(fro
 
 const ranges = ATLAS.slices.map(([from, to, dynasty, ids]) => ({from, to, dynasty, ids}));
 const dynasties = ATLAS.dynasties.map(([key, name, from, to, sample]) => ({key, name, from, to, sample}));
+const songPeriod = {name: '辽宋夏金', sample: 1120};
+const navigationPeriods = dynasties.map(dynasty =>
+  dynasty.key === 'beisong' || dynasty.key === 'nansong' ? songPeriod : dynasty);
 function sliceIndexFor(year) {
   let left = 0;
   let right = ranges.length - 1;
@@ -1519,7 +1522,7 @@ function eraName(year, dynasty) {
   if (year >= 9 && year <= 22) return '新朝';
   if (year >= 23 && year <= 24) return '新末汉初';
   if (year >= 690 && year <= 704) return '武周';
-  return dynasties[dynasty].name;
+  return navigationPeriods[dynasty].name;
 }
 
 const state = {
@@ -2070,37 +2073,20 @@ $('legend').addEventListener('click', (event) => {
 const slider = $('year-slider');
 slider.max = numberOfSteps;
 const periods = $('periods');
-const concurrentPolities = new Map([
-  ['北宋', [['辽',1005], ['西夏',1100]]],
-  ['南宋', [['金',1142]]],
-]);
-const polityButtons = new Map();
-const periodButtons = dynasties.map((dynasty) => {
-  const button = create('button','',dynasty.name);
+const periodButtons = new Map();
+for (const period of new Set(navigationPeriods)) {
+  const button = create('button','',period.name);
   button.type = 'button';
-  button.title = `跳到${yearRange(dynasty.from,dynasty.to)}`;
+  button.title = `跳到${fullYear(period.sample)}`;
   button.addEventListener('click', () => {
     state.highlighted = null;
-    jumpTo(dynasty.sample);
+    jumpTo(period.sample);
     renderLegend();
     scheduleMap();
   });
   periods.append(button);
-  for (const [title,year] of concurrentPolities.get(dynasty.name) || []) {
-    const polity = create('button','',title);
-    polity.type = 'button';
-    polity.title = `跳到${fullYear(year)}并高亮${title}`;
-    polity.addEventListener('click', () => {
-      state.highlighted = title;
-      jumpTo(year);
-      renderLegend();
-      scheduleMap();
-    });
-    polityButtons.set(title,polity);
-    periods.append(polity);
-  }
-  return button;
-});
+  periodButtons.set(period,button);
+}
 for (const year of [MIN_YEAR,1,400,800,1200,1600,MAX_YEAR]) {
   const tick = create('span','tick',shortYear(year));
   if (year === 1) tick.classList.add('near-start');
@@ -2150,7 +2136,7 @@ function changeYear(year) {
 }
 
 function currentPeriodButton() {
-  return polityButtons.get(state.highlighted) || periodButtons[ranges[state.sliceIndex].dynasty];
+  return periodButtons.get(navigationPeriods[ranges[state.sliceIndex].dynasty]);
 }
 function renderPeriodSelection() {
   const range = ranges[state.sliceIndex];
@@ -2159,8 +2145,7 @@ function renderPeriodSelection() {
   $('map-period').textContent = title;
   slider.setAttribute('aria-valuetext',`${fullYear(state.year)}，${title}`);
   const current = currentPeriodButton();
-  for (const button of periodButtons) button.setAttribute('aria-current',String(current === button));
-  for (const button of polityButtons.values()) button.setAttribute('aria-current',String(current === button));
+  for (const button of periodButtons.values()) button.setAttribute('aria-current',String(current === button));
   revealCurrentPeriod();
 }
 function revealCurrentPeriod() {
