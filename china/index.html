@@ -240,15 +240,12 @@ dialog a { color: var(--accent-dark); }
   <section class="intro" aria-labelledby="page-title">
     <h1 id="page-title">中国历史地图</h1>
     <p>拖动时间轴查看历代疆域，选中现代城市可追踪其历代政权归属。</p>
-    <button class="city-search-trigger" id="open-city-search" type="button" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>搜索城市
-    </button>
   </section>
 
   <section class="atlas" aria-label="历史地图与政权图例">
     <div class="map" id="map">
       <canvas id="map-canvas" tabindex="0" aria-label="可交互历史地图" aria-describedby="map-help"></canvas>
-      <span id="map-help" class="sr-only">地图获得键盘焦点时，可用方向键移动地图。可点击地图上显示的现代城市，或用「搜索城市」选择地点。</span>
+      <span id="map-help" class="sr-only">地图获得键盘焦点时，可用方向键移动地图。可点击地图上的现代城市，或在时间轴下方搜索城市。</span>
       <div class="map-topline">
         <div class="map-caption">
           <span class="map-dot"></span><span id="map-period"></span>
@@ -351,16 +348,6 @@ dialog a { color: var(--accent-dark); }
         <p id="year-error" role="alert" hidden></p>
       </form>
     </div>
-    <div class="city-summary" id="city-summary" hidden>
-      <div class="city-summary-content" role="status">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>
-        <strong id="selected-city-name"></strong>
-        <span id="selected-city-regime"></span>
-      </div>
-      <button id="clear-city" type="button" aria-label="取消选中城市" title="取消选中城市">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
-      </button>
-    </div>
     <div class="timeline-controls">
       <div class="playback">
         <button class="step" id="prev-slice" type="button" title="上一幅疆域图" aria-label="上一幅疆域图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-14-9 7 9 7z"/></svg></button>
@@ -374,6 +361,22 @@ dialog a { color: var(--accent-dark); }
       </div>
     </div>
     <div class="periods" id="periods" aria-label="快速跳转历史时期"></div>
+    <div class="city-tools">
+      <div class="city-summary" id="city-summary" hidden>
+        <div class="city-summary-content" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>
+          <strong id="selected-city-name"></strong>
+          <span id="selected-city-regime"></span>
+        </div>
+        <button id="clear-city" type="button" aria-label="取消选中城市" title="取消选中城市">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
+      <button class="city-search-trigger" id="open-city-search" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+        <span id="city-search-label">搜索城市</span>
+      </button>
+    </div>
   </section>
 </main>
 <div class="heritage-category-menu" id="heritage-category-menu" role="menu" aria-label="国保文物类别" hidden></div>
@@ -2192,6 +2195,8 @@ function showModernCities(show) {
 function updateCitySummary() {
   const city = state.selectedCity;
   $('city-summary').hidden = !city;
+  const searchLabel = city ? '换城市' : '搜索城市';
+  if ($('city-search-label').textContent !== searchLabel) $('city-search-label').textContent = searchLabel;
   if (!city) return;
   const title = regimeAt(city)?.title ?? '图幅未标注归属';
   if ($('selected-city-name').textContent !== city.fullName) $('selected-city-name').textContent = city.fullName;
@@ -2212,13 +2217,12 @@ boundaryToggle.addEventListener('click', () => {
 });
 $('clear-city').addEventListener('click',() => {
   selectModernCity(null);
-  slider.focus({preventScroll:true});
+  $('open-city-search').focus({preventScroll:true});
 });
 createCitySearch(city => {
   showModernCities(true);
   Object.assign(view,{lon:city.lon,lat:city.lat,zoom:Math.max(view.zoom,2.1)});
   selectModernCity(city);
-  $('map').scrollIntoView({block:'nearest'});
 });
 const historicalCityToggle = $('historical-city-toggle');
 historicalCityToggle.addEventListener('click',() => {
