@@ -437,6 +437,7 @@ dialog a { color: var(--accent-dark); }
     <li>民国时期参考<a href="https://maphub.cn/map/m8502/" target="_blank" rel="noreferrer">《中国抗日战争史地图集》</a>、<a href="https://www.zjda.gov.cn/art/2014/8/14/art_1378529_12510707.html" target="_blank" rel="noreferrer">浙江省档案馆</a>、<a href="https://daj.shaanxi.gov.cn/Article/View?id=461" target="_blank" rel="noreferrer">陕西省档案馆</a>和<a href="http://cpc.people.com.cn/GB/64162/64164/4416000.html" target="_blank" rel="noreferrer">1945 年大事记</a>。</li>
   </ul>
   <p>「现代边界」以细线叠加当代地理参照。省级和地级界线取自 Cheng、Xiao、Wang、Hu 的 <a href="https://doi.org/10.5281/zenodo.22179207" target="_blank" rel="noreferrer">CTAmap v2</a>（2026 年 1 月 1 日，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>），陆地外缘参考 <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-boundary-lines/" target="_blank" rel="noreferrer">Natural Earth</a>。线条经过简化，放大后显示地级界。</p>
+  <p>唐末军镇按史料调整称呼与治所控制年份，区域色块为势力范围示意。城市详情优先采用已核对的治所控制记录。陈岩卒年采用<a href="https://www.shidianguji.com/book/CADAL02090860/chapter/1lawqqjftmrzo" target="_blank" rel="noreferrer">墓志所载的 892 年</a>，《资治通鉴》另有 891 年的记载。其余纪年参考<a href="https://zh.wikisource.org/zh-hans/通鑑紀事本末/第三十九卷" target="_blank" rel="noreferrer">《通鉴纪事本末》</a>和<a href="https://szzy.7lue.cn/read/fae1cf09d14af1ce3943c3c21912fd06/849510cbfffff85597213eafd7bd3477.md" target="_blank" rel="noreferrer">《中国通史》</a>。</p>
   <p>城市归属按现代城区参考点及所选年份的疆域图判定。历史图幅中未覆盖的点位会标为「图幅未标注归属」。</p>
 </dialog>
 <script>
@@ -444,6 +445,7 @@ const ATLAS = {"dynasties":[["zhanguo","战国",-403,-222,-403],["qin","秦",-22
 </script>
 <script src="modern-cities.js"></script>
 <script src="modern-boundaries-data.js"></script>
+<script src="late-tang.js"></script>
 <script src="city-search.js"></script>
 <script src="heritage-data.js"></script>
 <script src="heritage-catalogue.js"></script>
@@ -563,7 +565,7 @@ function legendChronology(title, year) {
   if (year <= -221 && warringStateYears.has(title) && (title !== '秦' || year < -221)) {
     return warringStateYears.get(title);
   }
-  return polityYears.get(title) ?? regionLabels.get(title) ?? '起止年份未详';
+  return lateTangRegionNotes.get(title) ?? polityYears.get(title) ?? regionLabels.get(title) ?? '起止年份未详';
 }
 
 function formatLegendChronology(chronology) {
@@ -911,9 +913,21 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['治所','洪州',115.89,28.68,690,704,'今江西南昌',2],
     ['治所','鄂州',114.31,30.55,690,704,'今湖北武汉武昌',2],
   ],
-  '唐 · 岐': [
+  '关中诸镇与唐廷': [
     ['都城','长安',108.94,34.25,885,903,'今陕西西安城区'],
     ['都城','洛阳',112.46,34.65,904,906,'今河南洛阳隋唐洛阳城'],
+  ],
+  '福建诸州': [
+    ['治所','福州',119.29,26.08,885,892,'唐代福建观察使治所',1],
+  ],
+  '福建（王潮）': [
+    ['治所','福州',119.29,26.08,893,895,'福建观察使王潮治所',1],
+  ],
+  '威武军（王潮）': [
+    ['治所','福州',119.29,26.08,896,897,'威武军治所',1],
+  ],
+  '威武军（王审知）': [
+    ['治所','福州',119.29,26.08,898,908,'威武军治所',1],
   ],
   '安西都护府': [
     ['治所','龟兹',82.98,41.72,658,763,'今新疆库车一带'],
@@ -1290,7 +1304,7 @@ const shortYear = (y) => y < 0 ? `前${-y}年` : `${y}年`;
 const fullYear = (y) => `公元${y < 0 ? '前 ' : ' '}${Math.abs(y)} 年`;
 const yearRange = (from, to) => from === to ? shortYear(from) : `${shortYear(from)}–${shortYear(to)}`;
 
-const ranges = ATLAS.slices.map(([from, to, dynasty, ids]) => ({from, to, dynasty, ids}));
+const ranges = buildMapRanges(ATLAS);
 const dynasties = ATLAS.dynasties.map(([key, name, from, to, sample]) => ({key, name, from, to, sample}));
 const songPeriod = {name: '辽宋夏金', sample: 1120};
 const navigationPeriods = dynasties.map(dynasty =>
@@ -1380,7 +1394,7 @@ function makePath(ids) {
 }
 function getFeature(id) {
   if (featureCache.has(id)) return featureCache.get(id);
-  const [title, role, anchor, ids] = ATLAS.features[id];
+  const [title, role, anchor, ids, colorTitle = title] = ATLAS.features[id];
   const polygons = ids.map(ringData);
   const bounds = [Infinity,Infinity,-Infinity,-Infinity];
   for (const polygon of polygons) {
@@ -1392,7 +1406,7 @@ function getFeature(id) {
     }
   }
   const area = Math.abs(polygons.reduce((total, ring) => total + mass(ring), 0));
-  const feature = { title, role, anchor, area, polygons, bounds, path: makePath(ids), color: colorFor(title, role) };
+  const feature = { title, role, anchor, area, polygons, bounds, path: makePath(ids), color: colorFor(colorTitle, role) };
   featureCache.set(id, feature);
   return feature;
 }
@@ -1818,7 +1832,8 @@ function swatch(color) {
   return chip;
 }
 function regimeAt(location) {
-  return controlAtCity(location,state.year) ?? featureAt(location.lon, location.lat, state.activeFeatures);
+  return controlAtCity(location,state.year) ?? lateTangCityAt(location.name,state.year) ??
+    featureAt(location.lon, location.lat, state.activeFeatures);
 }
 function legendEntries(features) {
   const names = new Map();
