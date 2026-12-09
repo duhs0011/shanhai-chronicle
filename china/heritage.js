@@ -114,7 +114,6 @@ function createHeritageLayer() {
     clusterChoices.hidden = true;
     if (site) {
       stopPlaying();
-      state.selected = null;
       if (center) Object.assign(view, {lon:site.lon, lat:site.lat, zoom:Math.max(view.zoom,4)});
       renderHistory(site);
     }
@@ -239,5 +238,5 @@ function createHeritageLayer() {
     scheduleMap();
   });
   picker.addEventListener('change', () => select(buildings.get(picker.value) ?? null,true));
-  return {get enabled(){return enabled;}, get selected(){return selected;}, updateYear, select, markers, draw, hit, openMarker, caption};
+  return {get enabled(){return enabled;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
 }
