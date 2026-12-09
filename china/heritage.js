@@ -9,6 +9,13 @@ function createHeritageLayer() {
   const nearby = $('heritage-nearby');
   const search = $('heritage-search');
   const province = $('heritage-province');
+  const photoFilter = $('heritage-photo-filter');
+  const photosBySite = new Map();
+  for (const photo of heritagePhotographs) {
+    const [id] = photo;
+    if (!photosBySite.has(id)) photosBySite.set(id,[]);
+    photosBySite.get(id).push(photo);
+  }
   const list = $('heritage-list');
   const pageSize = 12;
   const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
@@ -38,6 +45,7 @@ function createHeritageLayer() {
   let drawn = [];
   let regionScope;
   let page = 0;
+  let onlyWithPhotos = false;
   let photoIndex = 0;
   let photos = [];
 
@@ -54,12 +62,15 @@ function createHeritageLayer() {
     const totalPages = Math.ceil(results.length / pageSize);
     page = Math.min(page, Math.max(0,totalPages - 1));
     const entries = results.slice(page * pageSize, (page + 1) * pageSize);
-    $('heritage-results').textContent = results.length ? '找到 ' + results.length.toLocaleString('zh-CN') + ' 条' : '没有匹配的国保项目';
+    $('heritage-results').textContent = results.length
+      ? '找到 ' + results.length.toLocaleString('zh-CN') + ' 条'
+      : onlyWithPhotos ? '没有符合条件的配图项目' : '没有匹配的国保项目';
     list.replaceChildren(...entries.map(site => {
       const row = create('li');
       const button = create('button','heritage-result',site.name);
       button.type = 'button';
-      button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era));
+      const photoNote = photosBySite.has(site.id) ? ' · 有实拍' : '';
+      button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + photoNote));
       button.addEventListener('click', () => select(site,true));
       row.append(button);
       return row;
@@ -79,6 +90,7 @@ function createHeritageLayer() {
     const words = search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
     matched = catalogue.filter(site =>
       site.category === activeCategory &&
+      (!onlyWithPhotos || photosBySite.has(site.id)) &&
       (province.value === '' || site.province === Number(province.value)) &&
       (!regionScope || regionScope.has(site.province)) &&
       words.every(word => site.search.includes(word))
@@ -158,7 +170,7 @@ function createHeritageLayer() {
   }
 
   function renderThumbnails(site) {
-    photos = heritagePhotographs.filter(([id]) => site.id === id);
+    photos = photosBySite.get(site.id) ?? [];
     $('heritage-photo').hidden = photos.length === 0;
     thumbnails.replaceChildren(...photos.map(([,file,caption], index) => {
       const button = create('button','photo-thumb');
@@ -597,6 +609,12 @@ function createHeritageLayer() {
       refreshMatches();
     });
   }
+  photoFilter.addEventListener('click', () => {
+    onlyWithPhotos = !onlyWithPhotos;
+    photoFilter.setAttribute('aria-pressed', String(onlyWithPhotos));
+    regionScope = undefined;
+    refreshMatches();
+  });
   $('heritage-clear-region').addEventListener('click', () => {
     regionScope = undefined;
     refreshMatches();

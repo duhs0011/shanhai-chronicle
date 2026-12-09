@@ -264,3 +264,20 @@ test('each credited photograph belongs to a catalogue site and ships with a ligh
     assert.ok(thumbnail.length < 30000,file);
   }
 });
+
+test('the photo filter exposes credited entries in the selected category', () => {
+  const {at,catalogue,choose,find,get,photos} = harness();
+  const withPhoto = new Set(photos.map(([id]) => id));
+  const filteredCount = catalogue.filter(site => site.category === 2 && withPhoto.has(site.id)).length;
+  choose(2);
+  at(1945);
+  get('heritage-photo-filter').listeners.click();
+  assert.equal(get('heritage-photo-filter').attributes['aria-pressed'],'true');
+  assert.equal(get('heritage-results').textContent,'找到 ' + filteredCount + ' 条');
+  assert.ok(get('heritage-list').children.every(row => row.children[0].children[0].textContent.endsWith('有实拍')));
+  find('瑞光塔');
+  assert.equal(get('heritage-thumbnails').children.length,2);
+  choose(4);
+  find('中山陵');
+  assert.equal(get('heritage-photo').hidden,false);
+});
