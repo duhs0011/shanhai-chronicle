@@ -42,7 +42,7 @@ h1 { font: 700 clamp(32px, 3.2vw, 49px)/1.14 var(--serif); letter-spacing: .055e
 .intro p { color: var(--muted); font-size: .9375rem; margin-top: 7px; }
 
 .atlas { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 23.3vw, 320px); min-height: 0; border: 1px solid #d9d9ce; border-radius: 12px; overflow: hidden; background: var(--paper); }
-.map { position: relative; isolation: isolate; min-height: 460px; height: clamp(460px, calc(100vh - 354px), 760px); background: #e0eae7; overflow: hidden; }
+.map { position: relative; isolation: isolate; min-height: 460px; height: clamp(460px, calc(100vh - 354px), 760px); background: #e0eae7; overflow: hidden; touch-action: pan-y; }
 .map canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .map canvas:focus-visible { outline-offset: -3px; }
 .map canvas.dragging { cursor: grabbing; }
@@ -2059,6 +2059,32 @@ function updateTooltip(position) {
 const pointers = new Map();
 let hasDragged = false;
 let panOrigin = null;
+const mapSurface = $('map');
+let touchInMap = false;
+
+function trackMapTouches(event) {
+  const touches = Array.from(event.touches);
+  touchInMap = touches.length > 0 && touches.every(touch => mapSurface.contains(touch.target));
+  if (touchInMap && touches.length > 1) {
+    hasDragged = true;
+    if (event.cancelable) event.preventDefault();
+  }
+}
+for (const type of ['touchstart','touchmove']) {
+  mapSurface.addEventListener(type,trackMapTouches,{passive:false});
+}
+for (const type of ['touchend','touchcancel']) {
+  mapSurface.addEventListener(type,event => {
+    touchInMap = Array.from(event.touches).some(touch => mapSurface.contains(touch.target));
+  },{passive:true});
+}
+// Safari can deliver a native scale gesture alongside the touch and pointer events.
+for (const type of ['gesturestart','gesturechange']) {
+  mapSurface.addEventListener(type,event => {
+    if (touchInMap && event.cancelable) event.preventDefault();
+  },{passive:false});
+}
+
 function cityAtPointer(position,type) {
   if (!state.showCities || position.x < 0 || position.y < 0 || position.x >= view.width || position.y >= view.height) return;
   return modernCityAt(modernCityMarkers,position.x,position.y,type === 'touch' ? 3 : 0);
