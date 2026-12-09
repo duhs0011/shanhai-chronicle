@@ -52,14 +52,6 @@ h1 { font: 700 clamp(32px, 3.2vw, 49px)/1.14 var(--serif); letter-spacing: .055e
   position: absolute; top: 10px; left: 15px; right: 62px;
   display: flex; align-items: center; gap: 6px; pointer-events: none;
 }
-.boundary-toggle {
-  display: inline-flex; align-items: center; gap: 5px; flex: none; min-height: 38px;
-  padding: 0 8px; border: 1px solid #d9d9cc; border-radius: 6px; background: #fffef5;
-  color: #536057; font-size: .75rem; white-space: nowrap; pointer-events: auto;
-}
-.boundary-toggle[aria-pressed="true"] { background: #e8eee5; border-color: #adbfb2; color: #364f43; }
-.boundary-toggle:focus-visible { outline-offset: 2px; }
-.boundary-toggle svg { width: 15px; height: 15px; }
 .map-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; flex: none; }
 #map-period { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
 .caption-divider { width: 1px; height: 13px; background: #d9d5ca; }
@@ -77,6 +69,7 @@ h1 { font: 700 clamp(32px, 3.2vw, 49px)/1.14 var(--serif); letter-spacing: .055e
 .city-toggle { width: auto; min-width: 44px; height: 47px; padding: 4px 7px; border-radius: 7px; border: 1px solid #d8d8cd; font-size: .6875rem; box-shadow: 0 1px 5px #243a2930; }
 .city-toggle[aria-pressed="true"] { color: var(--accent-dark); }
 .city-toggle svg { height: 16px; width: 16px; }
+.boundary-toggle[aria-pressed="true"] { background: #e8eee5; border-color: #adbfb2; color: #364f43; }
 .historical-toggle[aria-pressed="true"] { color: #6c480e; border-color: #a97d31; background: #f9e8b9; }
 .historical-key { position: absolute; top: 54px; left: 15px; display: flex; align-items: center; gap: 12px; padding: 4px 9px; border: 1px solid #e2dfd2; border-radius: 6px; background: #fdfbf1f2; font-size: .75rem; pointer-events: none; }
 .historical-key span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -191,22 +184,25 @@ dialog a { color: var(--accent-dark); }
   .map canvas.is-zoomed { touch-action: none; }
   .map-topline { top: 6px; left: 9px; right: 42px; }
   .map-caption { font-size: .71875rem; padding: 4px 7px; gap: 5px; }
-  .boundary-toggle { min-height: 44px; padding-inline: 6px; }
-  .boundary-toggle svg { width: 13px; height: 13px; }
   .historical-key { top: 55px; left: 9px; gap: 8px; padding: 3px 7px; }
   .compass { top: 10px; right: 12px; }
   .map-controls { display: flex; align-items: center; inset: auto 0 0; height: var(--toolbar-height); gap: 6px; padding-inline: 7px; border-top: 1px solid var(--line); background: var(--paper); }
-  .map-group { display: flex; box-shadow: none; }
+  .map-group { display: flex; flex: none; box-shadow: none; }
   .map-group button, .city-toggle { height: 44px; min-height: 44px; }
   .map-group button { width: 44px; }
   .map-group button + button { border-top: 0; border-left: 1px solid var(--rule); }
-  .city-toggle { width: max-content; box-shadow: none; }
-  .map-layers { display: flex; gap: 6px; margin-inline-start: auto; }
+  .map-layers { grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 0 1 246px; min-width: 209px; gap: 3px; margin-inline-start: auto; }
+  .map-layers .city-toggle { width: 100%; min-width: 0; padding-inline: 2px; box-shadow: none; white-space: nowrap; }
   .map-scale { left: 9px; bottom: calc(var(--toolbar-height) + 9px); }
   .map-disclaimer { right: 8px; bottom: calc(var(--toolbar-height) + 6px); }
   .panel { height: auto; border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 10px 12px; }
   .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 6px; }
   .legend-sub, .legend-none { grid-column: 1 / -1; }
+}
+@media (max-width: 385px) {
+  .map { --toolbar-height: 102px; }
+  .map-controls { flex-direction: column; justify-content: center; gap: 4px; }
+  .map-layers { align-self: stretch; flex: none; margin-inline-start: 0; }
 }
 @media (max-width: 400px) {
   .tick.near-start { display: none; }
@@ -251,11 +247,6 @@ dialog a { color: var(--accent-dark); }
           <span class="map-dot"></span><span id="map-period"></span>
           <span class="caption-divider"></span><span id="slice-range"></span>
         </div>
-        <button class="boundary-toggle" id="modern-boundary-toggle" type="button" aria-pressed="true"
-          title="现代行政界线，放大查看地级界">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3m4 0h3m4 0h2v3m0 4v3m0 4h-3m-4 0h-3m-4 0H4v-3m0-4V9"/></svg>
-          现代边界
-        </button>
       </div>
       <div class="compass" aria-hidden="true">
         <span>N</span>
@@ -269,6 +260,10 @@ dialog a { color: var(--accent-dark); }
           <button id="map-reset" type="button" title="恢复初始视野" aria-label="恢复初始视野"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="map-layers" role="group" aria-label="地图图层">
+          <button class="city-toggle boundary-toggle" id="modern-boundary-toggle" type="button" aria-pressed="true"
+            title="现代行政界线，放大查看地级界">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3m4 0h3m4 0h2v3m0 4v3m0 4h-3m-4 0h-3m-4 0H4v-3m0-4V9"/></svg>现代边界
+          </button>
           <button class="city-toggle" id="city-toggle" type="button" aria-pressed="true" title="显示或隐藏现代城市">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg>现代城市
           </button>
@@ -1601,7 +1596,7 @@ function paintLabel(text, x, y, color, halo, width = 3) {
 }
 const modernCityMarkers = [];
 const historicalCityMarkers = [];
-const mapOverlays = [...$('map').querySelectorAll('.map-caption, .boundary-toggle, .historical-key, .map-controls, .compass, .map-scale, .map-disclaimer')];
+const mapOverlays = [...$('map').querySelectorAll('.map-caption, .historical-key, .map-controls, .compass, .map-scale, .map-disclaimer')];
 
 function overlayBoxes() {
   const origin = canvas.getBoundingClientRect();

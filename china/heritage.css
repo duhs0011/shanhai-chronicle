@@ -167,14 +167,4 @@
   .heritage-secondary, #heritage-pages button, #heritage-photo-filter { min-height: 44px; }
   #heritage-events .event-date, #heritage-nearby button { min-height: 44px; }
   #heritage-ticks { top: 31px; left: 12px; right: 12px; }
-  .map-layers { gap: 3px; }
-}
-@media (max-width: 370px) {
-  .map-controls { padding-inline: 3px; gap: 2px; }
-  .map-layers .city-toggle { padding-inline: 2px; }
-}
-@media (max-width: 325px) {
-  .map { --toolbar-height: 100px; }
-  .map-controls { flex-direction: column; align-items: stretch; justify-content: center; }
-  .map-group, .map-layers { align-self: center; margin-inline: 0; }
 }
