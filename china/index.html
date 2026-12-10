@@ -374,6 +374,7 @@ dialog a { color: var(--accent-dark); }
     </div>
   </section>
 </main>
+<span class="sr-only" id="heritage-load-status" role="status"></span>
 <div class="heritage-category-menu" id="heritage-category-menu" role="menu" aria-label="国保文物类别" hidden></div>
 <dialog id="city-search-dialog" aria-labelledby="city-search-title">
   <div class="dialog-title">
@@ -442,12 +443,6 @@ const ATLAS = {"dynasties":[["zhanguo","战国",-403,-222,-403],["qin","秦",-22
 <script src="modern-boundaries-data.js"></script>
 <script src="late-tang.js"></script>
 <script src="city-search.js"></script>
-<script src="heritage-data.js"></script>
-<script src="heritage-catalogue.js"></script>
-<script src="heritage-places.js"></script>
-<script src="heritage-wikidata.js"></script>
-<script src="heritage-catalogue-view.js"></script>
-<script src="heritage.js"></script>
 <script>
 'use strict';
 
@@ -1336,7 +1331,7 @@ const state = {
   timer: null,
 };
 const view = { lon: 105.5, lat: 35.7, zoom: 1, width: 0, height: 0, scale: 1, dpr: 1 };
-const maximumZoom = () => heritage.enabled ? 64 : 12;
+const maximumZoom = () => heritage?.enabled ? 64 : 12;
 const horizontalScale = .82;
 const canvas = $('map-canvas');
 const ctx = canvas.getContext('2d');
@@ -1787,7 +1782,7 @@ function drawPolityLabels(claim,wide) {
 function drawLabels() {
   ctx.textBaseline = 'middle';
   const wide = view.width > 570;
-  const buildingMarkers = heritage.markers();
+  const buildingMarkers = heritage?.markers() ?? [];
   const boxes = overlayBoxes();
   function claim(x, y, width, height) {
     if (x < 7 || y < 8 || x + width > view.width - 7 || y + height > view.height - 6) return false;
@@ -1804,7 +1799,7 @@ function drawLabels() {
   }
   modernCityMarkers.length = 0;
   historicalCityMarkers.length = 0;
-  heritage.draw(buildingMarkers, claim, wide);
+  heritage?.draw(buildingMarkers, claim, wide);
   if (view.zoom < 3) drawPolityLabels(claim,wide);
 
   drawHistoricalCities(historicalMarkers,claim,wide);
@@ -1938,7 +1933,7 @@ function changeYear(year) {
   renderPeriodSelection();
   $('prev-slice').disabled = index === 0;
   $('next-slice').disabled = index === ranges.length - 1;
-  if (heritage.enabled) {
+  if (heritage?.enabled) {
     heritage.updateYear();
     hideTooltip();
     scheduleMap();
@@ -2052,7 +2047,7 @@ function featureOnScreen(x,y) {
 }
 function updateTooltip(position) {
   const modern = modernCityAt(modernCityMarkers,position.x,position.y);
-  const building = modern ? undefined : heritage.hit(position.x,position.y);
+  const building = modern ? undefined : heritage?.hit(position.x,position.y);
   const city = modern ?? historicalCityAt(position.x,position.y);
   const feature = featureOnScreen(position.x,position.y);
   canvas.classList.toggle('over-building',Boolean(building));
@@ -2165,7 +2160,7 @@ function finishGesture(event) {
       selectModernCity(city);
     } else if (stayedInPlace && !city && !panOrigin.city) {
       const radius = event.pointerType === 'touch' ? 15 : 10;
-      const building = heritage.hit(x,y,radius);
+      const building = heritage?.hit(x,y,radius);
       if (building) heritage.openMarker(building);
     }
   }
@@ -2253,7 +2248,85 @@ $('sources').addEventListener('click',(event) => {
 });
 document.addEventListener('visibilitychange',() => { if (document.hidden) stopPlaying(); });
 
-const heritage = createHeritageLayer();
+let heritage;
+const heritageControl = $('heritage-layer-control');
+const heritageLabel = $('heritage-category-label');
+const heritageLoadStatus = $('heritage-load-status');
+const heritageScripts = [
+  'heritage-data.js', 'heritage-catalogue.js', 'heritage-places.js',
+  'heritage-wikidata.js', 'heritage-catalogue-view.js', 'heritage.js?v=2'
+];
+const loadedHeritageScripts = new Set();
+let heritageLoading = false;
+let heritageMenuIntent;
+
+function loadHeritageScript(source) {
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    script.src = source;
+    script.addEventListener('load', () => {
+      loadedHeritageScripts.add(source);
+      resolve();
+    }, {once:true});
+    script.addEventListener('error', () => {
+      script.remove();
+      reject();
+    }, {once:true});
+    document.head.append(script);
+  });
+}
+
+async function openHeritageOnDemand(event) {
+  if (event.type === 'keydown') {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+  }
+  heritageMenuIntent = event.key ?? 'click';
+  if (heritageLoading) return;
+
+  heritageLoading = true;
+  heritageControl.setAttribute('aria-busy','true');
+  heritageControl.setAttribute('aria-label','国保文物类别');
+  heritageLabel.textContent = '加载中…';
+  heritageLoadStatus.textContent = '正在加载国保文物资料。';
+  const dismiss = new AbortController();
+  const {signal} = dismiss;
+  const cancelOpen = () => { heritageMenuIntent = undefined; };
+  const cancelOutside = event => {
+    if (!heritageControl.contains(event.target)) cancelOpen();
+  };
+  document.addEventListener('pointerdown',cancelOutside,{capture:true,signal});
+  document.addEventListener('focusin',cancelOutside,{signal});
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape') cancelOpen();
+  },{signal});
+  window.addEventListener('scroll',cancelOpen,{passive:true,signal});
+
+  try {
+    const files = heritageScripts.filter(source => !loadedHeritageScripts.has(source));
+    const results = await Promise.allSettled(files.map(loadHeritageScript));
+    if (results.some(result => result.status === 'rejected')) throw new Error('Heritage scripts failed to load.');
+    heritage = createHeritageLayer();
+    heritageControl.removeEventListener('click',openHeritageOnDemand);
+    heritageControl.removeEventListener('keydown',openHeritageOnDemand);
+    heritageLabel.textContent = '国保文物';
+    heritageLoadStatus.textContent = '';
+  } catch {
+    heritageLabel.textContent = '点此重试';
+    heritageControl.setAttribute('aria-label','国保文物加载失败，点击重试');
+    heritageLoadStatus.textContent = '国保文物资料加载失败，请点按国保文物按钮重试。';
+  } finally {
+    dismiss.abort();
+    heritageLoading = false;
+    heritageControl.removeAttribute('aria-busy');
+  }
+
+  if (heritage && heritageMenuIntent) heritage.openMenu(heritageMenuIntent);
+  heritageMenuIntent = undefined;
+}
+
+heritageControl.addEventListener('click',openHeritageOnDemand);
+heritageControl.addEventListener('keydown',openHeritageOnDemand);
 changeYear(state.year);
 const narrowLayout = window.matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
 const timeline = $('timeline-title').closest('section');

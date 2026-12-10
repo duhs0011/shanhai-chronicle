@@ -574,14 +574,20 @@ function createHeritageLayer() {
     if (restoreFocus) categoryControl.focus({preventScroll:true});
   }
 
+  function openMenu(key) {
+    if (key === 'ArrowDown') openCategoryMenu(categoryOptions[0]);
+    else if (key === 'ArrowUp') openCategoryMenu(categoryOptions.at(-1));
+    else openCategoryMenu();
+  }
+
   categoryControl.addEventListener('click', () => {
-    if (categoryMenu.hidden) openCategoryMenu();
+    if (categoryMenu.hidden) openMenu();
     else closeCategoryMenu(true);
   });
   categoryControl.addEventListener('keydown', event => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
-    openCategoryMenu(event.key === 'ArrowDown' ? categoryOptions[0] : categoryOptions.at(-1));
+    openMenu(event.key);
   });
   categoryMenu.addEventListener('keydown', event => {
     const length = categoryOptions.length;
@@ -634,5 +640,5 @@ function createHeritageLayer() {
     $(id).addEventListener('click', () => stepPhoto(step));
   }
 
-  return {get enabled(){return activeCategory !== null;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption};
+  return {get enabled(){return activeCategory !== null;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption, openMenu};
 }
