@@ -30,7 +30,7 @@ const periodEnd = new Map(Object.entries({
 // A gazetteer period bounds visibility. It is never displayed as a construction date.
 function heritagePeriodEnd(period) {
   const era = period.normalize('NFKC').trim().replace(/^公元/, '').replace(/^新时器/, '新石器').replace(/民國/g,'民国');
-  const year = era.match(/^(前)?([1-9][0-9]{2,3})(?:\s*[-—－至]\s*(前)?([1-9][0-9]{2,3}))?\s*年?(?=$|[、，,（（ ])/);
+  const year = era.match(/^(前)?([1-9][0-9]{2,3})(?:年?\s*[-—－至~～–]\s*(?:公元)?(前)?([1-9][0-9]{2,3}))?\s*年?(?=$|[、，,（（ ])/);
   if (year) {
     const [,firstSign,first,lastSign,last] = year;
     return last ? Number(last) * (lastSign ? -1 : 1) : Number(first) * (firstSign ? -1 : 1);

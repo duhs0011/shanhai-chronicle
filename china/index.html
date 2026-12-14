@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="用时间轴探索战国至1945年的中国历史疆域，对照同时期的政权与历史城市。">
 <title>山河纪 · 中国历史地图</title>
-<link rel="stylesheet" href="../navigation.css">
+<link rel="stylesheet" href="../navigation.css?v=e536e81067aa19e9">
+<script defer id="modern-data" src="modern-cities.js?v=b8318e07627e19cc"></script>
+<script type="application/json" id="boundary-data" data-src="atlas-data/modern-boundaries-base.a3cd3ae7fa4b13682390.js"></script>
+<script type="application/json" id="heritage-code" data-src="heritage.js?v=d83c0be7dd5b0f9f"></script>
+<script defer id="share-code" src="share-view.js?v=1b72e7a13208228e"></script>
 <style>
 :root {
   color-scheme: light;
@@ -219,35 +223,43 @@ dialog a { color: var(--accent-dark); }
 }
 
 </style>
-<link rel="stylesheet" href="heritage.css">
-<link rel="stylesheet" href="modern-cities.css">
+<link rel="stylesheet" href="heritage.css?v=37361b76470e4a30">
+<link rel="stylesheet" href="modern-cities.css?v=28ff6aa986991f68">
+<link rel="stylesheet" href="explore.css?v=6030694379020c17">
 </head>
 <body>
 <header class="site-header">
   <div class="site-head">
     <a class="site-brand" href="../" aria-label="山河纪首页"><span class="site-seal" aria-hidden="true">山</span>山河纪</a>
+    <div class="header-actions">
+    <button id="share-map" class="source-button" type="button" title="分享当前地图">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l4-4 4 4M12 3v12M8 10H4v11h16V10h-4"/></svg>分享
+    </button>
     <button class="source-button" id="open-sources" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
       数据与说明
     </button>
+    </div>
   </div>
 </header>
+<p id="share-status" role="status"></p>
 <main>
   <section class="intro" aria-labelledby="page-title">
     <h1 id="page-title">中国历史地图</h1>
-    <p>拖动时间轴查看历代疆域，选中现代城市可追踪其历代政权归属。</p>
+    <p>拖动时间轴看疆域变化，选一座城市追踪历代归属。</p>
   </section>
 
   <section class="atlas" aria-label="历史地图与政权图例">
     <div class="map" id="map">
       <canvas id="map-canvas" tabindex="0" aria-label="可交互历史地图" aria-describedby="map-help"></canvas>
-      <span id="map-help" class="sr-only">地图获得键盘焦点时，可用方向键移动地图。可点击地图上的现代城市，或在时间轴下方搜索城市。</span>
+      <span id="map-help" class="sr-only">地图获得键盘焦点时，可用方向键移动地图。可点击地图上的现代城市，或在时间轴旁搜索城市。打开历史城市后可点古地名查看今址。</span>
       <div class="map-topline">
         <div class="map-caption">
           <span class="map-dot"></span><span id="map-period"></span>
           <span class="caption-divider"></span><span id="slice-range"></span>
         </div>
       </div>
+      <button type="button" id="clear-focus" title="取消聚焦" hidden></button>
       <div class="compass" aria-hidden="true">
         <span>N</span>
         <svg viewBox="0 0 24 30"><path class="compass-fill" d="M12 2 5 23l7-5z"/><path d="m12 2 7 21-7-5-7 5zM12 2v16"/></svg>
@@ -325,7 +337,9 @@ dialog a { color: var(--accent-dark); }
           <details id="heritage-references"><summary>核对资料与位置</summary><div id="heritage-links"></div></details>
         </div>
       </section>
-      <h2 id="legend-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>政权图例</h2>
+      <div class="legend-heading"><h2 id="legend-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>政权图例</h2>
+        <button type="button" id="compare-regimes" aria-haspopup="dialog">同期对照 <span aria-hidden="true">↗</span></button>
+      </div>
       <div id="legend" class="legend"></div>
     </aside>
   </section>
@@ -344,7 +358,8 @@ dialog a { color: var(--accent-dark); }
         <p id="year-error" role="alert" hidden></p>
       </form>
     </div>
-    <p id="atlas-load-status" role="status" hidden style="margin:4px 0;color:var(--muted);font-size:12px"></p>
+    <div id="atlas-progress" hidden><span id="atlas-load-status" role="status"></span>
+      <button id="retry-year" type="button" hidden>重试</button></div>
     <div class="timeline-controls">
       <div class="playback">
         <button class="step" id="prev-slice" type="button" title="上一幅疆域图" aria-label="上一幅疆域图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-14-9 7 9 7z"/></svg></button>
@@ -358,24 +373,43 @@ dialog a { color: var(--accent-dark); }
       </div>
     </div>
     <div class="periods" id="periods" aria-label="快速跳转历史时期"></div>
-    <div class="city-tools">
+    <div class="city-tools" id="city-tools">
       <div class="city-summary" id="city-summary" hidden>
-        <div class="city-summary-content" role="status">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>
-          <strong id="selected-city-name"></strong>
-          <span id="selected-city-regime"></span>
-        </div>
+        <button id="city-details" type="button" class="city-summary-content" title="查看城市沿革与史料" aria-haspopup="dialog">
+          <span class="city-line"><strong id="selected-city-name"></strong><span id="selected-city-regime"></span><span class="details-arrow" aria-hidden="true">›</span></span>
+          <small id="city-historic"></small>
+        </button>
+        <button id="city-mode" type="button" aria-pressed="false" aria-label="只看本城变化" title="上一步、播放和下一步只看本城归属变化">只看本城</button>
         <button id="clear-city" type="button" aria-label="取消选中城市" title="取消选中城市">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
         </button>
       </div>
-      <button class="city-search-trigger" id="open-city-search" type="button" aria-haspopup="dialog">
+      <button class="city-search-trigger" title="搜索城市" id="open-city-search" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
         <span id="city-search-label">搜索城市</span>
       </button>
     </div>
+    <span class="sr-only" role="status" id="city-notice"></span>
   </section>
 </main>
+<dialog id="city-history-dialog" aria-labelledby="city-history-title">
+  <div class="dialog-title"><h2 id="city-history-title">城市沿革</h2>
+    <form method="dialog"><button aria-label="关闭城市沿革">×</button></form></div>
+  <div id="history-intro"></div>
+  <p class="guide">点选一行跳至起年。归属、称谓或资料依据发生变化时会分段。按图幅推断的起年仅供参考。</p>
+  <div id="city-stops"></div>
+</dialog>
+<dialog id="period-dialog" aria-labelledby="period-title">
+  <div class="dialog-title"><h2 id="period-title">同期政权对照</h2>
+    <form method="dialog"><button aria-label="关闭同期对照">×</button></form></div>
+  <p class="guide">点选政权可在地图上聚焦。起止年为政权存续期，城市列出已收录的都城、行在或治所。跨年图幅中与该年明确不符的条目已略去。</p>
+  <div id="period-comparison"></div>
+</dialog>
+<dialog id="ancient-dialog" aria-labelledby="ancient-title">
+  <div class="dialog-title"><h2 id="ancient-title">历史城市</h2>
+    <form method="dialog"><button aria-label="关闭历史城市">×</button></form></div>
+  <div id="ancient-info"></div>
+</dialog>
 <span class="sr-only" id="heritage-load-status" role="status"></span>
 <div class="heritage-category-menu" id="heritage-category-menu" role="menu" aria-label="国保文物类别" hidden></div>
 <dialog id="city-search-dialog" aria-labelledby="city-search-title">
@@ -420,10 +454,12 @@ dialog a { color: var(--accent-dark); }
   <p>覆盖公元前 403 年至公元 1945 年。每张地图对应一段年份，同一图幅内的年份共用一套边界。边界及控制范围经过概化，交界与转折年份的查询仅供概览。</p>
   <p>圆点按现代城市坐标定位。放大地图会显示更多城市。留白表示此图幅未标示归属。浅色表示周边政权或区域，虚线用于区分都护府等辖区。</p>
   <p>「历史城市」标示选定的首都、行在、地方治所和名城，采用当时名称及约略位置。放大地图会显示更多治所和重镇。城市随所选年份更新，点选政权图例可聚焦该政权的城市。迁都年份通常采用迁入后的都城，频繁迁移时期只标注部分地点。</p>
+  <p>选中城市后，可点城市名称查看古今地名与归属沿革。打开「只看本城」，前后按钮和播放会跳到本城归属说明发生变化的年份。个别年份根据城市记录校正，按年末说明，可能与覆盖多个年份的区域色块不同。其余归属由城区参考点所在图幅推断，不代表全市辖域。点「同期对照」可比较同年的政权和都城。跨年图幅中与该年纪年不符的区域会淡化，未核实的城市归属标为待考。</p>
   <p>「国保文物」可选择要显示的类别，可查前八批全国重点文物保护单位及第八批合并项目。实心图钉对应有出处的参考点位，空心圆是省区索引，数字统计当前地图年份的名录记录。名录保留原有年代，地区索引从最早所列时期的末年起计。已核验的营建、大修及毁损可在沿革中查阅。</p>
   <p>民国时期的色块示意主要势力范围。彩色圆点补充部分城市的年末控制或驻军情况。抗战占领区及根据地仅标示部分城市，1945 年采用抗战胜利后的年末视角。</p>
   <p>图例的起止年份指政权存续期。年数按起止年份之差估算，跨公元前后时跳过公元 0 年。部分政权的起止有不同口径，图例可悬停查看具体说明。</p>
   <ul>
+  <li>元末政权称谓参考<a href="https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/e0af1f3883fa4f4b867171f5e5b32bb9.shtml" target="_blank" rel="noreferrer">苏州地方志</a>和<a href="https://www.njyh.gov.cn/zt/wyyh/yhldm/202412/t20241210_5029753.html" target="_blank" rel="noreferrer">南京市雨花台区史志资料</a>，其余城市记录可从城市沿革查阅。</li>
   <li>国保身份可查<a href="https://app.gjzwfw.gov.cn/jmopen/webapp/html5/gjwwjqgzdwwbhdwmlcx/index.html" target="_blank" rel="noreferrer">国家文物局全国重点文物保护单位名录</a>。本页名单索引参考<a href="https://github.com/lingdian1226/china-cultural-heritage/tree/0dbd96e11d03fcecca2dfa7edeeb48a6e609afea" target="_blank" rel="noreferrer">中国文物保护单位数据库</a>。各处资料、坐标及照片授权见详情。</li>
     <li>历史疆域矢量数据取自 <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noreferrer">江山时序</a>（© 2026 DeanChensj），本页对图形、名称及邻近范围做了简化。数据按 <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noreferrer">GPL-3.0</a> 使用。山河纪为独立制作的应用，疆域仅使用上游 GPL-3.0 的政权轮廓图层，参考资料见 <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noreferrer">Historical Basemaps</a>。</li>
     <li>海岸、湖泊和河流来自 <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/" target="_blank" rel="noreferrer">Natural Earth</a>（公有领域），使用现代自然地理底图作定位参考。</li>
@@ -443,10 +479,625 @@ const ATLAS = {"dynasties":[["zhanguo","战国",-403,-222,-403],["qin","秦",-22
 const atlasRingChunks = [{"url":"atlas-data/zhanguo.bea460e73063e990993c.json","ids":[207,208,209,210,211,212,213,214,215,216,217,218,219,220,222,223,224,225,226,227,229,230,231,232,233,234,235,236,237,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275]},{"url":"atlas-data/qin.ca7f423226255ea90300.json","ids":[226,227,229,231,232,235,237,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305]},{"url":"atlas-data/xihan.6ae2e8cea27963ba91c1.json","ids":[232,235,237,278,279,280,284,285,286,287,288,289,293,297,298,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341]},{"url":"atlas-data/donghan.d2a69dba6357e8d72cec.json","ids":[284,321,326,333,335,338,339,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395]},{"url":"atlas-data/sanguo.2b799e9b031577c6923f.json","ids":[284,321,324,333,343,373,374,375,393,396,397,398,399,400,401,402,403]},{"url":"atlas-data/xijin.7be39c755d6aad37ad8f.json","ids":[284,321,324,333,343,400,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418]},{"url":"atlas-data/dongjin.7953cda1b54e555cf2a3.json","ids":[284,333,373,374,375,400,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475]},{"url":"atlas-data/nanbei.9cd7290ca301697ae3ec.json","ids":[284,333,400,428,466,470,471,472,474,476,477,478,479,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,495,496,497,498,499,500,501,502]},{"url":"atlas-data/sui.9fdc527e0d8262b27904.json","ids":[284,400,479,490,498,499,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535]},{"url":"atlas-data/tang.2600858c89325ec39395.json","ids":[284,400,521,527,528,530,536,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,600,601,603,604,605,606,607,608,609,610,611,612,613,614,615,616,617,618,619,620,621,622,623,624,625,626,627,628,629,630,631,632,633,634,635,636,637,638,639,640,641,642,643,644,645,646,647]},{"url":"atlas-data/wudai.43bbe0390921f48c6655.json","ids":[627,629,648,649,650,651,652,653,654,655,656,657,658,659,660,661,662,663,664,665,666,667,668,669,670,671,672,673,674,675,676,677,678,679,680,681,682,683,684,685,686,687,688,689,690,691,692,693,694,695,696,697,698,699,700]},{"url":"atlas-data/beisong.ccb3fa21a3c0750aea17.json","ids":[284,400,685,701,702,703,704,705,706,707,708,709,710,711,712,713,715,716,717,718,719,720,721,722,723,724,725,726,727,728,729,730,731,732,733,734,735,736,737,738,739,740,741,742,743,744]},null,{"url":"atlas-data/yuan.bba7bde5f540e2fea1d7.json","ids":[784,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,810,811,812,813,814,815,816]},{"url":"atlas-data/ming.d1d9736f0e909ba0f604.json","ids":[353,790,810,817,818,819,820,821,822,823,824,825,826,827,828,829,830,831,832,833,834,835,836,837,838,839,840,841,842,843,844,845,846,847,848,849,850,851,852,853,854]},{"url":"atlas-data/qing.25710202cb4dd36c4c97.json","ids":[285,286,287,288,289,312,790,855,856,857,858,859,860,861,862,863,864,865,866,867,868,869,870,871,872,873,874,875,876,877,878,879,880,881,882,883,884,885,886,887,888,889,890,891,892,893,894,895,896,897,898,899,900,901,902,903,904,905,906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,921,922,923,924,925,926,927,928,929,930,931,932,933,934,935,936,937,938,939,940,941,942,943,944,945,946,947,948,949,950,951,952,953,954,955]},{"url":"atlas-data/roc.b55e2d725b9a6f15ce45.json","ids":[331,902,903,956,957,958,959,960,961,962,963,964,965,966,967,968,969,970,971,972,973,974,975,976,977,978,979,980,981,982,983,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1027,1028,1029,1030,1031,1032,1033,1034,1035,1036,1037,1038,1039,1040,1041,1042,1043,1044,1045,1046,1047]}];
 const atlasPrefectureChunk = {"url":"atlas-data/modern-boundaries-prefecture.789f48d5f3ccb7cacda8.json","count":904};
 </script>
-<script src="modern-cities.js"></script>
-<script src="atlas-data/modern-boundaries-base.a3cd3ae7fa4b13682390.js"></script>
-<script src="late-tang.js"></script>
-<script src="city-search.js"></script>
+<!-- city rules: generated by tools/version-assets.cjs -->
+<script>
+// late-tang.js
+'use strict';
+
+// Date the labels independently of the approximate regional outlines in the source map.
+// References: Zizhi Tongjian, vols. 255–266, Xin Tang Shu, and the Fuzhou gazetteer.
+const lateTangRegionalNames = new Map([
+  ['唐 · 岐', [[885,'关中诸镇与唐廷']]],
+  ['西川（王建）', [[885,'西川'],[891,'西川（王建）']]],
+  ['淮南（杨行密）', [[885,'江淮诸镇'],[892,'淮南（杨行密）'],[905,'淮南（杨渥）']]],
+  ['镇海（钱镠）', [[885,'两浙诸州'],[896,'两浙（钱镠）']]],
+  ['武安（马殷）', [[885,'湖南诸州'],[896,'湖南（马殷）'],[898,'武安军（马殷）']]],
+  ['荆南（成汭）', [[885,'荆南'],[888,'荆南（成汭）'],[903,'荆南']]],
+  ['威武（王审知）', [[885,'福建诸州'],[893,'福建（王潮）'],[896,'威武军（王潮）'],[898,'威武军（王审知）']]],
+  ['岭南（刘隐）', [[885,'岭南诸州']]],
+  ['闽', [[907,'威武军（王审知）'],[909,'闽']]],
+]);
+
+const lateTangRegionNotes = new Map([
+  ['关中诸镇与唐廷','唐末关中形势示意'], ['江淮诸镇','江淮各地归属随战事变化'],
+  ['两浙诸州','浙西与浙东的州镇'], ['湖南诸州','湖南各地归属随战事变化'],
+  ['福建诸州','福建观察使治福州，各州实际控制有变化'],
+  ['岭南诸州','岭南各地归属随战事变化'],
+  ['西川','剑南西川 · 治成都'], ['荆南','唐代方镇 · 治江陵'],
+  ['宣武（朱温）','883 年起领宣武军'], ['河东（李克用）','883 年起领河东镇'],
+  ['西川（王建）','891 年起据成都'], ['淮南（杨行密）','892 年起复据扬州'],
+  ['淮南（杨渥）','905 年接掌淮南'], ['两浙（钱镠）','896 年起兼领镇海、镇东'],
+  ['湖南（马殷）','896 年起主湖南军府'], ['武安军（马殷）','898 年起为武安军留后，后任节度使'],
+  ['荆南（成汭）','888 年起据江陵，903 年战死'],
+  ['福建（王潮）','893 年起据福州，任福建观察使'],
+  ['威武军（王潮）','896 年福建升威武军'],
+  ['威武军（王审知）','898 年已接掌威武军，909 年受封闽王'],
+]);
+
+// Control at selected cities, independent of the schematic polygons.
+// Chen Yan's epitaph and Xin Tang Shu put his death in 892; Zizhi Tongjian uses 891.
+const lateTangCityControls = new Map([
+  ['福州', [
+    [885,'福建观察使（陈岩）'],[892,'福建留后（范晖）'],[893,'福建观察使（王潮）'],
+    [896,'威武军（王潮）'],[898,'威武军（王审知）'],[909,'闽（王审知）'],[926,null],
+  ]],
+  ['成都', [[885,'西川（陈敬瑄）'],[891,'西川（王建）'],[907,null]]],
+  ['扬州', [
+    [885,'淮南（高骈）'],[887,'淮南（杨行密）'],[888,'淮南（孙儒）'],
+    [892,'淮南（杨行密）'],[905,'淮南（杨渥）'],[907,null],
+  ]],
+  ['杭州', [
+    [885,'杭州刺史（董昌）'],[887,'杭州刺史（钱镠）'],[892,'武胜军（钱镠）'],
+    [893,'镇海军（钱镠）'],[896,'镇海、镇东（钱镠）'],[907,null],
+  ]],
+  ['绍兴', [
+    [885,'浙东（唐）'],[887,'威胜军（董昌）'],[895,'越州（董昌）'],
+    [896,'镇东军（钱镠）'],[907,null],
+  ]],
+  ['长沙', [
+    [885,'钦化军（闵勖）'],[886,'武安军（周岳）'],[893,'武安军（邓处讷）'],
+    [894,'湖南留后（刘建锋）'],[895,'武安军（刘建锋）'],
+    [896,'湖南军府（马殷）'],[898,'武安军（马殷）'],[907,null],
+  ]],
+  ['荆州', [
+    [888,'荆南（成汭）'],[903,'荆南（赵匡明）'],
+    [905,'荆南（贺瓌）'],[906,'荆南（高季昌）'],[907,null],
+  ]],
+  ['广州', [[885,'岭南东道（唐）'],[901,'清海军（刘隐）'],[907,null]]],
+  ['武汉', [[885,'鄂州（路审中）'],[886,'武昌军（杜洪）'],[905,'武昌军（淮南）'],[907,null]]],
+]);
+
+function lateTangCityAt(name,year) {
+  const title = lateTangCityControls.get(name)?.findLast(([start]) => start <= year)?.[1];
+  return title ? {title} : null;
+}
+
+// The source also uses one name across successive late Yuan governments.
+// Use the documented names for the selected year, retaining the source rings.
+// https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/e0af1f3883fa4f4b867171f5e5b32bb9.shtml
+// https://www.njyh.gov.cn/zt/wyyh/yhldm/202412/t20241210_5029753.html
+const lateYuanNames = new Map([
+  ['周（张士诚）', [[1357,'张士诚（奉元）'],[1363,'吴（张士诚）'],[1367,'吴（朱元璋）']]],
+  ['吴（朱元璋）', [[1356,'朱元璋（应天）'],[1364,'吴（朱元璋）']]],
+  ['天完 · 陈友谅', [[1351,'天完（徐寿辉）'],[1360,'汉（陈友谅）']]],
+]);
+
+function buildMapRanges(atlas) {
+  const variants = new Map();
+  const cutYears = new Set([...lateTangRegionalNames.values(), ...lateTangCityControls.values()]
+    .flatMap(periods => periods.map(([year]) => year)));
+
+  function featureAtYear(id,year,names) {
+    const [original,role,anchor,rings] = atlas.features[id];
+    const title = names.get(original)?.findLast(([start]) => start <= year)?.[1];
+    if (!title || title === original) return id;
+    const key = id + ':' + title;
+    if (!variants.has(key)) {
+      variants.set(key,atlas.features.push([title,role,anchor,rings,names === lateYuanNames ? title : original])-1);
+    }
+    return variants.get(key);
+  }
+
+  return atlas.slices.flatMap(([from,to,dynasty,ids]) => {
+    const yuan = from >= 1351 && to <= 1367;
+    if (!yuan && (to < 885 || from >= 909)) return {from,to,dynasty,ids};
+    const cuts = yuan ? [1353,1355,1356,1357,1360,1364,1367] : [...cutYears];
+    const starts = [from,...cuts.filter(year => year > from && year <= to && (yuan || year <= 909)).sort((a,b) => a-b)];
+    return starts.map((year,index) => ({
+      from:year, to:(starts[index+1] ?? to+1)-1, dynasty,
+      ids:year < 909 || yuan ? ids.map(id => featureAtYear(id,year,yuan ? lateYuanNames : lateTangRegionalNames)) : ids,
+    }));
+  });
+}
+// city-control-early.js
+'use strict';
+
+// These are point records for the city, not changes to the surrounding polygon.
+// Inclusive years. The chart follows end-of-year control, not the lifetime of
+// the official title. Keep contested dates and gaps visible in the notes.
+const earlyCityControlPeriods = (() => {
+  const xian = page => 'https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/xas_16198/201405/P020240923625160882829.pdf#page=' + page;
+  const liyuan = 'https://www.gsjn.gov.cn/zjjn/cjmr/art/2022/art_f54451b9681e41da95a044f52708f59a.html';
+  const luoyang = page => 'https://oss.ly.gov.cn/upload-file/files/20241218/4bf4f3e74241441c9b6f9dc5f46ace8f.pdf#page=' + page;
+  const xiangyang = 'https://ygx.sxu.edu.cn/db/%E5%AD%A6%E4%BD%8D/Y1701758.pdf#page=40';
+  const dunhuang = 'https://dhxyjs.lzu.edu.cn/userfiles/files/20201013/6373821875243926724055362.pdf#page=9';
+  const fuzhou = 'https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/mdrj/201501/t20150104_129520.htm';
+  return new Map([
+    ['北京', [
+      [-226,-226,'秦','秦军攻破燕都蓟，燕王退往辽东。燕国此后仍存续数年。',
+        'https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_362762/10872052/2020101016413536793.pdf#page=44'],
+    ]],
+    ['太原', [
+      [-247,-247,'秦','秦置太原郡，治晋阳。此年按郡治归属标注，晋阳反秦的具体时间待考。',
+        'https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95168'],
+      [-246,-229,'秦','秦王政元年（前246年），秦军平定晋阳。赵国其后仍存，晋阳已归秦。',
+        'https://chiculture.org.hk/sites/mainsite/files/2021-04/0105_qinshihuang_yuanwen_cn.pdf#page=65'],
+    ]],
+    ['西安', [
+      [384,384,'前秦','慕容冲进占长安附近的阿城，长安城仍由前秦控制。',xian(67)],
+      [385,385,'西燕（慕容冲）','苻坚离开长安，西燕慕容冲率军攻入城内。',xian(67)],
+      [386,386,'后秦','姚苌取得长安，在此称帝，改长安为常安。',
+        'https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsz/szdylpdf/201404/P020240923616206405975.pdf#page=94'],
+      [614,616,'隋','大兴城仍为隋都，李渊至617年才起兵入城。',liyuan],
+      [617,617,'隋（李渊掌权）','李渊攻入大兴城，立杨侑为隋恭帝，自己以唐王身份掌权。',liyuan],
+      [618,618,'唐','李渊在长安称帝，建立唐朝。',liyuan],
+      [880,880,'唐','黄巢军攻入长安在广明元年十二月，换算为公元881年1月。',
+        'https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/wns_16202/201405/P020240923622131799669.pdf#page=23'],
+      [881,882,'大齐（黄巢）','黄巢在长安建立大齐。881年唐军一度入城，黄巢军随后夺回长安。',xian(84)],
+      [883,884,'唐','中和三年（883年）黄巢退出长安，唐军收复城池。',xian(84)],
+    ]],
+    ['广州', [
+      [-207,-205,'南海郡（赵佗）','赵佗接掌南海郡，闭关自守。接任年份有异说，此处取前207年。',
+        'https://www.heyuan.gov.cn/bmjy/hysdfzbgs/tzgg/content/post_370070.html'],
+      [-204,-203,'南越','南越建国年代采用广州市的前204年说，定都番禺。',
+        'https://ghzyj.gz.gov.cn/sjb/zw/zcfg/content/post_10604962.html'],
+    ]],
+    ['襄阳', [
+      [378,378,'东晋','前秦围攻襄阳，至次年才攻下城池。',xiangyang],
+      [379,383,'前秦','379年前秦攻陷襄阳，东晋守将朱序被俘。',xiangyang],
+      [384,384,'东晋','淝水之战后，东晋于384年收复襄阳。',xiangyang],
+    ]],
+    ['洛阳', [
+      [618,618,'隋（杨侗）','隋臣在洛阳拥立杨侗，王世充掌握军权。',luoyang(130)],
+      [619,620,'郑（王世充）','619年王世充废杨侗，在洛阳称帝，国号郑。',luoyang(131)],
+      [621,621,'唐','王世充向李世民投降，洛阳归唐。',luoyang(132)],
+      [755,755,'唐','安禄山在范阳起兵。天宝十四载十二月洛阳失守，换算为公元756年初。',
+        'https://daj.wuxi.gov.cn/doc/2016/02/01/2425460.shtml'],
+      [756,756,'大燕（安禄山）','安禄山攻入洛阳后，在此称帝，国号大燕。',luoyang(161)],
+      [757,758,'唐','757年安庆绪北撤，郭子仪等收复洛阳。',luoyang(162)],
+      [759,760,'大燕（史思明）','759年唐军退守河阳，史思明占领洛阳。',luoyang(163)],
+      [761,761,'大燕（史朝义）','史朝义杀史思明，在洛阳即位。',luoyang(164)],
+      [762,762,'唐','唐军与回纥军击败史朝义，收复东都洛阳。',luoyang(164)],
+      [880,880,'黄巢军','黄巢军攻下东都，留守刘允章迎黄巢入城。',luoyang(170)],
+      [881,883,'洛阳归属待考','黄巢西进后，尚缺逐年确认洛阳城内控制者的依据。',luoyang(170)],
+      [884,884,'唐（李罕之）','诸葛爽上表以李罕之为河南尹、东都留守。',
+        'https://zh.wikisource.org/wiki/舊五代史/卷15'],
+      [885,886,'河洛诸军争夺','孙儒一度攻占洛阳，李罕之、刘经等先后争夺，年末控制者待考。',luoyang(170)],
+      [887,887,'河南尹（张全义）','张全义占据洛阳，李克用上表请任他为河南尹。',luoyang(171)],
+      [888,903,'佑国军（张全义）','888年唐廷在河南府设佑国军，由张全义任节度使。',
+        'https://sites.lynu.edu.cn/hlwh/info/1026/1579.htm'],
+      [904,906,'唐（朱温掌权）','904年朱温迫唐昭宗迁都洛阳。唐朝廷在此，实权在朱温手中。',luoyang(172)],
+    ]],
+    ['敦煌', [
+      [764,785,'唐','唐军民据守沙州。沙州陷落时间有异说，此处取786年。',dunhuang],
+      [786,847,'吐蕃','沙州归吐蕃的时间有异说，此处取贞元二年（786年）。',dunhuang],
+    ]],
+    ['福州', [
+      [909,924,'闽（王审知）','王审知受封闽王，地图简称“闽”。受封年份采用909年说。',fuzhou],
+      [925,925,'闽','王审知于该年末去世，王延翰继掌军府。',fuzhou],
+    ]],
+    ['大同', [
+      [1122,1124,'金','1122年金军取得辽西京大同府。宋朝预置云中府路，未据有大同。',
+        'https://www.dt.gov.cn/dtszf/sqgllssy/202510/fdd071b890bb464c841cd2fb5449fe13.shtml'],
+    ]],
+  ]);
+})();
+
+function earlyControlAt(name,year) {
+  const match = earlyCityControlPeriods.get(name)?.find(([from,to]) => year >= from && year <= to);
+  if (!match) return null;
+  const [,,title,note,source] = match;
+  return {title,source,note};
+}
+// city-control-late.js
+'use strict';
+
+// 有独立纪年的城区控制记录，起止年均含在内。以年末为准，城内短暂易手写入说明。
+// 记录只覆盖对应的现代城区参考点，不将一座城的更替年份套用到整个图幅。
+const lateCitySources = {
+  liaoyangJin: 'https://www.shidianguji.com/book/NA02037/chapter/1m536upwmkv0q',
+  shangqiuJin: 'https://zh.wikisource.org/zh-hans/建炎以來繫年要錄_(四庫全書本)/卷028',
+  shangqiuQi: 'https://zh.wikisource.org/zh-hans/宋史/卷475',
+  shangqiuSong: 'https://zh.wikisource.org/zh-hans/宋史/卷029',
+  quanzhouYuan: 'https://www.quanzhou.gov.cn/zfb/zjqz/jzyg/200808/t20080827_91181.htm',
+  hangzhouYuan: 'https://www.shidianguji.com/book/NGJ89241199901360921981/chapter/1lwjdntjrshte',
+  hangzhouWu: 'https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3095/site/attach/0/665d931f281b43779cf9124f5bf3ac8e.pdf#page=82',
+  suzhouYuan: 'https://www.sipac.gov.cn/szdaglzx/yqfzrwls/202102/5730622c995f4724ac8066c601f8a72c.shtml',
+  zhangYuan: 'https://dfz.nanjing.gov.cn/ztzl/njdqs/njszbnk/201411/P020181020769961626281.pdf#page=16',
+  zhangWu: 'https://dfzb.suzhou.gov.cn/dfzb/gzdt/201111/de5fc7137a284cb78b27a08d71bf85bb.shtml',
+  capitalYuan: 'https://dfz.nanjing.gov.cn/ztzl/njdqs/njszbnk/201411/P020181020769961626281.pdf#page=15',
+  fuzhouMing: 'https://www.fuzhou.gov.cn/zgfzzt/zjrc/qhyg/202509/t20250925_5083026.htm',
+  fuzhouQing: 'https://data.fjdsfzw.org.cn/upload/Annals/2011/%E4%B8%89%E6%98%8E%E5%B8%82%E5%BF%97/epub/ops/19.htm',
+  guangzhouQing: 'https://www.gzjjjc.gov.cn/ljgzw/ljjy/qlkm/content/post_148378.html',
+  guangzhouMing: 'https://szzy.7lue.cn/read/95097aa97c11b8afe16b2ba505ec7584/28f7c4c20153f8828ace9ee2018233f7.md',
+  guangzhou1650: 'https://toaj.stpi.niar.org.tw/index/journal/volume/article/4b1141f9941790a101942b347a9c07fc',
+  shangZhixin: 'https://www.jclshk.org/LLM/LLM41/5.%20%28p.41-57%29.pdf#page=13',
+  nanjingTaiping: 'https://dfz.nanjing.gov.cn/gzdt/202501/t20250108_5050523.html',
+  suzhouTaiping: 'https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/590028a1f2b741c6a050f2ac35d9d7f3.shtml',
+  hangzhouTaiping: 'https://rwxy.hznu.edu.cn/upload/resources/file/2026/01/06/7922200.pdf#page=7',
+  anqingTaiping: 'https://aqdzb.aqnews.com.cn/epaper/read.do?eid=1053&idate=2_2019-03-30_A15&iid=128&m=i&sid=6567',
+  anqingQing: 'https://aqdzb.aqnews.com.cn/epaper/xml/aqrb/20231030/RB2023103003.pdf#page=1',
+  dihuaTuo: 'https://www.xjtc.gov.cn/upload/history/main/_local/7/a8/0d/169cb274c4da2257ec2c8561535_e4510130_eb5013.pdf#page=65',
+  dihuaQing: 'https://www.yueyang.gov.cn/yyskl/uploadfiles/202003/20200331171500925.pdf#page=99',
+};
+
+const lateCityControlPeriods = new Map([
+  ['辽阳', [
+    [1115,1115,'辽','liaoyangJin','金已立国，东京辽阳府仍属辽。'],
+    [1116,1116,'金','liaoyangJin','高永昌一度占据东京辽阳府，金军于 1116 年攻取此地。'],
+  ]],
+  ['商丘', [
+    [1127,1128,'南宋','shangqiuJin','宋高宗于 1127 年在南京应天府即位，朝廷南迁后此地仍由宋军守卫。'],
+    [1129,1129,'金','shangqiuJin','建炎三年，金军攻下南京应天府，即今河南商丘。'],
+    [1130,1136,'齐（刘豫）','shangqiuQi','金于 1130 年扶立刘豫，刘豫将宋南京改为归德府。'],
+    [1137,1138,'金','shangqiuQi','金于 1137 年废刘豫，收回归德府。'],
+    [1139,1139,'南宋','shangqiuSong','宋金议和后，南宋接收南京，任命路允迪为南京留守。'],
+    [1140,1140,'金','shangqiuSong','金军再次攻取南京，留守路允迪降金。'],
+  ]],
+  ['泉州', [
+    [1277,1277,'元','quanzhouYuan','元于 1277 年在泉州设置行宣慰司。'],
+    [1278,1278,'元','quanzhouYuan','元于 1278 年升泉州为泉州路总管府。'],
+  ]],
+  ['杭州', [
+    [1351,1357,'元','hangzhouYuan','1356 年张士诚部一度攻入杭州，元军当年收复。'],
+    [1358,1362,'张士诚（奉元）','hangzhouYuan','1358 年杨完者死后，张士诚军据杭州，当时仍奉元朝正朔。'],
+    [1363,1365,'吴（张士诚）','zhangWu','张士诚于 1363 年自称吴王，控制杭州。'],
+    [1366,1367,'吴（朱元璋）','hangzhouWu','朱元璋军于 1366 年攻下杭州，改杭州路为杭州府。'],
+    [1860,1860,'清','hangzhouTaiping','太平军一度攻入杭州，随后撤出，年末仍由清廷控制。'],
+    [1861,1863,'太平天国','hangzhouTaiping','太平军于 1861 年末再次攻占杭州。'],
+    [1864,1864,'清','hangzhouTaiping','清军于 1864 年收复杭州。'],
+  ]],
+  ['苏州', [
+    [1351,1355,'元','suzhouYuan','当时为元代平江路，张士诚尚未占领此城。'],
+    [1356,1356,'周（张士诚）','suzhouYuan','张士诚于 1356 年占领平江。'],
+    [1357,1362,'张士诚（奉元）','zhangYuan','1357 年张士诚降元，仍掌握平江。'],
+    [1363,1366,'吴（张士诚）','zhangWu','1363 年张士诚在苏州自称吴王。'],
+    [1367,1367,'吴（朱元璋）','suzhouYuan','1367 年朱元璋军攻克平江，张士诚败亡。'],
+    [1860,1862,'太平天国','suzhouTaiping','1860 年太平军攻克苏州，设苏福省。'],
+    [1863,1863,'清','suzhouTaiping','清军于 1863 年攻下苏州。'],
+  ]],
+  ['南京', [
+    [1351,1355,'元','capitalYuan','当时为元代集庆路，朱元璋尚未入城。'],
+    [1356,1363,'朱元璋（应天）','capitalYuan','1356 年朱元璋攻克集庆，改为应天府。'],
+    [1364,1367,'吴（朱元璋）','capitalYuan','朱元璋于 1364 年称吴王，1368 年建立明朝。'],
+    [1851,1852,'清','nanjingTaiping','太平军尚未占领江宁府。'],
+    [1853,1863,'太平天国','nanjingTaiping','1853 年太平军攻克江宁，定都于此，改称天京。'],
+    [1864,1864,'清','nanjingTaiping','1864 年清军攻陷天京。'],
+  ]],
+  ['福州', [
+    [1645,1645,'南明','fuzhouMing','1645 年隆武帝在此即位，升福州为天兴府，号福京。'],
+    [1646,1646,'清','fuzhouMing','1646 年清军入福州，复称福州府。'],
+    [1673,1673,'清','fuzhouQing','耿精忠此时尚未起兵反清。'],
+    [1674,1675,'耿精忠','fuzhouQing','1674 年耿精忠据福建起兵反清。'],
+    [1676,1680,'清','fuzhouQing','耿精忠于 1676 年降清。'],
+  ]],
+  ['广州', [
+    [1647,1647,'清','guangzhouQing','清军攻入广州，南明绍武政权覆亡。'],
+    [1648,1649,'南明','guangzhouMing','李成栋于 1648 年在广东反清归明，奉永历年号。'],
+    [1650,1660,'清','guangzhou1650','1650 年清军再次攻占广州。'],
+    [1673,1675,'清','shangZhixin','三藩之乱已起，广州尚由清廷的平南藩驻守。'],
+    [1676,1676,'尚之信','shangZhixin','1676 年尚之信在广州响应吴三桂，起兵反清。'],
+    [1677,1680,'清','shangZhixin','尚之信于 1677 年归顺清廷。'],
+  ]],
+  ['安庆', [
+    [1851,1852,'清','anqingTaiping','太平军尚未占领安庆城。'],
+    [1853,1860,'太平天国','anqingTaiping','1853 年太平军占领安庆，1860 年城池被围，尚未失守。'],
+    [1861,1861,'清','anqingQing','1861 年 9 月湘军攻陷安庆。'],
+  ]],
+  ['乌鲁木齐', [
+    [1864,1869,'妥明部','dihuaTuo','1864 年起，妥明部控制迪化一带。'],
+    [1870,1875,'阿古柏（哲德沙尔）','dihuaTuo','1870 年阿古柏部进入乌鲁木齐，图示为其势力范围。'],
+    [1876,1880,'清','dihuaQing','1876 年清军收复迪化。'],
+  ]],
+]);
+
+function lateControlAt(name, year) {
+  const period = lateCityControlPeriods.get(name)?.find(([from,to]) => from <= year && year <= to);
+  if (!period) return null;
+  const [,,title,key,note] = period;
+  return {title,source:lateCitySources[key],note};
+}
+// city-search.js
+'use strict';
+
+function searchModernCities(records, query) {
+  const terms = query.normalize('NFKC').trim().split(/\s+/).filter(Boolean);
+  const exact = terms.join('');
+  return records.map(city => {
+    if (!exact) return {city, rank: 0};
+    const province = city.province.replace(/(?:壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区|省)$/, '');
+    const labels = [city.fullName, province + city.fullName, city.province + city.fullName];
+    if (city.name === exact || labels.includes(exact)) return {city, rank: 0};
+    if (city.name.startsWith(exact)) return {city, rank: 1};
+    return {city, rank: terms.every(term => labels.some(label => label.includes(term))) ? 2 : Infinity};
+  }).filter(result => Number.isFinite(result.rank))
+    .sort((a,b) => a.rank - b.rank || a.city.name.localeCompare(b.city.name,'zh-CN'))
+    .map(result => result.city);
+}
+
+function modernCityAt(markers, x, y, padding = 0) {
+  for (const {city,label} of markers) {
+    if (x >= label.left && x <= label.left + label.width && y >= label.top && y <= label.top + label.height) return city;
+  }
+  let nearest;
+  let distance = Infinity;
+  for (const marker of markers) {
+    const gap = Math.hypot(x - marker.x,y - marker.y);
+    if (gap <= marker.radius + padding && gap < distance) {
+      nearest = marker.city;
+      distance = gap;
+    }
+  }
+  return nearest;
+}
+
+function createCitySearch(onSelect) {
+  const trigger = $('open-city-search');
+  const dialog = $('city-search-dialog');
+  const input = $('city-query');
+  const results = $('city-results');
+  const count = $('city-search-count');
+  let matches = [];
+
+  function choose(city) {
+    dialog.close();
+    onSelect(city);
+  }
+
+  function render() {
+    matches = searchModernCities(cities,input.value);
+    count.textContent = matches.length ? matches.length + ' 个地点' : '没有找到匹配的城市';
+    results.replaceChildren(...matches.map(city => {
+      const row = create('li');
+      const button = create('button','',city.fullName);
+      button.type = 'button';
+      if (city.province !== city.fullName) button.append(create('small','',city.province));
+      button.addEventListener('click',() => choose(city));
+      row.append(button);
+      return row;
+    }));
+    results.scrollTop = 0;
+  }
+
+  trigger.addEventListener('click', () => {
+    input.value = '';
+    render();
+    dialog.showModal();
+  });
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',event => {
+    if (event.isComposing) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      results.querySelector('button')?.focus();
+    } else if (event.key === 'Enter' && (matches.length === 1 ||
+      input.value.trim() === matches[0]?.name || input.value.trim() === matches[0]?.fullName)) {
+      event.preventDefault();
+      choose(matches[0]);
+    }
+  });
+  results.addEventListener('keydown',event => {
+    const row = event.target.closest('li');
+    if (!row || !['ArrowDown','ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === 'ArrowDown') row.nextElementSibling?.firstElementChild.focus();
+    else (row.previousElementSibling?.firstElementChild ?? input).focus();
+  });
+}
+// heritage-menu.js
+'use strict';
+
+// Manifest regenerated by node scripts/build-heritage.cjs.
+const heritagePacks = [{"name":"古遗址","file":"heritage-packs/0.fde5cf8d0c893e1d.json","count":1199},{"name":"古墓葬","file":"heritage-packs/1.385083f455e62f18.json","count":425},{"name":"古建筑","file":"heritage-packs/2.e7f4a1d8981cc77d.json","count":2149},{"name":"石窟寺及石刻","file":"heritage-packs/3.d9391b0da4f07c19.json","count":325},{"name":"近现代史迹及建筑","file":"heritage-packs/4.481d813681c738b4.json","count":975},{"name":"其他","file":"heritage-packs/5.5fe33eb061151e40.json","count":35}];
+
+function decodeHeritagePack(pack, category) {
+  if (pack?.category !== category || pack.rows.length !== heritagePacks[category].count ||
+      pack.provinces.length !== 31 || !Array.isArray(pack.photos)) throw new Error('Invalid heritage category');
+  const sites = pack.rows.map(([nationalId,unit,province,area,era,from,lon,lat,source,regional,detail]) => {
+    const provinceName = pack.provinces[province][0];
+    const location = area && !area.startsWith(provinceName) ? provinceName + ' · ' + area : area || provinceName;
+    if (source && !/^Q\d+$|^https:\/\//.test(source)) throw new Error('Invalid location source');
+    return {
+      id:nationalId, nationalId, name:unit, unit, category, province, area, location, era, from, lon, lat,
+      coordinateSource: source?.startsWith('Q') ? 'https://www.wikidata.org/wiki/' + source : source,
+      regionalSource: Boolean(regional), events:[], sources:[], ...detail,
+      search: [unit,detail?.name,provinceName,area,era,nationalId].filter(Boolean).join(' ').normalize('NFKC').toLowerCase(),
+    };
+  });
+  return {sites, provinces:pack.provinces, photos:pack.photos};
+}
+
+// Pack URLs include their content hash. Reuse unchanged packs on repeat visits,
+// but bypass a cached invalid response when the user explicitly retries.
+const heritageDownloads = new Map();
+const retryHeritageDownload = new Set();
+function loadHeritageCategory(category) {
+  if (!heritageDownloads.has(category)) {
+    const signal = globalThis.AbortSignal?.timeout?.(20000);
+    const cache = retryHeritageDownload.delete(category) ? 'reload' : 'force-cache';
+    const pending = fetch(heritagePacks[category].file,{signal,cache})
+      .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(data => decodeHeritagePack(data,category))
+      .catch(error => {
+        heritageDownloads.delete(category);
+        retryHeritageDownload.add(category);
+        throw error;
+      });
+    heritageDownloads.set(category,pending);
+  }
+  return heritageDownloads.get(category);
+}
+
+const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
+
+function createHeritageMenu(getCategory,setCategory,onOpen) {
+  const heritageCategories = heritagePacks.map(pack => pack.name);
+  const categoryControl = $('heritage-layer-control');
+  const categoryMenu = $('heritage-category-menu');
+  const categoryOptions = [...heritageCategories,'关闭国保文物'].map((name,index) => {
+    const category = index < heritageCategories.length ? index : null;
+    const option = create('button','heritage-category-option');
+    option.type = 'button';
+    option.tabIndex = -1;
+    option.setAttribute('role','menuitemradio');
+    option.setAttribute('aria-checked',String(category === null));
+    option.setAttribute('data-heritage-category',String(category ?? ''));
+    const swatch = create('span','heritage-category-swatch');
+    swatch.setAttribute('aria-hidden','true');
+    swatch.style.backgroundColor = pinColors[index] ?? 'transparent';
+    option.append(swatch,create('span','',name));
+    option.addEventListener('click', () => {
+      setCategory(category);
+      closeCategoryMenu(true);
+    });
+    categoryMenu.append(option);
+    return option;
+  });
+
+  function focusCategoryOption(option) {
+    option.focus({preventScroll:true});
+    if (option.offsetTop < categoryMenu.scrollTop) categoryMenu.scrollTop = option.offsetTop;
+    const bottom = option.offsetTop + option.offsetHeight;
+    if (bottom > categoryMenu.scrollTop + categoryMenu.clientHeight) categoryMenu.scrollTop = bottom - categoryMenu.clientHeight;
+  }
+
+  function openCategoryMenu(option = categoryOptions[getCategory() ?? 0]) {
+    const edge = 8;
+    const gap = 7;
+    const {clientWidth,clientHeight} = document.documentElement;
+    const anchor = categoryControl.getBoundingClientRect();
+    categoryMenu.style.maxHeight = '';
+    categoryMenu.hidden = false;
+    categoryMenu.scrollTop = 0;
+    const {width,height} = categoryMenu.getBoundingClientRect();
+    const viewportLimit = Math.max(0,clientHeight - 2 * edge);
+    let left = anchor.left - width - gap;
+    let maxHeight = viewportLimit;
+    let top = anchor.bottom - height;
+    if (narrowLayout.matches || left < edge) {
+      left = clamp(anchor.right - width,edge,Math.max(edge,clientWidth - width - edge));
+      const above = anchor.top - gap - edge;
+      const below = clientHeight - anchor.bottom - gap - edge;
+      const opensAbove = height <= above || above >= below;
+      maxHeight = clamp(opensAbove ? above : below,0,viewportLimit);
+      top = opensAbove ? anchor.top - gap - Math.min(height,maxHeight) : anchor.bottom + gap;
+    }
+    top = clamp(top,edge,Math.max(edge,clientHeight - Math.min(height,maxHeight) - edge));
+    categoryMenu.style.left = left + 'px';
+    categoryMenu.style.top = top + 'px';
+    categoryMenu.style.maxHeight = maxHeight + 'px';
+    categoryControl.setAttribute('aria-expanded','true');
+    hideTooltip();
+    focusCategoryOption(option);
+    onOpen?.();
+  }
+
+  function closeCategoryMenu(restoreFocus = false) {
+    if (categoryMenu.hidden) return;
+    categoryMenu.hidden = true;
+    categoryControl.setAttribute('aria-expanded','false');
+    if (restoreFocus) categoryControl.focus({preventScroll:true});
+  }
+
+  function openMenu(key) {
+    if (key === 'ArrowDown') openCategoryMenu(categoryOptions[0]);
+    else if (key === 'ArrowUp') openCategoryMenu(categoryOptions.at(-1));
+    else openCategoryMenu();
+  }
+
+  categoryControl.addEventListener('click', () => {
+    if (categoryMenu.hidden) openMenu();
+    else closeCategoryMenu(true);
+  });
+  categoryControl.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openMenu(event.key);
+  });
+  categoryMenu.addEventListener('keydown', event => {
+    const length = categoryOptions.length;
+    const index = categoryOptions.indexOf(document.activeElement);
+    let next;
+    switch (event.key) {
+      case 'ArrowDown': next = (index+1) % length; break;
+      case 'ArrowUp': next = (index+length-1) % length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = length-1; break;
+      case 'Escape': event.preventDefault(); closeCategoryMenu(true); return;
+      case 'Tab': closeCategoryMenu(true); return;
+      default: return;
+    }
+    event.preventDefault();
+    focusCategoryOption(categoryOptions[next]);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!categoryMenu.contains(event.target) && !categoryControl.contains(event.target)) closeCategoryMenu();
+  });
+  window.addEventListener('scroll', () => closeCategoryMenu(), {passive:true});
+  window.addEventListener('resize', () => closeCategoryMenu());
+  return {categoryOptions,openMenu};
+}
+
+// Opening the picker requires no request. While the user chooses, fetch only
+// the code for the panel. The selected data pack can download in parallel.
+function createHeritageLauncher(install) {
+  let layer, pending, ticket = 0, requested = null;
+  const control = $('heritage-layer-control');
+  const label = $('heritage-category-label');
+  const live = $('heritage-load-status');
+  const menu = createHeritageMenu(() => layer ? layer.category : requested,choose,ensurePanel);
+
+  function ensurePanel() {
+    if (pending) return pending;
+    pending = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = $('heritage-code').dataset.src;
+      script.onload = () => {
+        layer = createHeritageLayer(loadHeritageCategory,menu);
+        install(layer);
+        resolve(true);
+      };
+      script.onerror = () => {
+        pending = null;
+        resolve(false);
+      };
+      document.head.append(script);
+    });
+    return pending;
+  }
+
+  async function choose(category,restore) {
+    const current = ++ticket;
+    requested = category;
+    if (!layer) {
+      if (category === null) {
+        label.textContent = '国保文物';
+        live.textContent = '';
+        control.removeAttribute('aria-busy');
+        scheduleMap();
+        return true;
+      }
+      label.textContent = '加载中…';
+      control.setAttribute('aria-busy','true');
+      // Keep failures for the panel to render, without an unhandled rejection.
+      const pack = loadHeritageCategory(category);
+      pack.catch(() => {});
+      const ok = await ensurePanel();
+      if (ticket !== current) return false;
+      control.removeAttribute('aria-busy');
+      if (!ok) {
+        requested = null;
+        label.textContent = '重新选择';
+        live.textContent = '国保文物加载失败，请重新选择类别';
+        return false;
+      }
+      return layer.setCategory(category,restore,pack);
+    }
+    return layer.setCategory(category,restore);
+  }
+  return {
+    get pending(){return requested !== null;},
+    get category(){return requested;},
+    get enabled(){return requested !== null;},
+    restore(category,nationalId){return choose(category,{nationalId});},
+    markers(){return [];}, draw(){}, updateYear(){}, updateCity(){}, hit(){},
+  };
+}
+</script>
+<!-- end city rules -->
 <script>
 'use strict';
 
@@ -480,6 +1131,9 @@ const polityYears = new Map(Object.entries({
   '明': [1368,1644], '南明': [1644,1662,'以永历帝遇害为终点'], '南明（明郑）': [1661,1683,'以郑成功登陆台湾为起点'],
   '后金': [1616,1636], '清': [1636,1912,'始于皇太极定国号大清，止于清帝退位'],
   '明夏（明玉珍）': [1363,1371], '明夏（明升）': [1363,1371], '夏（明玉珍）': [1363,1371],
+  '周（张士诚）': [1353,1357,'按苏州工业园区档案管理中心所载起兵建周至降元'],
+  '张士诚（奉元）': [1357,1363], '吴（张士诚）': [1363,1367],
+  '朱元璋（应天）': [1356,1364,'从攻克集庆至称吴王'],
   '宋（韩林儿）': [1355,1366], '吴（朱元璋）': [1364,1368,'自称吴王至建立明朝'],
   '大西（张献忠）': [1644,1647], '大顺（李自成）': [1644,1645],
   '吴周 · 三藩': [1678,1681,'按吴周政权纪年，三藩之乱起于1673年'], '太平天国': [1851,1864],
@@ -550,7 +1204,22 @@ const regionLabels = new Map(Object.entries({
   '流求': '历史地域称谓', '瑠求': '历史地域称谓',
 }));
 
+// Names in different eras can coincide. Only compare numeric dates with the
+// appropriate entity, and never silently treat a multi-year outline as annual.
+function outsidePeriod(title,year) {
+  const dates = legendChronology(title,year);
+  return Array.isArray(dates) && (year < dates[0] || year > dates[1]);
+}
 function legendChronology(title, year) {
+  if (title === '晋' && year >= 907) return '五代初年 · 河东晋国';
+  if (title === '代' && year < 0) return '战国末年 · 代地';
+  if (title === '汉（刘邦）' && year < -202) return '楚汉相争时期';
+  if (title === '契丹' && year < 916) return '称帝前的契丹势力';
+  if (title === '西域都护府' && year > 9) return '东汉西域辖区示意';
+  if (title === '突厥' && year > 583) return '图幅中的突厥诸部合称';
+  if (title === '回鹘' && year > 840) return '漠北汗国瓦解后的回鹘诸部';
+  if (title === '吴周 · 三藩' && year < 1678) return '三藩之乱初期 · 尚未建周';
+  if (title === '天完（徐寿辉）' || title === '汉（陈友谅）') return '元末割据政权';
   if (title === '匈奴' && year < -209) return '早期匈奴部族 · 起年不详';
   if (title === '南越' && year < -204) return '岭南古族称谓';
   if (title === '闽越' && year < -202) return '东南古族称谓';
@@ -633,8 +1302,9 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','栎阳',109.24,34.60,-383,-351,'今陕西西安阎良一带'],
     ['都城','咸阳',108.83,34.42,-350,-207,'今陕西西咸新区一带'],
     ['重镇','上邽',105.73,34.58,-403,-207,'今甘肃天水一带'],
-    ['重镇','番禺',113.27,23.13,-214,-207,'今广东广州'],
+    ['重镇','番禺',113.27,23.13,-214,-208,'今广东广州'],
     ['治所','成都',104.07,30.67,-316,-207,'今四川成都，蜀郡治',1],
+    ['治所','晋阳',112.47,37.72,-247,-210,'今山西太原晋源，太原郡治',2],
     ['重镇','南郑',107.03,33.07,-312,-207,'今陕西汉中',2],
     ['治所','宛',112.53,32.99,-272,-207,'今河南南阳，南阳郡治',2],
     ['治所','临淄',118.35,36.82,-221,-210,'今山东淄博临淄',2],
@@ -650,14 +1320,14 @@ const historicalCitiesByPolity = new Map(Object.entries({
   '赵': [
     ['都城','中牟',114.30,35.71,-403,-387,'传统地望在今河南鹤壁一带'],
     ['都城','邯郸',114.47,36.59,-386,-228,'今河北邯郸'],
-    ['重镇','晋阳',112.47,37.72,-403,-228,'今山西太原晋源'],
+    ['重镇','晋阳',112.47,37.72,-403,-248,'今山西太原晋源'],
   ],
   '韩': [
     ['都城','阳翟',113.48,34.16,-403,-376,'今河南禹州'],
     ['都城','新郑',113.74,34.40,-375,-230,'今河南新郑'],
   ],
   '燕': [
-    ['都城','蓟',116.34,39.88,-403,-226,'今北京城区西南'],
+    ['都城','蓟',116.34,39.88,-403,-227,'今北京城区西南'],
     ['重镇','下都',115.49,39.34,-311,-226,'今河北易县燕下都遗址'],
   ],
   '楚': [
@@ -761,7 +1431,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
   '东晋': [
     ['都城','建康',118.80,32.05,317,419,'今江苏南京'],
     ['重镇','京口',119.46,32.21,317,419,'今江苏镇江'],
-    ['重镇','襄阳',112.15,32.01,317,377,'今湖北襄阳'],
+    ['重镇','襄阳',112.15,32.01,317,378,'今湖北襄阳'],
     ['重镇','江陵',112.19,30.36,317,419,'今湖北荆州',1],
     ['治所','山阴',120.58,30.00,317,419,'今浙江绍兴，会稽郡治',2],
   ],
@@ -873,7 +1543,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
   '唐': [
     ['都城','长安',108.94,34.25,618,689,'今陕西西安城区'],
     ['都城','长安',108.94,34.25,705,903,'今陕西西安城区'],
-    ['重镇','洛阳',112.46,34.65,618,689,'今河南洛阳隋唐洛阳城'],
+    ['重镇','洛阳',112.46,34.65,621,689,'今河南洛阳隋唐洛阳城'],
     ['重镇','洛阳',112.46,34.65,705,903,'今河南洛阳隋唐洛阳城'],
     ['重镇','扬州',119.44,32.40,625,903,'今江苏扬州'],
     ['重镇','广州',113.27,23.13,621,903,'今广东广州'],
@@ -896,7 +1566,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['治所','福州',119.29,26.08,758,884,'今福建福州',2],
     ['治所','沙州',94.61,40.15,622,741,'今甘肃敦煌',1],
     ['治所','敦煌郡',94.61,40.15,742,757,'今甘肃敦煌',1],
-    ['治所','沙州',94.61,40.15,758,763,'今甘肃敦煌',1],
+    ['治所','沙州',94.61,40.15,758,785,'今甘肃敦煌',1],
     ['治所','兴元府',107.03,33.07,784,884,'今陕西汉中，山南西道治所',2],
   ],
   '武周': [
@@ -912,16 +1582,16 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','洛阳',112.46,34.65,904,906,'今河南洛阳隋唐洛阳城'],
   ],
   '福建诸州': [
-    ['治所','福州',119.29,26.08,885,892,'唐代福建观察使治所',1],
+    ['治所','福州',119.29,26.08,885,892,'今福建福州，唐代福建观察使治所',1],
   ],
   '福建（王潮）': [
-    ['治所','福州',119.29,26.08,893,895,'福建观察使王潮治所',1],
+    ['治所','福州',119.29,26.08,893,895,'今福建福州，福建观察使王潮治所',1],
   ],
   '威武军（王潮）': [
-    ['治所','福州',119.29,26.08,896,897,'威武军治所',1],
+    ['治所','福州',119.29,26.08,896,897,'今福建福州，威武军治所',1],
   ],
   '威武军（王审知）': [
-    ['治所','福州',119.29,26.08,898,908,'威武军治所',1],
+    ['治所','福州',119.29,26.08,898,908,'今福建福州，威武军治所',1],
   ],
   '安西都护府': [
     ['治所','龟兹',82.98,41.72,658,763,'今新疆库车一带'],
@@ -1055,7 +1725,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['治所','济南府',117.02,36.67,1137,1212,'今山东济南',2],
   ],
   '南宋': [
-    ['都城','南京应天府',115.65,34.39,1127,1127,'今河南商丘'],
+    ['都城','南京应天府',115.65,34.39,1127,1127,'今河南商丘，宋高宗在此即位，年内移驻扬州'],
     ['行在','扬州',119.44,32.40,1128,1128,'今江苏扬州'],
     ['行在','越州',120.58,30.00,1130,1131,'今浙江绍兴，高宗行在'],
     ['行在','临安府',120.17,30.23,1132,1136,'今浙江杭州，高宗行在'],
@@ -1090,7 +1760,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
   '元': [
     ['都城','大都',116.40,39.93,1272,1367,'今北京城区'],
     ['重镇','上都',116.19,42.36,1271,1357,'今内蒙古正蓝旗元上都遗址'],
-    ['重镇','杭州路',120.16,30.25,1278,1358,'今浙江杭州'],
+    ['重镇','杭州路',120.16,30.25,1278,1357,'今浙江杭州'],
     ['重镇','泉州路',118.60,24.91,1278,1356,'今福建泉州'],
     ['重镇','平江路',120.62,31.31,1276,1355,'今江苏苏州'],
     ['治所','庆元路',121.55,29.88,1277,1347,'今浙江宁波',2],
@@ -1144,8 +1814,8 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['治所','惠远城',80.91,43.98,1894,1911,'今新疆霍城，伊犁将军驻地',1],
     ['重镇','上海县',121.49,31.23,1843,1911,'今上海，开埠后的上海县城',2],
     ['治所','天津府',117.19,39.14,1731,1911,'今天津',2],
-    ['治所','福州府',119.29,26.08,1646,1672,'今福建福州',2],
-    ['治所','福州府',119.29,26.08,1681,1911,'今福建福州',2],
+    ['治所','福州府',119.29,26.08,1646,1673,'今福建福州',2],
+    ['治所','福州府',119.29,26.08,1676,1911,'今福建福州',2],
     ['治所','成都府',104.07,30.67,1660,1672,'今四川成都',1],
     ['治所','成都府',104.07,30.67,1681,1911,'今四川成都',1],
     ['治所','云南府',102.71,25.04,1661,1672,'今云南昆明',1],
@@ -1330,6 +2000,7 @@ const state = {
   showCities: true,
   showModernBoundaries: true,
   selectedCity: null,
+  cityMode: false,
   showHistoricalCities: false,
   historicalCities: [],
   timer: null,
@@ -1481,7 +2152,10 @@ function zoomAt(factor, x = view.width / 2, y = view.height / 2) {
   scheduleMap();
 }
 let mapFrame = 0;
+let mapSharing, heritage;
+const availableCities = () => typeof cities === 'undefined' ? [] : cities;
 function scheduleMap() {
+  mapSharing?.sync();
   if (mapFrame) return;
   mapFrame = requestAnimationFrame(() => {
     mapFrame = 0;
@@ -1507,7 +2181,7 @@ function strokeModernBoundary(level, width, opacity, dash = []) {
 }
 
 function drawModernBoundaries() {
-  if (!state.showModernBoundaries) return;
+  if (!state.showModernBoundaries || typeof modernBoundaryLines === 'undefined') return;
   ctx.save();
   const firstCityZoom = Math.max(3.2,18 / baseScale());
   const cityVisibility = clamp((view.zoom - firstCityZoom) / 1.2,0,1);
@@ -1534,8 +2208,13 @@ function drawMap() {
   ctx.lineWidth = .7 / view.scale;
   ctx.strokeStyle = '#a7b5a7';
   ctx.stroke(landPath);
+  const [west,north] = unproject(-3,-3);
+  const [east,south] = unproject(view.width+3,view.height+3);
   for (const feature of state.activeFeatures) {
+    const [left,bottom,right,top] = feature.bounds;
+    if (right < west || left > east || top < south || bottom > north) continue;
     ctx.globalAlpha = state.highlighted && feature.title !== state.highlighted ? .42 : 1;
+    if (outsidePeriod(feature.title,state.year)) ctx.globalAlpha *= .38;
     ctx.fillStyle = feature.color;
     ctx.fill(feature.path, 'evenodd');
     ctx.lineWidth = (feature.title === state.highlighted ? 1.6 : feature.role === 0 ? .78 : 1.05) / view.scale;
@@ -1598,7 +2277,7 @@ function paintLabel(text, x, y, color, halo, width = 3) {
 }
 const modernCityMarkers = [];
 const historicalCityMarkers = [];
-const mapOverlays = [...$('map').querySelectorAll('.map-caption, .historical-key, .map-controls, .compass, .map-scale, .map-disclaimer')];
+const mapOverlays = [...$('map').querySelectorAll('#clear-focus, .map-caption, .historical-key, .map-controls, .compass, .map-scale, .map-disclaimer')];
 
 function overlayBoxes() {
   const origin = canvas.getBoundingClientRect();
@@ -1614,13 +2293,90 @@ function overlaps(boxes,x,y,width,height) {
 function isCapital(city) {
   return city.kind === '都城' || city.kind === '行在' || city.kind.endsWith('首都');
 }
-function refreshHistoricalCities() {
-  const titles = new Set(state.activeFeatures.map((feature) => feature.title));
-  state.historicalCities = state.showHistoricalCities
-    ? [...titles].flatMap((title) => historicalCitiesByPolity.get(title) ?? [])
-      .filter((city) => state.year >= city.from && state.year <= city.to)
-    : [];
+// Only link places whose current-location note and coordinates agree. Never
+// treat the closest city to a random tap as an intended selection.
+function linkCityRecords() {
+  const records = availableCities();
+  for (const places of historicalCitiesByPolity.values()) {
+    for (const place of places) {
+      place.linkedCity = matchModernCity(place, records);
+    }
+  }
 }
+function currentHistoricPlaces() {
+  const titles = new Set(state.activeFeatures.map(feature => feature.title));
+  return [...titles].flatMap(title => historicalCitiesByPolity.get(title) ?? [])
+    .filter(place => state.year >= place.from && state.year <= place.to)
+    .map(place => historicalAtYear(place,state.year));
+}
+function placeFor(city) {
+  if (!city) return;
+  const places = currentHistoricPlaces().filter(place => place.linkedCity === city);
+  return places.find(isCapital) || places[0];
+}
+function refreshHistoricalCities() {
+  state.historicalCities = state.showHistoricalCities ? currentHistoricPlaces() : [];
+}
+function showAncientPlace(place) {
+  stopPlaying();
+  const panel = $('ancient-info');
+  const city = place.linkedCity;
+  $('ancient-title').textContent = place.name;
+  panel.replaceChildren(create('strong','',shortYear(state.year) + ' · ' + place.polity + ' · ' + place.kind),
+    create('p','guide',place.modern));
+  if (city) {
+    const button = create('button','action','查看' + city.fullName + '沿革');
+    button.type = 'button';
+    button.addEventListener('click',() => {
+      $('ancient-dialog').close();
+      showModernCities(true);
+      selectModernCity(city);
+      openHistory();
+    });
+    panel.append(button);
+  }
+  $('ancient-dialog').showModal();
+}
+function clearOrFocus(name) {
+  state.highlighted = name && state.highlighted !== name ? name : null;
+  renderPeriodSelection();
+  for (const button of $('legend').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.dataset.title === state.highlighted));
+  }
+  scheduleMap();
+}
+$('clear-focus').addEventListener('click',() => clearOrFocus(null));
+$('compare-regimes').addEventListener('click',openComparison);
+function openComparison() {
+  stopPlaying();
+  const places = currentHistoricPlaces();
+  const group = $('period-comparison');
+  const entries = legendEntries(state.activeFeatures.concat(state.cityControlMarkers))
+    .filter(f => !outsidePeriod(f.title,state.year));
+  $('period-title').textContent = shortYear(state.year) + ' · 同期对照';
+  group.replaceChildren();
+  for (const f of entries) {
+    const own = places.filter(place => place.polity === f.title || place.nominal === f.title && !isCapital(place));
+    const capital = own.filter(isCapital);
+    const seats = capital.length ? capital : own.filter(place => place.kind === '治所');
+    const button = create('button','compare-row');
+    button.type = 'button';
+    button.setAttribute('aria-pressed',String(state.highlighted === f.title));
+    const summary = create('span','');
+    summary.append(create('strong','',f.title),create('small','',formatLegendChronology(legendChronology(f.title,state.year))));
+    const label = seats.length ? seats.map(place => place.name + ' · ' + place.kind).join('、') :
+      f.pointOnly ? '部分城市' : f.role === 0 ? '周边政权或区域' : '暂无都城资料';
+    button.append(swatch(f.color),summary,create('span','seat',label));
+    button.addEventListener('click',() => {
+      $('period-dialog').close();
+      clearOrFocus(f.title);
+      $('map').scrollIntoView({block:'nearest'});
+    });
+    group.append(button);
+  }
+  if (!$('period-dialog').open) $('period-dialog').showModal();
+}
+
 function visibleHistoricalMarkers() {
   const maxPriority = view.zoom >= 1.8 ? 3 : view.zoom >= 1.3 ? 2 : 1;
   const candidates = [];
@@ -1683,7 +2439,7 @@ function drawHistoricalCities(markers, claim, wide) {
 function drawModernCities(claim, boxes, wide) {
   const maxPriority = view.zoom >= 1.8 ? 4 : view.zoom >= 1.3 ? 3 : wide || view.zoom >= 1.12 ? 2 : 1;
   const candidates = [];
-  for (const city of cities) {
+  for (const city of availableCities()) {
     if (city === state.selectedCity) continue;
     const control = controlAtCity(city,state.year);
     const canLabel = state.showCities && city.priority <= maxPriority;
@@ -1773,9 +2529,10 @@ function drawPolityLabels(claim,wide) {
   const labels = [...new Map(state.activeFeatures.map((feature) => [feature.title,feature])).values()]
     .sort((a,b) => (b.role > 0) - (a.role > 0) || b.area - a.area);
   for (const f of labels) {
-    if (!f.anchor || f.area < (wide ? 1.4 : 4.5) / view.zoom ** 2) continue;
+    if (outsidePeriod(f.title,state.year) || !f.anchor || f.area < (wide ? 1.4 : 4.5) / view.zoom ** 2) continue;
     if (!wide && f.role === 0 && f.area < 32 / view.zoom ** 2) continue;
     const [x,y] = project(...f.anchor);
+    if (x < 0 || y < 0 || x > view.width || y > view.height) continue;
     const size = f.role === 0 ? (wide ? 14 : 11) : f.area < 20 ? (wide ? 15 : 12) : (wide ? 21 : 15);
     ctx.font = `700 ${size}px "Songti SC", "Noto Serif CJK SC", SimSun, serif`;
     ctx.textAlign = 'center';
@@ -1829,8 +2586,28 @@ function swatch(color) {
   return chip;
 }
 function regimeAt(location) {
-  return controlAtCity(location,state.year) ?? lateTangCityAt(location.name,state.year) ??
-    featureAt(location.lon, location.lat, state.activeFeatures);
+  const record = independentControlAt(location,state.year);
+  if (record) return record;
+  const area = featureAt(location.lon,location.lat,state.activeFeatures);
+  return area && outsidePeriod(area.title,state.year) ? {title:'当年归属待考'} : area;
+}
+function independentControlAt(location,year) {
+  return controlAtCity(location,year) ?? earlyControlAt(location.name,year) ??
+    lateControlAt(location.name,year) ?? lateTangCityAt(location.name,year);
+}
+function matchModernCity(place,records) {
+  const matches = records.filter(city => place.modern.includes(city.name) &&
+    Math.hypot((place.lon-city.lon)*.82,place.lat-city.lat) < .2);
+  return matches.length === 1 ? matches[0] : null;
+}
+function historicalAtYear(place,year) {
+  const city = place.linkedCity;
+  if (!city) return place;
+  const rule = independentControlAt(city,year);
+  if (!rule || rule.title === place.polity || (place.polity === '闽' && rule.title === '闽（王审知）')) return place;
+  // Overlapping records describe the same place. Keep the name and location,
+  // while displaying the documented controller instead of the nominal dynasty.
+  return {...place,polity:rule.title,nominal:place.polity};
 }
 function legendEntries(features) {
   const names = new Map();
@@ -1864,7 +2641,9 @@ function renderLegend() {
     if (f.role === 3) name.append(create('span','legend-role','辖区'));
     if (f.pointOnly) name.append(create('span','legend-role','部分城市'));
     const chronology = legendChronology(f.title,state.year);
-    const date = create('small','legend-date',formatLegendChronology(chronology));
+    const dated = !outsidePeriod(f.title,state.year);
+    const date = create('small','legend-date',dated ? formatLegendChronology(chronology) : '跨年图幅 · 当年归属待考');
+    if (!dated) row.classList.add('uncertain');
     if (Array.isArray(chronology) && chronology[2]) row.title = chronology[2];
     const body = create('span','legend-body');
     body.append(name,date);
@@ -1878,12 +2657,8 @@ function renderLegend() {
 $('legend').addEventListener('click', (event) => {
   const row = event.target.closest('button[data-title]');
   if (!row) return;
-  state.highlighted = state.highlighted === row.dataset.title ? null : row.dataset.title;
-  renderPeriodSelection();
-  for (const button of $('legend').querySelectorAll('button')) {
-    button.setAttribute('aria-pressed',String(button.dataset.title === state.highlighted));
-  }
-  scheduleMap();
+  clearOrFocus(row.dataset.title);
+  if (narrowLayout.matches) $('map').scrollIntoView({block:'nearest'});
 });
 
 const slider = $('year-slider');
@@ -1914,9 +2689,14 @@ for (const year of [MIN_YEAR,1,400,800,1200,1600,MAX_YEAR]) {
 // Content-addressed lazy data. Successful requests are shared for this page session;
 // failed or invalid responses are removed so a user can retry.
 const atlasDataPromises = new Map();
+const retryDownloads = new Set();
 function loadAtlasJSON(url, validate) {
   if (!atlasDataPromises.has(url)) {
-    const pending = fetch(url, {cache:'default'}).then(response => {
+    // The file name or query contains the content hash. Bypass even the
+    // browser cache after an HTTP failure or a rejected geometry payload.
+    const cache = retryDownloads.delete(url) ? 'reload' : 'force-cache';
+    const signal = globalThis.AbortSignal?.timeout?.(20000);
+    const pending = fetch(url, {cache,signal}).then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
       return response.json();
     }).then(data => {
@@ -1924,6 +2704,7 @@ function loadAtlasJSON(url, validate) {
       return data;
     }).catch(error => {
       atlasDataPromises.delete(url);
+      retryDownloads.add(url);
       throw error;
     });
     atlasDataPromises.set(url,pending);
@@ -1933,54 +2714,81 @@ function loadAtlasJSON(url, validate) {
 function atlasRangeReady(range) {
   return range.ids.every(id => ATLAS.features[id][3].every(ring => typeof ATLAS.rings[ring] === 'string'));
 }
+const mergedChunks = new Map();
 function ensureAtlasRange(range) {
   if (atlasRangeReady(range)) return Promise.resolve();
   const chunk = atlasRingChunks[range.dynasty];
   if (!chunk) return Promise.reject(new Error('Missing dynasty chunk'));
-  return loadAtlasJSON(chunk.url, data => {
-    if (!data || Array.isArray(data) || typeof data !== 'object' || Object.keys(data).length !== chunk.ids.length ||
-      chunk.ids.some(id => typeof data[id] !== 'string' || !/^[A-Za-z0-9+-]+$/.test(data[id]) ||
-        (ATLAS.rings[id] !== undefined && ATLAS.rings[id] !== data[id]))) {
-      throw new Error('Invalid dynasty geometry');
-    }
-  }).then(data => {
-    Object.assign(ATLAS.rings,data);
+  if (!mergedChunks.has(chunk.url)) {
+    const merged = loadAtlasJSON(chunk.url, data => {
+      if (!data || Array.isArray(data) || typeof data !== 'object' || Object.keys(data).length !== chunk.ids.length ||
+        chunk.ids.some(id => typeof data[id] !== 'string' || !/^[A-Za-z0-9+-]+$/.test(data[id]) ||
+          (ATLAS.rings[id] !== undefined && ATLAS.rings[id] !== data[id]))) {
+        throw new Error('Invalid dynasty geometry');
+      }
+    }).then(data => {
+      Object.assign(ATLAS.rings,data);
+    }).catch(error => {
+      mergedChunks.delete(chunk.url);
+      throw error;
+    });
+    mergedChunks.set(chunk.url,merged);
+  }
+  return mergedChunks.get(chunk.url).then(() => {
     if (!atlasRangeReady(range)) throw new Error('Incomplete dynasty geometry');
   });
 }
 
 let yearRequest = 0;
 let yearPending = false;
-function setAtlasLoadStatus(message) {
-  const status = $('atlas-load-status');
-  status.textContent = message;
-  status.hidden = !message;
+let targetYear = state.year;
+let dragTimer;
+let retryYear;
+function setAtlasLoadStatus(message, failedYear) {
+  retryYear = failedYear;
+  $('retry-year').hidden = failedYear === undefined;
+  $('atlas-load-status').textContent = message;
+  $('atlas-progress').hidden = !message;
 }
+$('retry-year').addEventListener('click',() => {
+  if (retryYear !== undefined) jumpTo(retryYear);
+});
 function setYearSlider(year) {
   slider.value = indexFor(year);
   slider.style.setProperty('--progress',`${slider.value / numberOfSteps * 100}%`);
+  slider.setAttribute('aria-valuetext', fullYear(year));
+  $('active-year').textContent = fullYear(year);
+  $('active-dynasty').textContent = eraName(year,ranges[sliceIndexFor(year)].dynasty);
 }
 function cancelPendingYear() {
   if (!yearPending) return;
+  clearTimeout(dragTimer);
+  dragTimer = null;
   ++yearRequest;
   yearPending = false;
+  targetYear = state.year;
   setYearSlider(state.year);
   setAtlasLoadStatus('');
+  updateStepButtons();
 }
-// Only commit a year after all of its geometry is available. A delayed request
-// can populate the cache, but must never overwrite a newer user selection.
+// Keep the last complete map visible while another year is loading. Only
+// the latest target may commit, even when a slow response arrives out of order.
 function changeYear(year) {
+  clearTimeout(dragTimer);
+  dragTimer = null;
   const ticket = ++yearRequest;
+  targetYear = year;
   const range = ranges[sliceIndexFor(year)];
   if (atlasRangeReady(range)) {
     yearPending = false;
     setAtlasLoadStatus('');
-    commitYear(year); // must be synchronous for the inline default year
+    commitYear(year);
     return Promise.resolve(true);
   }
   yearPending = true;
   setYearSlider(year);
-  setAtlasLoadStatus(`正在加载${fullYear(year)}疆域；当前地图仍为${fullYear(state.year)}。`);
+  updateStepButtons();
+  setAtlasLoadStatus('加载中 · 地图仍为' + shortYear(state.year));
   return ensureAtlasRange(range).then(() => {
     if (ticket !== yearRequest) return false;
     yearPending = false;
@@ -1989,10 +2797,9 @@ function changeYear(year) {
     return true;
   }, () => {
     if (ticket !== yearRequest) return false;
-    yearPending = false;
-    setYearSlider(state.year);
+    cancelPendingYear();
     stopPlaying();
-    setAtlasLoadStatus(`${fullYear(year)}疆域加载失败，地图仍为${fullYear(state.year)}。请重新选择该年份重试。`);
+    setAtlasLoadStatus(shortYear(year) + '加载失败，已保留原图',year);
     return false;
   });
 }
@@ -2018,9 +2825,9 @@ function requestPrefectureBoundaries() {
     scheduleMap();
   }, () => {
     prefectureFailed = true;
-    $('boundary-load-status').textContent = '地级边界加载失败，关闭再开启现代边界可重试。';
+    $('boundary-load-status').textContent = '地级边界加载失败，点击现代边界可重试。';
     $('boundary-retry-label').hidden = false;
-    toggle.title = '地级边界加载失败，关闭再开启可重试';
+    toggle.title = '地级边界加载失败，点击可重试';
   }).finally(() => {
     prefecturePending = false;
     toggle.removeAttribute('aria-busy');
@@ -2045,24 +2852,29 @@ function commitYear(year) {
   // The slider is already announced by assistive technologies.
   $('active-year').setAttribute('aria-live','off');
   $('active-year').textContent = value;
-  if (state.sliceIndex !== index) {
+  if (state.sliceIndex !== index || year !== previousYear && year >= 1937) {
     state.sliceIndex = index;
     state.activeFeatures = layerFor(range);
-    state.cityControlMarkers = [...new Set(cities.map((city) => controlAtCity(city,year)).filter(Boolean))];
+    state.cityControlMarkers = [...new Set(availableCities().map((city) => controlAtCity(city,year)).filter(Boolean))];
     if (!state.activeFeatures.concat(state.cityControlMarkers).some((f) => f.title === state.highlighted)) state.highlighted = null;
-    $('legend').parentElement.scrollTop = 0;
+    if (!heritage?.enabled) $('legend').parentElement.scrollTop = 0;
     $('slice-range').textContent = year === 1945 ? '1945年末 · 抗战胜利后' : yearRange(range.from,range.to);
     renderLegend();
     hideTooltip();
     scheduleMap();
   } else if (state.activeFeatures.some((feature) =>
-    legendChronology(feature.title,previousYear) !== legendChronology(feature.title,year))) {
+    legendChronology(feature.title,previousYear) !== legendChronology(feature.title,year) ||
+    outsidePeriod(feature.title,previousYear) !== outsidePeriod(feature.title,year))) {
     renderLegend();
+    scheduleMap();
   }
   updateCitySummary();
+  if ($('city-history-dialog').open) openHistory();
+  if ($('period-dialog').open) openComparison();
+  if ($('ancient-dialog').open && previousYear !== year) $('ancient-dialog').close();
   renderPeriodSelection();
-  $('prev-slice').disabled = index === 0;
-  $('next-slice').disabled = index === ranges.length - 1;
+  updateStepButtons();
+  mapSharing?.sync();
   if (heritage?.enabled) {
     heritage.updateYear();
     hideTooltip();
@@ -2080,16 +2892,22 @@ function currentPeriodButton() {
 }
 function renderPeriodSelection() {
   const range = ranges[state.sliceIndex];
-  const title = state.highlighted || eraName(state.year,range.dynasty);
+  const title = eraName(state.year,range.dynasty);
+  const clear = $('clear-focus');
+  clear.hidden = !state.highlighted;
+  clear.textContent = state.highlighted ? '聚焦 · ' + state.highlighted + '  ×' : '';
   $('active-dynasty').textContent = title;
   $('map-period').textContent = title;
   slider.setAttribute('aria-valuetext',`${fullYear(state.year)}，${title}`);
   const current = currentPeriodButton();
-  for (const button of periodButtons.values()) button.setAttribute('aria-current',String(current === button));
-  revealCurrentPeriod();
+  if (current.getAttribute('aria-current') !== 'true') {
+    for (const button of periodButtons.values()) button.setAttribute('aria-current',String(current === button));
+    revealCurrentPeriod();
+  }
 }
 function revealCurrentPeriod() {
   if (periods.scrollWidth <= periods.clientWidth) return;
+  if (state.sliceIndex < 0) return;
   const current = currentPeriodButton().getBoundingClientRect();
   const rail = periods.getBoundingClientRect();
   if (current.left < rail.left || current.right > rail.right) {
@@ -2099,7 +2917,7 @@ function revealCurrentPeriod() {
 
 function updatePlayButton(playing) {
   const button = $('play');
-  const name = playing ? '暂停播放' : '播放疆域演变';
+  const name = playing ? '暂停播放' : state.cityMode ? '播放本城变化' : '播放疆域演变';
   button.setAttribute('aria-pressed',String(playing));
   button.setAttribute('aria-label',name);
   button.title = name;
@@ -2114,27 +2932,62 @@ function stopPlaying() {
 }
 function jumpTo(year) {
   stopPlaying();
-  changeYear(year);
+  return changeYear(year);
+}
+function stepTarget(direction) {
+  const year = yearPending ? targetYear : state.year;
+  if (!state.cityMode) return ranges[sliceIndexFor(year) + direction]?.from;
+  const stops = cityStops();
+  if (!stops) return;
+  const current = stops.findLastIndex(([from]) => from <= year);
+  return stops[current + direction]?.[0];
+}
+function updateStepButtons() {
+  $('prev-slice').disabled = stepTarget(-1) === undefined;
+  $('next-slice').disabled = stepTarget(1) === undefined;
+  $('play').disabled = state.cityMode && (cityStops()?.length ?? 0) < 2;
+}
+function step(direction) {
+  const next = stepTarget(direction);
+  if (next !== undefined) jumpTo(next);
 }
 $('play').addEventListener('click',() => {
-  if (state.timer !== null) {
-    stopPlaying();
-    return;
-  }
-  if (state.sliceIndex === ranges.length - 1) changeYear(MIN_YEAR);
+  if (state.timer !== null) { stopPlaying(); return; }
+  if (stepTarget(1) === undefined) changeYear(MIN_YEAR);
   updatePlayButton(true);
   state.timer = setInterval(() => {
     if (yearPending) return;
-    if (state.sliceIndex === ranges.length - 1) { stopPlaying(); return; }
+    const next = stepTarget(1);
+    if (next === undefined) { stopPlaying(); return; }
     const timer = state.timer;
-    changeYear(ranges[state.sliceIndex + 1].from).then(committed => {
-      if (committed && state.timer === timer && state.sliceIndex === ranges.length - 1) stopPlaying();
+    changeYear(next).then(committed => {
+      if (committed && state.timer === timer && stepTarget(1) === undefined) stopPlaying();
     });
-  }, 640);
+  },state.cityMode ? 1500 : 750);
 });
-$('prev-slice').addEventListener('click',() => jumpTo(ranges[state.sliceIndex - 1].from));
-$('next-slice').addEventListener('click',() => jumpTo(ranges[state.sliceIndex + 1].from));
-slider.addEventListener('input',() => jumpTo(yearFor(Number(slider.value))));
+$('prev-slice').addEventListener('click',() => step(-1));
+$('next-slice').addEventListener('click',() => step(1));
+slider.addEventListener('input',() => {
+  const year = yearFor(Number(slider.value));
+  stopPlaying();
+  if (atlasRangeReady(ranges[sliceIndexFor(year)])) {
+    changeYear(year);
+    return;
+  }
+  ++yearRequest;
+  targetYear = year;
+  yearPending = true;
+  setYearSlider(year);
+  updateStepButtons();
+  setAtlasLoadStatus('地图仍为' + shortYear(state.year));
+  clearTimeout(dragTimer);
+  dragTimer = setTimeout(() => changeYear(year),110);
+});
+function finishScrub() {
+  if (dragTimer != null) changeYear(targetYear);
+}
+slider.addEventListener('change',finishScrub);
+slider.addEventListener('pointerup',finishScrub);
 
 const yearInput = $('year-input');
 function parseYear(input) {
@@ -2181,15 +3034,16 @@ function featureOnScreen(x,y) {
   return featureAt(...unproject(x,y),state.activeFeatures);
 }
 function updateTooltip(position) {
-  const modern = modernCityAt(modernCityMarkers,position.x,position.y);
+  const modern = typeof modernCityAt === 'function' && modernCityAt(modernCityMarkers,position.x,position.y);
   const building = modern ? undefined : heritage?.hit(position.x,position.y);
-  const city = modern ?? historicalCityAt(position.x,position.y);
+  const city = modern || historicalCityAt(position.x,position.y);
   const feature = featureOnScreen(position.x,position.y);
   canvas.classList.toggle('over-building',Boolean(building));
-  canvas.classList.toggle('over-city',Boolean(modern));
+  canvas.classList.toggle('over-city',Boolean(city));
   const name = building ? heritage.caption(building) : city?.polity
     ? [city.name,city.polity,city.kind].join(' · ')
-    : city ? [city.name,regimeAt(city)?.title].filter(Boolean).join(' · ') : feature?.title;
+    : city ? [city.name,regimeAt(city)?.title].filter(Boolean).join(' · ') : feature && outsidePeriod(feature.title,state.year)
+      ? '跨年图幅 · 当年归属待考' : feature?.title;
   if (!name) {
     tooltip.hidden = true;
     return;
@@ -2229,7 +3083,7 @@ for (const type of ['gesturestart','gesturechange']) {
 }
 
 function cityAtPointer(position,type) {
-  if (!state.showCities || position.x < 0 || position.y < 0 || position.x >= view.width || position.y >= view.height) return;
+  if (typeof modernCityAt !== 'function' || !state.showCities || position.x < 0 || position.y < 0 || position.x >= view.width || position.y >= view.height) return;
   return modernCityAt(modernCityMarkers,position.x,position.y,type === 'touch' ? 3 : 0);
 }
 function mapPosition(event) {
@@ -2241,7 +3095,7 @@ canvas.addEventListener('pointerdown',(event) => {
   const location = mapPosition(event);
   if (!pointers.size) {
     hasDragged = false;
-    panOrigin = {...location, lon:view.lon, lat:view.lat, city:cityAtPointer(location,event.pointerType)};
+    panOrigin = {...location, lon:view.lon, lat:view.lat, city:cityAtPointer(location,event.pointerType), ancient:historicalCityAt(location.x,location.y)};
   } else {
     hasDragged = true;
     canvas.classList.add('dragging');
@@ -2295,8 +3149,10 @@ function finishGesture(event) {
       selectModernCity(city);
     } else if (stayedInPlace && !city && !panOrigin.city) {
       const radius = event.pointerType === 'touch' ? 15 : 10;
+      const ancient = historicalCityAt(x,y);
       const building = heritage?.hit(x,y,radius);
-      if (building) heritage.openMarker(building);
+      if (ancient && ancient === panOrigin.ancient) showAncientPlace(ancient);
+      else if (building && !ancient && !panOrigin.ancient) heritage.openMarker(building);
     }
   }
   panOrigin = null;
@@ -2332,26 +3188,177 @@ function showModernCities(show) {
   hideTooltip();
   scheduleMap();
 }
+let cityHistory, cityHistoryPending;
+const historyURL = 'atlas-data/city-history.json?v=58d3e85acc4a17a2';
+function cityStops() {
+  return cityHistory?.cities[state.selectedCity?.name];
+}
+async function fetchHistory() {
+  if (cityHistory) return true;
+  if (!cityHistoryPending) {
+    cityHistoryPending = loadAtlasJSON(historyURL,data => {
+      if (!Array.isArray(data?.titles) || !availableCities().every(city => {
+        const spans = data?.cities?.[city.name];
+        return spans?.[0]?.[0] === MIN_YEAR && spans.every(([y,i]) => Number.isInteger(y) && y && typeof data.titles[i] === 'string');
+      })) throw new Error('Invalid city history');
+    }).then(data => {
+      cityHistory = data;
+      return true;
+    }).catch(() => false).finally(() => { cityHistoryPending = null; });
+  }
+  return cityHistoryPending;
+}
+let modeTicket = 0;
+async function setCityMode(enabled) {
+  const ticket = ++modeTicket;
+  const button = $('city-mode');
+  stopPlaying();
+  if (enabled && state.selectedCity && !cityHistory) {
+    button.textContent = '加载中…';
+    button.setAttribute('aria-busy','true');
+    const ok = await fetchHistory();
+    if (ticket !== modeTicket) return;
+    button.removeAttribute('aria-busy');
+    if (!ok) {
+      button.textContent = '点此重试';
+      $('city-notice').textContent = '城市沿革加载失败，可重试';
+      return;
+    }
+  }
+  state.cityMode = Boolean(enabled && cityStops());
+  button.removeAttribute('aria-busy');
+  button.textContent = state.cityMode ? '✓ 只看本城' : '只看本城';
+  button.setAttribute('aria-pressed',String(state.cityMode));
+  $('city-notice').textContent = state.cityMode ? '按本城归属变化播放和跳转' : '按全国图幅播放和跳转';
+  for (const [id,label] of [['prev-slice',state.cityMode ? '上一次本城变化' : '上一幅疆域图'],
+      ['next-slice',state.cityMode ? '下一次本城变化' : '下一幅疆域图']]) {
+    $(id).title = label;
+    $(id).setAttribute('aria-label',label);
+  }
+  updatePlayButton(false);
+  updateStepButtons();
+  updateCitySummary();
+  mapSharing?.sync();
+}
+$('city-mode').addEventListener('click',() => setCityMode(!state.cityMode));
+function cityEvidence(city,year) {
+  const record = independentControlAt(city,year);
+  if (record?.note?.match(/年末控制者待考|尚缺/)) return '归属待考';
+  if (record?.source) return '有史料记录';
+  if (record) return '城市记录';
+  return '按图幅推断';
+}
 function updateCitySummary() {
   const city = state.selectedCity;
   $('city-summary').hidden = !city;
   const searchLabel = city ? '换城市' : '搜索城市';
-  if ($('city-search-label').textContent !== searchLabel) $('city-search-label').textContent = searchLabel;
+  $('city-search-label').textContent = searchLabel;
+  $('open-city-search').setAttribute('aria-label',searchLabel);
   if (!city) return;
   const title = regimeAt(city)?.title ?? '图幅未标注归属';
-  if ($('selected-city-name').textContent !== city.fullName) $('selected-city-name').textContent = city.fullName;
-  if ($('selected-city-regime').textContent !== title) $('selected-city-regime').textContent = title;
+  const place = placeFor(city);
+  const subtitle = place ? [place.name,place.kind].join(' · ') : title === '当年归属待考' ? '跨年图幅' : cityEvidence(city,state.year);
+  $('selected-city-name').textContent = city.fullName;
+  $('selected-city-regime').textContent = title;
+  $('city-historic').textContent = subtitle + ' · 查看沿革';
+  $('city-details').title = [city.fullName,title,subtitle,'查看沿革'].join(' · ');
 }
 function selectModernCity(city) {
+  const changed = city !== state.selectedCity;
+  if (changed) stopPlaying();
   state.selectedCity = city;
-  updateCitySummary();
+  if (changed) setCityMode(Boolean(city && state.cityMode));
+  else updateCitySummary();
+  if (city) fetchHistory();
+  if (changed) heritage?.updateCity();
   hideTooltip();
   scheduleMap();
 }
+function historyIntro(city) {
+  const record = regimeAt(city);
+  const title = record?.title ?? '图幅未标注归属';
+  const info = $('history-intro');
+  const place = placeFor(city);
+  info.replaceChildren(create('strong','',shortYear(state.year) + ' · ' + title));
+  if (place) info.append(create('p','',place.name + ' · ' + place.kind + '　' + place.modern));
+  if (record?.note) info.append(create('p','',record.note));
+  const area = featureAt(city.lon,city.lat,state.activeFeatures);
+  if (area && area.title !== title && independentControlAt(city,state.year)) {
+    info.append(create('small','','所在区域的色块概括了这一时期的形势。这里按城区记录说明当年归属。'));
+  }
+  const note = create('small','',!record ? '缺少记录' : title === '当年归属待考' ? '跨年图幅 · 缺少当年记录' : cityEvidence(city,state.year));
+  if (record?.source) {
+    const link = create('a','','核对出处 ↗');
+    link.href = record.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    note.append(' · ',link);
+  }
+  info.append(note);
+}
+// The playback index only changes when the displayed name changes. The
+// detailed list must also split at the start/end of an independent record.
+function evidenceSpans(city,stops) {
+  const spans = [];
+  for (const [i,[start,id]] of stops.entries()) {
+    const end = stops[i+1]?.[0] ?? MAX_YEAR+1;
+    let last;
+    for (let year=start;year<end;year++) {
+      if (year === 0) continue;
+      const label = cityHistory.titles[id];
+      const evidence = label === '当年归属待考' ? '归属待考' :
+        label === '图幅未标注归属' ? '缺少记录' : cityEvidence(city,year);
+      if (last !== evidence) spans.push([year,id,evidence]);
+      last = evidence;
+    }
+  }
+  return spans;
+}
+async function openHistory() {
+  const city = state.selectedCity;
+  if (!city) return;
+  stopPlaying();
+  const dialog = $('city-history-dialog');
+  const list = $('city-stops');
+  $('city-history-title').textContent = city.fullName + ' · 归属沿革';
+  historyIntro(city);
+  list.textContent = '正在加载沿革…';
+  if (!dialog.open) dialog.showModal();
+  const ok = await fetchHistory();
+  if (!dialog.open || state.selectedCity !== city) return;
+  if (!ok) {
+    const retry = create('button','action','加载失败，点击重试');
+    retry.addEventListener('click',openHistory);
+    list.replaceChildren(retry);
+    return;
+  }
+  const stops = evidenceSpans(city,cityStops());
+  const rows = stops.map(([year,id,evidence],i) => {
+    const next = stops[i+1]?.[0];
+    const to = next === undefined ? MAX_YEAR : next === 1 ? -1 : next-1;
+    const current = state.year >= year && state.year <= to;
+    const button = create('button','history-row');
+    button.type = 'button';
+    button.append(create('strong','',yearRange(year,to)),create('span','',cityHistory.titles[id]),
+      create('small','',evidence));
+    if (current) button.setAttribute('aria-current','date');
+    button.addEventListener('click',() => {
+      dialog.close();
+      jumpTo(year);
+      $('map').scrollIntoView({block:'nearest'});
+    });
+    return button;
+  });
+  list.replaceChildren(...rows);
+  const current = list.querySelector('[aria-current]');
+  if (current) list.scrollTop = current.offsetTop - list.clientHeight / 3;
+}
+$('city-details').addEventListener('click',openHistory);
+
 $('city-toggle').addEventListener('click',() => showModernCities(!state.showCities));
 const boundaryToggle = $('modern-boundary-toggle');
 boundaryToggle.addEventListener('click', () => {
-  if (prefectureFailed) retryPrefectureBoundaries();
+  if (prefectureFailed) { retryPrefectureBoundaries(); return; }
   state.showModernBoundaries = !state.showModernBoundaries;
   boundaryToggle.setAttribute('aria-pressed',String(state.showModernBoundaries));
   scheduleMap();
@@ -2360,11 +3367,7 @@ $('clear-city').addEventListener('click',() => {
   selectModernCity(null);
   $('open-city-search').focus({preventScroll:true});
 });
-createCitySearch(city => {
-  showModernCities(true);
-  Object.assign(view,{lon:city.lon,lat:city.lat,zoom:Math.max(view.zoom,2.1)});
-  selectModernCity(city);
-});
+
 const historicalCityToggle = $('historical-city-toggle');
 historicalCityToggle.addEventListener('click',() => {
   state.showHistoricalCities = !state.showHistoricalCities;
@@ -2384,85 +3387,91 @@ $('sources').addEventListener('click',(event) => {
 });
 document.addEventListener('visibilitychange',() => { if (document.hidden) stopPlaying(); });
 
-let heritage;
-const heritageControl = $('heritage-layer-control');
-const heritageLabel = $('heritage-category-label');
-const heritageLoadStatus = $('heritage-load-status');
-const heritageScripts = [
-  'heritage-data.js', 'heritage-catalogue.js', 'heritage-places.js',
-  'heritage-wikidata.js', 'heritage-catalogue-view.js', 'heritage.js?v=2'
-];
-const loadedHeritageScripts = new Set();
-let heritageLoading = false;
-let heritageMenuIntent;
-
-function loadHeritageScript(source) {
-  return new Promise((resolve,reject) => {
+// None of these optional resources blocks the first draw. If one fails,
+// its own control retries only the missing script, without losing map state.
+function attachOptional(ids,control,ready,init) {
+  let pending = false;
+  const button = $(control);
+  if (ready()) { init(); return; }
+  const original = button.getAttribute('title');
+  const retry = create('span','retry-tag','重试');
+  button.append(retry);
+  button.title = '加载失败，点此重试';
+  async function tryAgain(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (pending) return;
+    pending = true;
+    retry.textContent = '…';
+    button.setAttribute('aria-busy','true');
+    await Promise.all(ids.filter(([id,missing]) => missing()).map(([id]) => new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = $(id).dataset.src || $(id).src;
+      script.onload = script.onerror = resolve;
+      document.head.append(script);
+    })));
+    button.removeAttribute('aria-busy');
+    pending = false;
+    if (!ready()) { retry.textContent = '重试'; return; }
+    button.removeEventListener('click',tryAgain,true);
+    retry.remove();
+    if (original) button.title = original;
+    else button.removeAttribute('title');
+    init();
+    if (control === 'open-city-search') refreshCityData();
+    if (control === 'open-city-search' || control === 'share-map') button.click();
+    scheduleMap();
+  }
+  button.addEventListener('click',tryAgain,true);
+}
+function refreshCityData() {
+  state.cityControlMarkers = [...new Set(availableCities().map(city => controlAtCity(city,state.year)).filter(Boolean))];
+  linkCityRecords();
+  refreshHistoricalCities();
+  renderLegend();
+  updateCitySummary();
+  drawMap();
+}
+function attachExtras() {
+  const noCities = () => typeof cities === 'undefined';
+  attachOptional([['modern-data',noCities]],'open-city-search',
+    () => !noCities(), () => {
+      createCitySearch(city => {
+        showModernCities(true);
+        Object.assign(view,{lon:city.lon,lat:city.lat,zoom:Math.max(view.zoom,2.1)});
+        selectModernCity(city);
+      });
+    });
+  // Give the base canvas and city labels priority. Shared views with the
+  // boundary layer turned off do not download any boundary files.
+  let requested = false;
+  function loadBaseBoundaries() {
+    if (!state.showModernBoundaries || requested) return;
+    requested = true;
+    boundaryToggle.removeEventListener('click',loadBaseBoundaries);
     const script = document.createElement('script');
-    script.src = source;
-    script.addEventListener('load', () => {
-      loadedHeritageScripts.add(source);
-      resolve();
-    }, {once:true});
-    script.addEventListener('error', () => {
-      script.remove();
-      reject();
-    }, {once:true});
+    script.src = $('boundary-data').dataset.src;
+    script.fetchPriority = 'low';
+    const missing = () => typeof modernBoundaryLines === 'undefined';
+    script.onload = script.onerror = () => {
+      attachOptional([['boundary-data',missing]],'modern-boundary-toggle',() => !missing(),scheduleMap);
+    };
     document.head.append(script);
+  }
+  boundaryToggle.addEventListener('click',loadBaseBoundaries);
+  setTimeout(loadBaseBoundaries,0);
+  heritage = createHeritageLauncher(layer => {
+    heritage = layer;
+    if ($('heritage-peek')) mapOverlays.push($('heritage-peek'));
+  });
+  refreshCityData();
+  const noShare = () => typeof createMapSharing !== 'function';
+  attachOptional([['share-code',noShare]],'share-map',() => !noShare(),() => {
+    mapSharing = createMapSharing();
   });
 }
+document.addEventListener('DOMContentLoaded',attachExtras,{once:true});
 
-async function openHeritageOnDemand(event) {
-  if (event.type === 'keydown') {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-  }
-  heritageMenuIntent = event.key ?? 'click';
-  if (heritageLoading) return;
-
-  heritageLoading = true;
-  heritageControl.setAttribute('aria-busy','true');
-  heritageControl.setAttribute('aria-label','国保文物类别');
-  heritageLabel.textContent = '加载中…';
-  heritageLoadStatus.textContent = '正在加载国保文物资料。';
-  const dismiss = new AbortController();
-  const {signal} = dismiss;
-  const cancelOpen = () => { heritageMenuIntent = undefined; };
-  const cancelOutside = event => {
-    if (!heritageControl.contains(event.target)) cancelOpen();
-  };
-  document.addEventListener('pointerdown',cancelOutside,{capture:true,signal});
-  document.addEventListener('focusin',cancelOutside,{signal});
-  document.addEventListener('keydown',event => {
-    if (event.key === 'Escape') cancelOpen();
-  },{signal});
-  window.addEventListener('scroll',cancelOpen,{passive:true,signal});
-
-  try {
-    const files = heritageScripts.filter(source => !loadedHeritageScripts.has(source));
-    const results = await Promise.allSettled(files.map(loadHeritageScript));
-    if (results.some(result => result.status === 'rejected')) throw new Error('Heritage scripts failed to load.');
-    heritage = createHeritageLayer();
-    heritageControl.removeEventListener('click',openHeritageOnDemand);
-    heritageControl.removeEventListener('keydown',openHeritageOnDemand);
-    heritageLabel.textContent = '国保文物';
-    heritageLoadStatus.textContent = '';
-  } catch {
-    heritageLabel.textContent = '点此重试';
-    heritageControl.setAttribute('aria-label','国保文物加载失败，点击重试');
-    heritageLoadStatus.textContent = '国保文物资料加载失败，请点按国保文物按钮重试。';
-  } finally {
-    dismiss.abort();
-    heritageLoading = false;
-    heritageControl.removeAttribute('aria-busy');
-  }
-
-  if (heritage && heritageMenuIntent) heritage.openMenu(heritageMenuIntent);
-  heritageMenuIntent = undefined;
-}
-
-heritageControl.addEventListener('click',openHeritageOnDemand);
-heritageControl.addEventListener('keydown',openHeritageOnDemand);
 changeYear(state.year);
 const narrowLayout = window.matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
 const timeline = $('timeline-title').closest('section');
@@ -2472,9 +3481,11 @@ const rangeWrap = slider.parentElement;
 function orderPageSections() {
   const focused = timeline.contains(document.activeElement) ? document.activeElement : null;
   if (narrowLayout.matches) {
+    $('periods').after($('city-tools'));
     $('map').after(timeline);
     playback.before(rangeWrap);
   } else {
+    $('year-form').before($('city-tools'));
     atlas.after(timeline);
     rangeWrap.before(playback);
   }

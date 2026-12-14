@@ -1,9 +1,13 @@
 'use strict';
 
-function createHeritageLayer() {
+function createHeritageLayer(load = loadHeritageCategory,menu) {
+  const heritageCategories = heritagePacks.map(pack => pack.name);
+  let heritageProvinces;
+  let requestId = 0;
+  let loading = false;
+
   const categoryControl = $('heritage-layer-control');
   const categoryLabel = $('heritage-category-label');
-  const categoryMenu = $('heritage-category-menu');
   const ticks = $('heritage-ticks');
   const eventList = $('heritage-events');
   const nearby = $('heritage-nearby');
@@ -11,14 +15,8 @@ function createHeritageLayer() {
   const province = $('heritage-province');
   const photoFilter = $('heritage-photo-filter');
   const photosBySite = new Map();
-  for (const photo of heritagePhotographs) {
-    const [id] = photo;
-    if (!photosBySite.has(id)) photosBySite.set(id,[]);
-    photosBySite.get(id).push(photo);
-  }
   const list = $('heritage-list');
   const pageSize = 12;
-  const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
   const compactCategoryLabels = {'石窟寺及石刻':'石窟石刻','近现代史迹及建筑':'近现代'};
   const sourceLink = (label, url) => {
     const link = create('a', '', label);
@@ -43,6 +41,8 @@ function createHeritageLayer() {
   let matched = [];
   let active = [];
   let drawn = [];
+  let exact = [];
+  let regionCounts = [];
   let regionScope;
   let page = 0;
   let onlyWithPhotos = false;
@@ -57,20 +57,139 @@ function createHeritageLayer() {
     });
   }
 
+  const browse = $('heritage-browse');
+  const count = $('heritage-count');
+  const mode = create('div','heritage-mode');
+  const allButton = create('button','','全部名录');
+  const currentButton = create('button','','当年可见');
+  const priority = create('p','heritage-priority');
+  const note = create('div','heritage-notice');
+  const jump = create('button','heritage-secondary');
+  const retry = create('button','heritage-secondary','重新加载');
+  const peek = create('button','heritage-peek');
+  mode.setAttribute('role','group');
+  mode.setAttribute('aria-label','名录范围');
+  for (const button of [allButton,currentButton,retry,jump,peek]) button.type = 'button';
+  allButton.id = 'heritage-all';
+  currentButton.id = 'heritage-current';
+  jump.id = 'heritage-jump';
+  retry.id = 'heritage-retry';
+  peek.id = 'heritage-peek';
+  retry.hidden = jump.hidden = peek.hidden = note.hidden = priority.hidden = true;
+  mode.append(allButton,currentButton);
+  browse.prepend(mode,note,priority);
+  count.after(retry);
+  $('heritage-status').after(jump);
+  $('map').append(peek);
+  let currentOnly = false;
+  let localCount = 0;
+  let jumpYear;
+  let savedRestore;
+  let visible = new Set();
+  let listChanged = true;
+  function chooseScope(onlyCurrent) {
+    currentOnly = onlyCurrent;
+    regionScope = undefined;
+    refreshMatches();
+  }
+  allButton.addEventListener('click', () => chooseScope(false));
+  currentButton.addEventListener('click', () => chooseScope(true));
+  retry.addEventListener('click', () => setCategory(activeCategory,savedRestore));
+  peek.addEventListener('click', () => {
+    $('heritage-panel').scrollIntoView({block:'start'});
+    $('heritage-heading').tabIndex = -1;
+    $('heritage-heading').focus({preventScroll:true});
+  });
+  function jumpToMap(year) {
+    jumpTo(year);
+    if (narrowLayout.matches) $('map').scrollIntoView({block:'start'});
+  }
+  jump.addEventListener('click', () => jumpToMap(jumpYear));
+  function availableAt(site, year) {
+    if (!site.events.length) return site.from !== null && site.from <= year;
+    const event = latestAt(site,year);
+    return Boolean(event && event.type !== '毁失');
+  }
+  function nextVisibleYear(site) {
+    if (!site.events.length) return site.from;
+    const next = site.events.find(event => dateOf(event) > state.year && event.type !== '毁失');
+    return next ? dateOf(next) : null;
+  }
+  // Match only unambiguous administrative area text in the correct province.
+  // A site name or a nearby point alone does not establish city membership.
+  function localSite(site) {
+    const city = state.selectedCity;
+    if (!city || city.province !== heritageProvinces[site.province][0]) return false;
+    if (city.province === city.fullName) return true;
+    const name = city.fullName.endsWith('市') ? city.fullName : city.fullName + '市';
+    return site.area.split(/[、，,]/).some(part => {
+      const area = part.replace(/[\s·]/g,'');
+      return area.startsWith(name) || area.startsWith(city.province + name);
+    });
+  }
+  function updateCity() {
+    if (!catalogue || activeCategory === null) return;
+    refreshMatches();
+  }
+  function renderNotice() {
+    note.hidden = Boolean(active.length || !matched.length || regionScope);
+    if (note.hidden) return;
+    const text = create('span','','本年暂无可标注文物');
+    // A few modern monuments are much older buildings. When browsing
+    // the category, offer the latest map rather than the first medieval exception.
+    const modernOverview = activeCategory === 4 && !search.value.trim() &&
+      matched.some(site => availableAt(site,MAX_YEAR));
+    const future = modernOverview ? MAX_YEAR : matched.reduce((min,site) => {
+      const y = nextVisibleYear(site);
+      return y > state.year && y <= MAX_YEAR ? Math.min(min,y) : min;
+    },Infinity);
+    note.replaceChildren(text);
+    if (future !== Infinity) {
+      const go = create('button','','查看 ' + shortYear(future) + ' →');
+      go.type = 'button';
+      go.addEventListener('click', () => jumpToMap(future));
+      note.append(go);
+    } else if (currentOnly) {
+      const show = create('button','','查看全部名录');
+      show.type = 'button';
+      show.addEventListener('click', () => chooseScope(false));
+      note.append(show);
+    }
+  }
+  function updatePeek() {
+    peek.hidden = activeCategory === null || !!selected;
+    if (peek.hidden) return;
+    let msg = active.length ? '当年可见 ' + active.length.toLocaleString('zh-CN') + ' 条' :
+      matched.length ? '本年暂无标注' : '无匹配结果';
+    if (loading) msg = '加载中…';
+    if (!retry.hidden) msg = '未能加载';
+    peek.textContent = msg + ' · 查看名录 ›';
+  }
+
   function renderResults() {
-    const results = regionScope ? active.filter(site => !site.coordinateSource) : matched;
+    const scoped = Boolean(regionScope || currentOnly);
+    allButton.setAttribute('aria-pressed',String(!scoped));
+    currentButton.setAttribute('aria-pressed',String(scoped));
+    allButton.textContent = '全部名录 ' + matched.length.toLocaleString('zh-CN');
+    currentButton.textContent = '当年可见 ' + active.length.toLocaleString('zh-CN');
+    const locals = scoped ? active.filter(localSite).length : localCount;
+    priority.hidden = !locals || !!regionScope;
+    if (!priority.hidden) priority.textContent = '优先显示' + state.selectedCity.fullName + '的 ' + locals + ' 条记录';
+    renderNotice();
+    const results = regionScope ? active.filter(site => !site.coordinateSource) : currentOnly ? active : matched;
     const totalPages = Math.ceil(results.length / pageSize);
     page = Math.min(page, Math.max(0,totalPages - 1));
     const entries = results.slice(page * pageSize, (page + 1) * pageSize);
     $('heritage-results').textContent = results.length
       ? '找到 ' + results.length.toLocaleString('zh-CN') + ' 条'
-      : onlyWithPhotos ? '没有符合条件的配图项目' : '没有匹配的国保项目';
+      : currentOnly && matched.length ? '本年可见 0 条' : onlyWithPhotos ? '没有符合条件的配图项目' : '没有匹配的国保项目';
     list.replaceChildren(...entries.map(site => {
       const row = create('li');
       const button = create('button','heritage-result',site.name);
       button.type = 'button';
       const photoNote = photosBySite.has(site.id) ? ' · 有实拍' : '';
-      button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + photoNote));
+      const yearNote = !scoped && !visible.has(site) ? ' · 当年未标注' : '';
+      button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + yearNote + photoNote));
       button.addEventListener('click', () => select(site,true));
       row.append(button);
       return row;
@@ -87,6 +206,7 @@ function createHeritageLayer() {
   }
 
   function refreshMatches() {
+    if (!catalogue) return;
     const words = search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
     matched = catalogue.filter(site =>
       site.category === activeCategory &&
@@ -95,27 +215,50 @@ function createHeritageLayer() {
       (!regionScope || regionScope.has(site.province)) &&
       words.every(word => site.search.includes(word))
     );
+    localCount = 0;
+    if (state.selectedCity && !regionScope) {
+      const local = [], other = [];
+      for (const site of matched) (localSite(site) ? local : other).push(site);
+      localCount = local.length;
+      matched = local.concat(other);
+    }
     page = 0;
+    listChanged = true;
     updateYear();
-    if (!regionScope) renderResults();
     hideTooltip();
     scheduleMap();
   }
 
   function updateYear() {
-    active = matched.filter(site => {
-      if (!site.events.length) return site.from !== null && site.from <= state.year;
-      const event = latestAt(site, state.year);
-      return event && event.type !== '毁失';
-    });
-    const pointCount = active.filter(site => site.coordinateSource).length;
+    if (!catalogue) return;
+    active = matched.filter(site => availableAt(site,state.year));
+    if (active.length !== visible.size || active.some(site => !visible.has(site))) {
+      visible = new Set(active);
+      listChanged = true;
+    }
+    if (listChanged) {
+      exact = active.filter(site => site.coordinateSource);
+      const counts = new Map();
+      for (const site of active) {
+        if (!site.coordinateSource) counts.set(site.province,(counts.get(site.province) ?? 0)+1);
+      }
+      regionCounts = [...counts].sort((a,b) => b[1]-a[1]);
+    }
+    const pointCount = exact.length;
     $('heritage-count').textContent = shortYear(state.year) + ' · ' + pointCount + ' 处参考点位 · ' + (active.length - pointCount).toLocaleString('zh-CN') + ' 条地区记录';
     drawn = [];
     nearby.hidden = true;
-    if (regionScope) renderResults();
+    updatePeek();
+    if (regionScope || listChanged) {
+      renderResults();
+      listChanged = false;
+    }
     if (!selected) return;
     const current = latestAt(selected, state.year);
     const next = selected.events.find(event => dateOf(event) > state.year);
+    jumpYear = nextVisibleYear(selected);
+    jump.hidden = visible.has(selected) || !(jumpYear > state.year && jumpYear <= MAX_YEAR);
+    if (!jump.hidden) jump.textContent = '跳至 ' + shortYear(jumpYear) + ' · ' + (next?.type ?? '开始标注') + ' →';
     let status;
     if (current) {
       status = (current.type === '毁失' ? '旧建筑已毁。' : '最近记载：') + dateLabel(current) + '，' + current.description;
@@ -226,10 +369,7 @@ function createHeritageLayer() {
       if (inRange) {
         date.type = 'button';
         date.setAttribute('aria-label','跳至' + shortYear(year) + '，' + event.type);
-        date.addEventListener('click', () => {
-          jumpTo(year);
-          if (narrowLayout.matches) $('map').scrollIntoView({block:'start'});
-        });
+        date.addEventListener('click', () => jumpToMap(year));
         const tick = create('i');
         tick.style.left = (100 * indexFor(year) / numberOfSteps) + '%';
         ticks.append(tick);
@@ -271,7 +411,7 @@ function createHeritageLayer() {
     renderThumbnails(site);
   }
 
-  function select(site, center = false) {
+  function select(site, center = false, restoring = false) {
     selected = site;
     $('heritage-detail').hidden = !site;
     $('heritage-browse').hidden = Boolean(site);
@@ -285,8 +425,10 @@ function createHeritageLayer() {
         Object.assign(view,{lon:site.lon ?? regionLon,lat:site.lat ?? regionLat,zoom});
       }
       renderHistory(site);
-      $('heritage-name').focus({preventScroll:true});
-      $('heritage-panel').scrollIntoView({block:'nearest'});
+      if (!restoring) {
+        $('heritage-name').focus({preventScroll:true});
+        $('heritage-panel').scrollIntoView({block:'nearest'});
+      }
     }
     if (activeCategory !== null) updateYear();
     hideTooltip();
@@ -295,15 +437,17 @@ function createHeritageLayer() {
 
   function markers() {
     drawn = [];
-    if (activeCategory === null) return drawn;
-    const exact = active.filter(site => site.coordinateSource);
-    const ordered = exact.includes(selected) ? [selected, ...exact.filter(site => site !== selected)] : exact;
+    if (!catalogue) return drawn;
+    // Only the selected point has precedence when assigning cluster anchors.
+    const priority = selected?.coordinateSource && visible.has(selected) ? selected : null;
     const onScreen = (x,y,r) => x >= r && y >= r && x <= view.width-r && y <= view.height-r;
     const spacing = view.zoom < 2 ? 34 : 21;
     const columns = Math.ceil(view.width / spacing) + 2;
     const neighborCells = [0,-1,1,-columns,columns,-columns-1,-columns+1,columns-1,columns+1];
     const buckets = new Map();
-    for (const site of ordered) {
+    for (let i = priority ? -1 : 0; i < exact.length; i++) {
+      const site = i === -1 ? priority : exact[i];
+      if (i >= 0 && site === priority) continue;
       const [x,y] = project(site.lon,site.lat);
       if (!onScreen(x,y,9)) continue;
       const cell = Math.floor(y / spacing) * columns + Math.floor(x / spacing);
@@ -323,12 +467,8 @@ function createHeritageLayer() {
       buckets.get(cell).push(marker);
     }
 
-    const counts = new Map();
-    for (const site of active) {
-      if (!site.coordinateSource) counts.set(site.province,(counts.get(site.province) ?? 0)+1);
-    }
     const regions = [];
-    for (const [index,count] of [...counts].sort((a,b) => b[1]-a[1])) {
+    for (const [index,count] of regionCounts) {
       const [,lon,lat] = heritageProvinces[index];
       const [x,y] = project(lon,lat);
       if (!onScreen(x,y,16)) continue;
@@ -481,135 +621,90 @@ function createHeritageLayer() {
     scheduleMap();
   }
 
-  function setCategory(category) {
-    if (activeCategory === category) return;
+  async function setCategory(category, restore, preloaded) {
+    if (category !== null && (!Number.isInteger(category) || !heritagePacks[category])) return false;
+    if (activeCategory === category && !restore && retry.hidden) return !loading;
+    const ticket = ++requestId;
+    savedRestore = restore;
     activeCategory = category;
-    const enabled = activeCategory !== null;
-    const name = enabled ? heritageCategories[activeCategory] : '国保文物';
+    const enabled = category !== null;
+    const live = $('heritage-load-status');
+    if (live) live.textContent = '';
+    const name = enabled ? heritageCategories[category] : '国保文物';
     categoryLabel.textContent = compactCategoryLabels[name] ?? name;
     categoryControl.setAttribute('aria-label',enabled ? '国保文物类别，当前显示' + name : '国保文物类别');
     categoryControl.setAttribute('data-active',String(enabled));
     categoryOptions.forEach((option,index) => {
-      option.setAttribute('aria-checked',String(index === (activeCategory ?? heritageCategories.length)));
+      option.setAttribute('aria-checked',String(index === (category ?? heritageCategories.length)));
     });
     $('heritage-panel').hidden = !enabled;
+    if (enabled && $('heritage-panel').parentElement) $('heritage-panel').parentElement.scrollTop = 0;
     regionScope = undefined;
+    search.value = province.value = '';
+    if (restore) {
+      onlyWithPhotos = currentOnly = false;
+      photoFilter.setAttribute('aria-pressed','false');
+    }
+    catalogue = null;
+    loading = enabled;
+    matched = [];
+    active = [];
+    exact = [];
+    regionCounts = [];
+    drawn = [];
+    list.replaceChildren();
+    visible.clear();
+    photosBySite.clear();
+    retry.hidden = true;
+    categoryControl.removeAttribute('aria-busy');
+    select(null);
+    browse.hidden = true;
+    updatePeek();
     if (!enabled) {
       view.zoom = Math.min(view.zoom,maximumZoom());
-      matched = [];
-      active = [];
-      drawn = [];
-      select(null);
-      return;
+      return true;
     }
-    if (!catalogue) {
-      catalogue = buildHeritageCatalogue();
-      addOptions(province,heritageProvinces.map(([name]) => name));
+    count.textContent = '正在加载' + name + '…';
+    if (live) live.textContent = count.textContent;
+    categoryControl.setAttribute('aria-busy','true');
+    let pack;
+    try {
+      const result = preloaded ?? load(category);
+      pack = result.then ? await result : result;
+    } catch {
+      if (ticket !== requestId) return false;
+      loading = false;
+      catalogue = null;
+      count.textContent = name + '加载失败，请重试。';
+      if (live) live.textContent = count.textContent;
+      retry.hidden = false;
+      updatePeek();
+      return false;
+    } finally {
+      if (ticket === requestId) categoryControl.removeAttribute('aria-busy');
     }
-    if (selected && selected.category !== activeCategory) select(null);
+    if (ticket !== requestId) return false;
+    if (!heritageProvinces) addOptions(province,pack.provinces.map(([label]) => label));
+    heritageProvinces = pack.provinces;
+    catalogue = pack.sites;
+    for (const photo of pack.photos) {
+      const [id] = photo;
+      if (!photosBySite.has(id)) photosBySite.set(id,[]);
+      photosBySite.get(id).push(photo);
+    }
+    loading = false;
+    browse.hidden = false;
     refreshMatches();
-  }
-
-  const categoryOptions = [...heritageCategories,'关闭国保文物'].map((name,index) => {
-    const category = index < heritageCategories.length ? index : null;
-    const option = create('button','heritage-category-option');
-    option.type = 'button';
-    option.tabIndex = -1;
-    option.setAttribute('role','menuitemradio');
-    option.setAttribute('aria-checked',String(category === null));
-    option.setAttribute('data-heritage-category',String(category ?? ''));
-    const swatch = create('span','heritage-category-swatch');
-    swatch.setAttribute('aria-hidden','true');
-    swatch.style.backgroundColor = pinColors[index] ?? 'transparent';
-    option.append(swatch,create('span','',name));
-    option.addEventListener('click', () => {
-      setCategory(category);
-      closeCategoryMenu(true);
-    });
-    categoryMenu.append(option);
-    return option;
-  });
-
-  function focusCategoryOption(option) {
-    option.focus({preventScroll:true});
-    if (option.offsetTop < categoryMenu.scrollTop) categoryMenu.scrollTop = option.offsetTop;
-    const bottom = option.offsetTop + option.offsetHeight;
-    if (bottom > categoryMenu.scrollTop + categoryMenu.clientHeight) categoryMenu.scrollTop = bottom - categoryMenu.clientHeight;
-  }
-
-  function openCategoryMenu(option = categoryOptions[activeCategory ?? 0]) {
-    const edge = 8;
-    const gap = 7;
-    const {clientWidth,clientHeight} = document.documentElement;
-    const anchor = categoryControl.getBoundingClientRect();
-    categoryMenu.style.maxHeight = '';
-    categoryMenu.hidden = false;
-    categoryMenu.scrollTop = 0;
-    const {width,height} = categoryMenu.getBoundingClientRect();
-    const viewportLimit = Math.max(0,clientHeight - 2 * edge);
-    let left = anchor.left - width - gap;
-    let maxHeight = viewportLimit;
-    let top = anchor.bottom - height;
-    if (narrowLayout.matches || left < edge) {
-      left = clamp(anchor.right - width,edge,Math.max(edge,clientWidth - width - edge));
-      const above = anchor.top - gap - edge;
-      const below = clientHeight - anchor.bottom - gap - edge;
-      const opensAbove = height <= above || above >= below;
-      maxHeight = clamp(opensAbove ? above : below,0,viewportLimit);
-      top = opensAbove ? anchor.top - gap - Math.min(height,maxHeight) : anchor.bottom + gap;
+    if (live) live.textContent = name + '已加载，' + count.textContent;
+    if (restore?.nationalId) {
+      const site = catalogue.find(item => item.nationalId === restore.nationalId);
+      if (!site) return false;
+      select(site,false,true);
     }
-    top = clamp(top,edge,Math.max(edge,clientHeight - Math.min(height,maxHeight) - edge));
-    categoryMenu.style.left = left + 'px';
-    categoryMenu.style.top = top + 'px';
-    categoryMenu.style.maxHeight = maxHeight + 'px';
-    categoryControl.setAttribute('aria-expanded','true');
-    hideTooltip();
-    focusCategoryOption(option);
+    return true;
   }
 
-  function closeCategoryMenu(restoreFocus = false) {
-    if (categoryMenu.hidden) return;
-    categoryMenu.hidden = true;
-    categoryControl.setAttribute('aria-expanded','false');
-    if (restoreFocus) categoryControl.focus({preventScroll:true});
-  }
-
-  function openMenu(key) {
-    if (key === 'ArrowDown') openCategoryMenu(categoryOptions[0]);
-    else if (key === 'ArrowUp') openCategoryMenu(categoryOptions.at(-1));
-    else openCategoryMenu();
-  }
-
-  categoryControl.addEventListener('click', () => {
-    if (categoryMenu.hidden) openMenu();
-    else closeCategoryMenu(true);
-  });
-  categoryControl.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    openMenu(event.key);
-  });
-  categoryMenu.addEventListener('keydown', event => {
-    const length = categoryOptions.length;
-    const index = categoryOptions.indexOf(document.activeElement);
-    let next;
-    switch (event.key) {
-      case 'ArrowDown': next = (index+1) % length; break;
-      case 'ArrowUp': next = (index+length-1) % length; break;
-      case 'Home': next = 0; break;
-      case 'End': next = length-1; break;
-      case 'Escape': event.preventDefault(); closeCategoryMenu(true); return;
-      case 'Tab': closeCategoryMenu(true); return;
-      default: return;
-    }
-    event.preventDefault();
-    focusCategoryOption(categoryOptions[next]);
-  });
-  document.addEventListener('pointerdown', event => {
-    if (!categoryMenu.contains(event.target) && !categoryControl.contains(event.target)) closeCategoryMenu();
-  });
-  window.addEventListener('scroll', () => closeCategoryMenu(), {passive:true});
-  window.addEventListener('resize', () => closeCategoryMenu());
+  const {categoryOptions,openMenu} = menu ?? createHeritageMenu(() => activeCategory,setCategory);
   for (const [control,event] of [[search,'input'],[province,'change']]) {
     control.addEventListener(event, () => {
       regionScope = undefined;
@@ -640,5 +735,12 @@ function createHeritageLayer() {
     $(id).addEventListener('click', () => stepPhoto(step));
   }
 
-  return {get enabled(){return activeCategory !== null;}, get selected(){return selected;}, updateYear, markers, draw, hit, openMarker, caption, openMenu};
+  return {
+    get enabled(){return activeCategory !== null;},
+    get category(){return activeCategory;},
+    get selected(){return selected;},
+    get pending(){return loading;},
+    restore(category,nationalId){return setCategory(category,{nationalId});},
+    setCategory, updateYear, updateCity, markers, draw, hit, openMarker, caption, openMenu,
+  };
 }

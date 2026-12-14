@@ -168,3 +168,39 @@
   #heritage-events .event-date, #heritage-nearby button { min-height: 44px; }
   #heritage-ticks { top: 31px; left: 12px; right: 12px; }
 }
+
+/* The year always limits markers, even when browsing the complete register. */
+.heritage-mode {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin-top: 9px;
+  background: #eeefe7; border-radius: 8px;
+}
+.heritage-mode button, .heritage-notice button {
+  min-height: 36px; padding: 3px 4px; background: transparent; border: 0;
+  border-radius: 6px; font-size: .76rem; color: #34574c;
+}
+.heritage-mode button[aria-pressed="true"] { background: #205e51; color: white; }
+.heritage-notice {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  margin-top: 7px; padding: 6px 9px; font-size: .8rem;
+  color: #6a4921; border-radius: 6px; background: #f9f1df;
+}
+.heritage-notice button { font-weight: 600; }
+.heritage-priority { font-size: .77rem; color: #205e51; margin-top: 5px; }
+#heritage-jump { background: #ecf4ed; font-weight: 550; }
+.heritage-layer-control[aria-busy="true"] .heritage-layer-caption { opacity: .7; }
+.heritage-peek { display: none; }
+@media (max-width: 680px), (max-width: 950px) and (max-height: 480px) {
+  .heritage-mode button, .heritage-notice button { min-height: 44px; font-size: .83rem; }
+  .heritage-peek {
+    position: absolute; display: block; right: 7px; bottom: calc(var(--toolbar-height) + 5px);
+    padding: 4px 9px; background: #fffef8f5; color: #164e44; border-radius: 6px;
+    border: 1px solid #a5bdb0; font-size: .76rem; line-height: 1.4; min-height: 36px;
+  }
+  .map:has(.heritage-peek:not([hidden])) .map-disclaimer { visibility: hidden; }
+  .heritage-panel { scroll-margin-top: 10px; }
+}
+.heritage-filters select {
+  appearance: none; -webkit-appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23385048' stroke-width='1.6' d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center / 16px;
+  padding-right: 28px;
+}

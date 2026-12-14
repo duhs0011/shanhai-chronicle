@@ -10,6 +10,8 @@ function harness() {
     return {
       tag, textContent, value: '', children: [], attributes: {}, style: {}, listeners: {},
       append(...nodes) { this.children.push(...nodes); },
+      prepend(...nodes) { this.children.unshift(...nodes); },
+      after() {},
       replaceChildren(...nodes) { this.children = nodes; },
       setAttribute(name, value) { this.attributes[name] = value; },
       removeAttribute(name) { delete this.attributes[name]; },
@@ -35,10 +37,15 @@ function harness() {
     narrowLayout:{matches:false}, hideTooltip() {}, scheduleMap() {}, stopPlaying() {},
     jumpTo: year => {state.year=year; layer.updateYear();}, maximumZoom: () => layer.enabled ? 64 : 6
   });
-  for (const file of ['heritage-data.js','heritage-catalogue.js','heritage-places.js','heritage-wikidata.js','heritage-catalogue-view.js','heritage.js']) {
+  for (const file of ['heritage-data.js','heritage-catalogue.js','heritage-places.js','heritage-wikidata.js','heritage-catalogue-view.js','heritage-menu.js','heritage.js']) {
     vm.runInContext(readFileSync(join(__dirname,'../china',file),'utf8'),context);
   }
-  const layer = vm.runInContext('createHeritageLayer()',context);
+  const packed = vm.runInContext('heritagePacks',context).map(({file},category) => {
+    context.data = JSON.parse(readFileSync(join(__dirname,'../china',file),'utf8'));
+    return vm.runInContext('decodeHeritagePack(data, '+category+')',context);
+  });
+  context.load = category => packed[category];
+  const layer = vm.runInContext('createHeritageLayer(load)',context);
   const sites = vm.runInContext('heritageBuildings',context);
   const catalogue = vm.runInContext('buildHeritageCatalogue()',context);
   const find = value => {
@@ -57,7 +64,7 @@ function harness() {
     option.listeners.click();
   };
   const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
-  return {layer, sites, catalogue, photos:vm.runInContext('heritagePhotographs',context), find, get, state, view, project, at, choose, visible};
+  return {layer, sites, catalogue, packed, context, photos:vm.runInContext('heritagePhotographs',context), find, get, state, view, project, at, choose, visible};
 }
 
 test('the picker switches between individual categories and turns the entire layer off', () => {
@@ -280,4 +287,122 @@ test('the photo filter exposes credited entries in the selected category', () =>
   choose(4);
   find('中山陵');
   assert.equal(get('heritage-photo').hidden,false);
+});
+
+test('category packs retain every original position, national ID, date, event, credit and photo', () => {
+  const {catalogue,packed,photos} = harness();
+  const bundled = new Map(packed.flatMap(pack => pack.sites).map(site => [site.nationalId,site]));
+  assert.equal(bundled.size,5108);
+  for (const site of catalogue) {
+    const copy = bundled.get(site.nationalId);
+    for (const field of ['id','unit','name','category','province','location','era','from','lon','lat','coordinateSource']) {
+      assert.equal(copy[field] ?? null, site[field] ?? null, site.unit + ' ' + field);
+    }
+    assert.equal(!!copy.regionalSource,!!site.regionalSource);
+    assert.equal(JSON.stringify(copy.events),JSON.stringify(site.events));
+    assert.equal(JSON.stringify(copy.sources),JSON.stringify(site.sources));
+  }
+  const creditKeys = records => Array.from(records,row => JSON.stringify(row)).sort();
+  assert.deepEqual(creditKeys(packed.flatMap(pack => pack.photos)),creditKeys(photos));
+  for (const pack of packed) {
+    const ids = new Set(pack.sites.map(s => s.id));
+    assert.ok(pack.photos.every(([id]) => ids.has(id)));
+  }
+});
+
+test('full register and visible-year lists are independent of the map, with contextual jumps', () => {
+  const {choose,get,find,state,visible,at} = harness();
+  const [mode,note] = get('heritage-browse').children;
+  const [all,current] = mode.children;
+  choose(4);
+  assert.equal(note.hidden,false);
+  assert.equal(visible().length,0);
+  assert.equal(get('heritage-list').children.length,12);
+  current.listeners.click();
+  assert.equal(get('heritage-list').children.length,0);
+  note.children[1].listeners.click();
+  assert.equal(state.year,1945);
+  assert.equal(note.hidden,true);
+  assert.ok(visible().length);
+  choose(2);at(1142);
+  const before=visible();
+  assert.equal(current.attributes['aria-pressed'],'true');
+  assert.equal(get('heritage-results').textContent,'找到 234 条');
+  all.listeners.click();
+  assert.equal(get('heritage-results').textContent,'找到 2,149 条');
+  assert.deepEqual(before,visible());
+  find('六和塔');
+  assert.equal(visible().includes('liuhe'), false);
+  at(1156);
+  assert.equal(visible().includes('liuhe'),true);
+});
+
+test('prioritizes only same-province city matches while keeping other locations accessible', () => {
+  const {layer,choose,get,state} = harness();
+  choose(2);
+  const [, ,priority] = get('heritage-browse').children;
+  state.selectedCity = {province:'浙江省',name:'杭州',fullName:'杭州市'};
+  layer.updateCity();
+  assert.equal(priority.hidden,false);
+  assert.ok(get('heritage-list').children[0].children[0].children[0].textContent.includes('浙江省'));
+  state.selectedCity.province = '江苏省';
+  layer.updateCity();
+  assert.equal(priority.hidden,true);
+  assert.ok(get('heritage-list').children[0].children[0].children[0].textContent.includes('北京市'));
+});
+
+test('out-of-order category loads and restore cancellation never change the active selection', async () => {
+  const {context,packed,view} = harness();
+  const pending = [];
+  context.lazy = category => new Promise(resolve => pending.push(() => resolve(packed[category])));
+  const layer = vm.runInContext('createHeritageLayer(lazy)',context);
+  const original = {...view};
+  const stale = layer.restore(0);
+  assert.equal(layer.pending,true);
+  const current = layer.restore(2,'1-0072-3-025');
+  pending[1]();
+  assert.equal(await current,true);
+  pending[0]();
+  assert.equal(await stale,false);
+  assert.equal(layer.selected.id,'liuhe');
+  assert.equal(layer.category,2);
+  assert.equal(layer.pending,false);
+  assert.deepEqual(view,original);
+  const abandoned = layer.restore(1);
+  await layer.restore(null);
+  pending[2]();
+  assert.equal(await abandoned,false);
+  assert.equal(layer.enabled,false);
+  assert.equal(layer.selected,null);
+});
+
+test('category fetch deduplicates concurrent requests, retries failures, and keeps valid cached data', async () => {
+  const {context} = harness();
+  let calls = 0;
+  context.fetch = async (file,options) => {
+    ++calls;
+    assert.equal(options.cache,calls === 1 ? 'force-cache' : 'reload');
+    assert.match(file,/^heritage-packs\/2\.[a-f0-9]+\.json$/);
+    if (calls === 1) return {ok:false,status:503};
+    return {ok:true,json:async()=>JSON.parse(readFileSync(join(__dirname,'../china',file),'utf8'))};
+  };
+  const layer = vm.runInContext('createHeritageLayer()',context);
+  assert.equal(calls,0);
+  assert.equal(await layer.restore(2),false);
+  assert.equal(layer.pending,false);
+  const superseded = layer.restore(2);
+  const result = layer.restore(2,'1-0072-3-025');
+  assert.equal(await result,true);
+  assert.equal(await superseded,false);
+  assert.equal(layer.selected.id,'liuhe');
+  await layer.restore(null);
+  assert.equal(await layer.restore(2),true);
+  assert.equal(calls,2);
+});
+
+test('explicit years separated by tilde and 至 are indexed by the end of the range',()=>{
+  const {context} = harness();
+  for (const [date,end] of [['1924～1926年',1926],['1943年至1945年',1945],['公元前2000年~公元前1500年',-1500]]) {
+    assert.equal(vm.runInContext('heritagePeriodEnd('+JSON.stringify(date)+')',context),end);
+  }
 });
