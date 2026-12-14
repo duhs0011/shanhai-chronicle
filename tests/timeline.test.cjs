@@ -5,7 +5,7 @@ const {join} = require('node:path');
 const vm = require('node:vm');
 
 const read = path => readFileSync(join(__dirname,'../china',path),'utf8');
-const html = read('index.html');
+const html = read('index.html') + '\n' + read('map-tools.js');
 function section(start,end) {
   const a = html.indexOf(start), b = html.indexOf(end,a+start.length);
   assert.ok(a>=0 && b>a,'Missing timeline code: '+start);
@@ -16,17 +16,20 @@ function section(start,end) {
 // Rendering is stubbed. Each request only returns when the test releases it.
 const source = new vm.Script([
   section('const ATLAS =','</script>'),
-  section('const lateTangRegionalNames =','</script>'),
+  section('const atlasRingChunks =','function clearOrFocus('),
   section('const [MIN_YEAR, MAX_YEAR]', 'const view ='),
   "const slider = $('year-slider');",
   section('const atlasDataPromises =','let prefecturePending'),
-  section('function commitYear(', 'function currentPeriodButton('),
+  section('function commitYear(', 'function updatePlayButton('),
   section('function updatePlayButton(', 'const yearInput ='),
   section('let cityHistory,', 'function cityEvidence('),
-  'changeYear(state.year); ({state, slider, jumpTo, indexFor, setCityMode})',
+  'function finishIndex() {',
+  section('const additionalAtlas =', 'const lateTangRegionNotes ='),
+  'completeIndex(); }',
+  'changeYear(state.year); ({state, slider, jumpTo, indexFor, setCityMode, finishIndex})',
 ].join('\n'));
 
-function setup() {
+function setup(complete=true) {
   const elements = {}, requests = [], timers = new Set();
   const $ = id => elements[id] ??= {
     style:{setProperty(){}}, parentElement:{}, setAttribute(){}, removeAttribute(){},
@@ -40,6 +43,7 @@ function setup() {
       return new Promise(resolve => requests.push({url,resolve}));
     },
   });
+  if (complete) api.finishIndex();
   async function reply(i,status=200,data) {
     const {url,resolve} = requests[i];
     resolve({ok:status===200,status,json:()=>data ?? JSON.parse(read(url.split('?')[0]))});
@@ -140,4 +144,21 @@ test('late history data cannot reactivate a canceled city mode and is reused on 
   await setCityMode(true);
   assert.equal(state.cityMode,true);
   assert.equal(requests.length,1);
+});
+
+
+test('an early click waits for the metadata, while zoom and the opening slice stay usable',async()=>{
+  const page=setup(false);
+  await page.jumpTo(1143);
+  assert.equal(page.state.year,1143);
+  const first=page.jumpTo(889);
+  assert.match(page.requests[0].url,/tang\./);
+  await page.reply(0);
+  assert.equal(page.state.year,1143);
+  const last=page.jumpTo(1276);
+  page.finishIndex();
+  assert.equal(await first,false);
+  assert.equal(await last,true);
+  assert.equal(page.state.year,1276);
+  assert.equal(page.requests.length,1);
 });

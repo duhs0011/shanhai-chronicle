@@ -20,6 +20,10 @@
 
 运行 `python3 -m http.server` 在本地预览。GitHub Pages 从 `main` 分支根目录部署。
 
+首页和 `/china/` 共用中国地图。修改页面时编辑 `china/index.html` 中生成区块以外的内容，工具逻辑在 `china/map-tools.js`。生成区块取自同目录下的样式、脚本和 `tools/atlas.json`。运行 `node tools/version-assets.cjs` 会刷新两个入口和工具脚本的版本号。根目录的 `index.html` 由此生成。
+
+首幅图直接使用当年真实的疆域数据。页面依次记录 `atlas-first-map`、`atlas-timeline-ready` 和 `atlas-tools-ready` 三个性能标记。首图和时间轴均不依赖外部请求。支持 Service Worker 的 HTTPS 浏览器会保存完整入口和校验通过的工具脚本，再次访问时优先显示缓存并在后台检查更新。普通刷新优先联网。带查询参数的页面跳过入口缓存。
+
 改动名录、地名、控制记录或地图数据后，从仓库根目录依次执行以下命令。分类包和沿革索引均为发布文件，需随源数据一并提交。
 
 ```sh

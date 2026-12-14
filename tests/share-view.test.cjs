@@ -5,8 +5,9 @@ const {join} = require('node:path');
 const vm = require('node:vm');
 
 const script = readFileSync(join(__dirname,'../china/share-view.js'),'utf8');
-function setup(search, overrides={}) {
-  const input = new URL('https://example.org/shanhai-chronicle/china/' + search);
+function setup(search, {path='china/', startup, ...overrides}={}) {
+  const input = new URL('https://example.org/shanhai-chronicle/' + path + search);
+  const base = path === '' ? new URL('./china/',input) : input;
   const timers = new Map();
   const writes = [], clips = [], attempts = [];
   const state = {year:1142,showCities:true,showModernBoundaries:true,showHistoricalCities:false,
@@ -20,7 +21,7 @@ function setup(search, overrides={}) {
   };
   const env = {
     location:input,URL,URLSearchParams,window:{addEventListener(){}},
-    history:{replaceState(a,b,hash) {writes.push(hash); input.hash = hash;}},
+    history:{replaceState(a,b,url) {input.href = new URL(url,base).href; writes.push(input.hash);}},
     navigator:{clipboard:{async writeText(text) {clips.push(text);}}},
     $(id){return elements[id];},MIN_YEAR:-403,MAX_YEAR:1945,
     shortYear:y=>y+'年',state,view,
@@ -36,10 +37,24 @@ function setup(search, overrides={}) {
     setTimeout(fn) {timers.set(fn,fn);return fn;},clearTimeout(fn) {timers.delete(fn);},
     ...overrides,
   };
-  const api = vm.runInNewContext(script+';createMapSharing()',env);
+  env.startup = startup;
+  const api = vm.runInNewContext(script+';createMapSharing(startup)',env);
   return {api,env,writes,clips,attempts,input,state,view,share:elements['share-map'].click,
     flush(){for (const fn of timers.values()) fn(); timers.clear();}};
 }
+
+test('timeline updates preserve the entry path and query even with a different document base',async()=>{
+  for (const path of ['', 'china/']) {
+    const mock=setup('?utm_source=news#year=889',{path});
+    await mock.api.ready;
+    mock.state.year=900;
+    mock.api.sync();
+    mock.flush();
+    assert.equal(mock.input.href,'https://example.org/shanhai-chronicle/'+path+'?utm_source=news#year=900');
+    await mock.share();
+    assert.deepEqual(mock.clips,['https://example.org/shanhai-chronicle/'+path+'#year=900']);
+  }
+});
 
 test('shared views carry map, year, layers, focus, city changes and national ID without tracking parameters', async () => {
   const mock=setup('?utm_source=news#year=889&city=杭州市&map=120.5,30.5,18.2&mode=changes&history=1&boundaries=0&focus=唐&category=2&site=1-0072-3-025');
@@ -127,4 +142,20 @@ test('a slow city index cannot drop changes mode from the shared URL',async()=>{
   await mock.api.ready;
   mock.flush();
   assert.match(mock.input.hash,/mode=changes/);
+});
+
+
+test('a shared view arriving after an early zoom and year change preserves both',async()=>{
+  const mock=setup('#year=889&city=杭州&history=1&map=120,31,3&focus=唐',{
+    startup:{moved:true,changedYear:true},
+    changeYear(){throw new Error('should not load 889 again');},
+  });
+  await mock.api.ready;
+  assert.equal(mock.state.year,1142);
+  assert.equal(mock.state.selectedCity.name,'杭州');
+  assert.equal(mock.state.showHistoricalCities,true);
+  assert.equal(mock.state.highlighted,null);
+  assert.deepEqual(mock.view,{lon:105.5,lat:35.7,zoom:1});
+  mock.flush();
+  assert.match(mock.writes[0],/^#year=1142&city=/);
 });

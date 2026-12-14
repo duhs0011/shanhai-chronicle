@@ -1,7 +1,7 @@
 'use strict';
 
 // Keep the map in the fragment so shared views reuse the same cached document.
-function createMapSharing() {
+function createMapSharing(startup = {}) {
   const button = $('share-map');
   const status = $('share-status');
   let noticeTimer, writeTimer, restoring = true;
@@ -36,7 +36,8 @@ function createMapSharing() {
     const hash = '#' + snapshot();
     if (location.hash === hash) return;
     try {
-      history.replaceState(history.state,'',hash);
+      // The root page uses <base href="./china/"> for assets only.
+      history.replaceState(history.state,'',new URL(hash,location.href).href);
     } catch {
       // Some embedded browsers restrict history updates. Sharing still works.
     }
@@ -66,7 +67,7 @@ function createMapSharing() {
     else if (city) {
       selectModernCity(city);
       if (params.get('mode') === 'changes' && typeof setCityMode === 'function') modeReady = setCityMode(true);
-      Object.assign(view,{lon:city.lon,lat:city.lat,zoom:2.1});
+      if (!startup.moved) Object.assign(view,{lon:city.lon,lat:city.lat,zoom:2.1});
     }
     if (params.get('boundaries') === '0') $('modern-boundary-toggle').click();
     if (params.get('history') === '1') $('historical-city-toggle').click();
@@ -75,7 +76,7 @@ function createMapSharing() {
     const site = params.get('site');
     const hasCategory = heritage && /^[0-5]$/.test(category);
     const detail = hasCategory && heritage.restore(Number(category),/^\d-\d{4}-\d-\d{3}$/.test(site) ? site : undefined);
-    const map = params.get('map') || '';
+    const map = startup.moved ? '' : params.get('map') || '';
     if (/^\d{1,3}(?:\.\d{1,6})?(?:,\d{1,3}(?:\.\d{1,6})?){2}$/.test(map)) {
       const [lon,lat,zoom] = map.split(',').map(Number);
       if (lon >= 70 && lon <= 143 && lat >= 13 && lat <= 57 && zoom >= .78 && zoom <= (hasCategory ? 64 : 12)) {
@@ -84,9 +85,12 @@ function createMapSharing() {
     }
     scheduleMap();
 
-    const focus = params.get('focus');
+    const focus = !startup.changedYear && params.get('focus');
     const initialYear = state.year;
-    const target = year === initialYear ? Promise.resolve(true) : changeYear(year);
+    // An incoming URL may have started loading before these tools arrived.
+    // Reuse that request. A newer timeline selection always wins.
+    const target = startup.changedYear ? Promise.resolve(true) :
+      startup.initialChange || (year === initialYear ? Promise.resolve(true) : changeYear(year));
     const [committed,loaded] = await Promise.all([target.then(ok => {
       if (ok && state.year === year && !state.highlighted && focus &&
         state.activeFeatures.concat(state.cityControlMarkers).some(f => f.title === focus)) {

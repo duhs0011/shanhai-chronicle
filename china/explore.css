@@ -2,7 +2,7 @@
 .header-actions, .legend-heading { display: flex; align-items: center; gap: 10px; }
 .header-actions { justify-self: end; }
 .header-actions button { min-height: 40px; }
-#share-status:not(:empty) {
+#share-status:not(:empty), #tools-status:not(:empty) {
   position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 40;
   background: #183e35; color: white; font-size: .88rem; padding: 9px 18px;
   border-radius: 8px; width: max-content; max-width: 90vw; pointer-events: none;

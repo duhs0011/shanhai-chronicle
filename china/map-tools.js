@@ -1,0 +1,2046 @@
+'use strict';
+
+// Generated dependencies. Edit the named source files, then run node tools/version-assets.cjs.
+// generate tools
+// modern-cities.js
+// Modern city-center reference points. Prefecture-level city codes follow the 2023 NBS list.
+const modernCityProvinces = {"11":"北京市","12":"天津市","13":"河北省","14":"山西省","15":"内蒙古自治区","21":"辽宁省","22":"吉林省","23":"黑龙江省","31":"上海市","32":"江苏省","33":"浙江省","34":"安徽省","35":"福建省","36":"江西省","37":"山东省","41":"河南省","42":"湖北省","43":"湖南省","44":"广东省","45":"广西壮族自治区","46":"海南省","50":"重庆市","51":"四川省","52":"贵州省","53":"云南省","54":"西藏自治区","61":"陕西省","62":"甘肃省","63":"青海省","64":"宁夏回族自治区","65":"新疆维吾尔自治区"};
+
+const prefectureCityRows = [
+  ["1100","北京市",116.407,39.904,1],
+  ["1200","天津市",117.2,39.12,2],
+  ["1301","石家庄市",114.52,38.05,2],
+  ["1302","唐山市",118.2,39.63,3],
+  ["1303","秦皇岛市",119.6,39.93,3],
+  ["1304","邯郸市",114.48,36.62,4],
+  ["1305","邢台市",114.48,37.07,4],
+  ["1306","保定市",115.47,38.87,3],
+  ["1307","张家口市",114.88,40.82,4],
+  ["1308","承德市",117.963,40.952,3],
+  ["1309","沧州市",116.83,38.3,4],
+  ["1310","廊坊市",116.7,39.52,4],
+  ["1311","衡水市",115.68,37.73,4],
+  ["1401","太原市",112.549,37.871,2],
+  ["1402","大同市",113.3,40.076,3],
+  ["1403","阳泉市",113.57,37.85,4],
+  ["1404","长治市",113.03,36.05,4],
+  ["1405","晋城市",112.83,35.5,4],
+  ["1406","朔州市",112.43,39.33,4],
+  ["1407","晋中市",112.75,37.68,4],
+  ["1408","运城市",110.98,35.02,3],
+  ["1409","忻州市",112.73,38.42,4],
+  ["1410","临汾市",111.52,36.08,4],
+  ["1411","吕梁市",111.13,37.52,4],
+  ["1501","呼和浩特市",111.749,40.842,2],
+  ["1502","包头市",109.83,40.65,3],
+  ["1503","乌海市",106.82,39.67,4],
+  ["1504","赤峰市",118.92,42.27,3],
+  ["1505","通辽市",122.27,43.62,3],
+  ["1506","鄂尔多斯市",109.8,39.62,4],
+  ["1507","呼伦贝尔市",119.77,49.22,4],
+  ["1508","巴彦淖尔市",107.42,40.75,4],
+  ["1509","乌兰察布市",113.12,40.98,4],
+  ["2101","沈阳市",123.432,41.805,2],
+  ["2102","大连市",121.62,38.92,3],
+  ["2103","鞍山市",122.98,41.1,4],
+  ["2104","抚顺市",123.9,41.88,4],
+  ["2105","本溪市",123.77,41.3,4],
+  ["2106","丹东市",124.38,40.13,4],
+  ["2107","锦州市",121.13,41.1,4],
+  ["2108","营口市",122.23,40.67,4],
+  ["2109","阜新市",121.75,42.07,4],
+  ["2110","辽阳市",123.07,41.22,4],
+  ["2111","盘锦市",122.07,41.12,4],
+  ["2112","铁岭市",123.83,42.3,4],
+  ["2113","朝阳市",120.47,41.58,4],
+  ["2114","葫芦岛市",120.83,40.72,4],
+  ["2201","长春市",125.324,43.817,3],
+  ["2202","吉林市",126.55,43.83,3],
+  ["2203","四平市",124.35,43.17,4],
+  ["2204","辽源市",125.13,42.88,4],
+  ["2205","通化市",125.93,41.73,4],
+  ["2206","白山市",126.42,41.93,4],
+  ["2207","松原市",124.82,45.13,4],
+  ["2208","白城市",122.83,45.62,4],
+  ["2301","哈尔滨市",126.643,45.757,2],
+  ["2302","齐齐哈尔市",123.95,47.33,3],
+  ["2303","鸡西市",130.97,45.3,4],
+  ["2304","鹤岗市",130.27,47.33,4],
+  ["2305","双鸭山市",131.15,46.63,4],
+  ["2306","大庆市",125.03,46.58,4],
+  ["2307","伊春市",128.9,47.73,3],
+  ["2308","佳木斯市",130.37,46.82,4],
+  ["2309","七台河市",130.95,45.78,4],
+  ["2310","牡丹江市",129.6,44.58,3],
+  ["2311","黑河市",127.48,50.25,4],
+  ["2312","绥化市",126.98,46.63,4],
+  ["3100","上海市",121.474,31.23,2],
+  ["3201","南京市",118.797,32.06,1],
+  ["3202","无锡市",120.3,31.57,3],
+  ["3203","徐州市",117.285,34.205,3],
+  ["3204","常州市",119.95,31.78,3],
+  ["3205","苏州市",120.585,31.299,3],
+  ["3206","南通市",120.88,31.98,3],
+  ["3207","连云港市",119.22,34.6,4],
+  ["3208","淮安市",119.02,33.62,4],
+  ["3209","盐城市",120.15,33.35,4],
+  ["3210","扬州市",119.4,32.4,3],
+  ["3211","镇江市",119.45,32.2,3],
+  ["3212","泰州市",119.92,32.45,4],
+  ["3213","宿迁市",118.28,33.97,4],
+  ["3301","杭州市",120.155,30.274,1],
+  ["3302","宁波市",121.55,29.874,3],
+  ["3303","温州市",120.7,28.0,3],
+  ["3304","嘉兴市",120.75,30.75,3],
+  ["3305","湖州市",120.08,30.9,3],
+  ["3306","绍兴市",120.47,30.08,3],
+  ["3307","金华市",119.65,29.08,3],
+  ["3308","衢州市",118.87,28.93,4],
+  ["3309","舟山市",122.2,30.0,4],
+  ["3310","台州市",121.43,28.68,3],
+  ["3311","丽水市",119.92,28.45,4],
+  ["3401","合肥市",117.227,31.82,3],
+  ["3402","芜湖市",118.57,31.15,4],
+  ["3403","蚌埠市",117.38,32.92,4],
+  ["3404","淮南市",117.0,32.63,4],
+  ["3405","马鞍山市",118.5,31.7,4],
+  ["3406","淮北市",116.8,33.95,4],
+  ["3407","铜陵市",117.78,30.95,4],
+  ["3408","安庆市",117.05,30.53,4],
+  ["3410","黄山市",118.33,29.72,4],
+  ["3411","滁州市",118.32,32.3,4],
+  ["3412","阜阳市",115.82,32.9,4],
+  ["3413","宿州市",116.98,33.63,4],
+  ["3415","六安市",116.5,31.77,4],
+  ["3416","亳州市",115.78,33.85,4],
+  ["3417","池州市",117.48,30.67,4],
+  ["3418","宣城市",118.75,30.95,4],
+  ["3501","福州市",119.296,26.074,2],
+  ["3502","厦门市",118.089,24.48,3],
+  ["3503","莆田市",119.0,25.43,4],
+  ["3504","三明市",117.62,26.27,4],
+  ["3505","泉州市",118.675,24.874,3],
+  ["3506","漳州市",117.65,24.52,4],
+  ["3507","南平市",118.17,26.65,4],
+  ["3508","龙岩市",117.03,25.1,4],
+  ["3509","宁德市",119.52,26.67,4],
+  ["3601","南昌市",115.858,28.683,3],
+  ["3602","景德镇市",117.17,29.27,3],
+  ["3603","萍乡市",113.85,27.63,4],
+  ["3604","九江市",115.88,29.62,3],
+  ["3605","新余市",114.92,27.82,4],
+  ["3606","鹰潭市",117.07,28.27,4],
+  ["3607","赣州市",114.93,25.83,3],
+  ["3608","吉安市",114.9,27.05,4],
+  ["3609","宜春市",114.38,27.8,4],
+  ["3610","抚州市",116.35,28.0,4],
+  ["3611","上饶市",117.92,28.43,4],
+  ["3701","济南市",117.12,36.651,2],
+  ["3702","青岛市",120.38,36.07,3],
+  ["3703","淄博市",118.05,36.82,3],
+  ["3704","枣庄市",117.32,34.82,4],
+  ["3705","东营市",118.67,37.43,4],
+  ["3706","烟台市",121.43,37.45,3],
+  ["3707","潍坊市",119.15,36.7,3],
+  ["3708","济宁市",116.58,35.42,4],
+  ["3709","泰安市",117.08,36.2,4],
+  ["3710","威海市",122.12,37.52,3],
+  ["3711","日照市",119.52,35.42,4],
+  ["3713","临沂市",118.35,35.05,4],
+  ["3714","德州市",116.3,37.45,4],
+  ["3715","聊城市",115.98,36.45,4],
+  ["3716","滨州市",117.97,37.38,4],
+  ["3717","菏泽市",115.585,35.26,4],
+  ["4101","郑州市",113.62,34.75,2],
+  ["4102","开封市",114.308,34.798,2],
+  ["4103","洛阳市",112.454,34.62,2],
+  ["4104","平顶山市",113.18,33.77,4],
+  ["4105","安阳市",114.38,36.1,3],
+  ["4106","鹤壁市",114.28,35.75,4],
+  ["4107","新乡市",113.8,35.2,4],
+  ["4108","焦作市",113.25,35.22,4],
+  ["4109","濮阳市",115.03,35.77,4],
+  ["4110","许昌市",113.83,34.0,4],
+  ["4111","漯河市",114.02,33.58,4],
+  ["4112","三门峡市",111.2,34.78,4],
+  ["4113","南阳市",112.579,33.018,3],
+  ["4114","商丘市",115.65,34.45,4],
+  ["4115","信阳市",114.07,32.13,4],
+  ["4116","周口市",114.65,33.62,4],
+  ["4117","驻马店市",114.02,32.98,4],
+  ["4201","武汉市",114.305,30.593,1],
+  ["4202","黄石市",115.03,30.2,4],
+  ["4203","十堰市",110.78,32.65,4],
+  ["4205","宜昌市",111.28,30.7,3],
+  ["4206","襄阳市",112.15,32.02,3],
+  ["4207","鄂州市",114.88,30.4,4],
+  ["4208","荆门市",112.2,31.03,4],
+  ["4209","孝感市",113.92,30.93,4],
+  ["4210","荆州市",112.23,30.33,3],
+  ["4211","黄冈市",114.87,30.45,4],
+  ["4212","咸宁市",114.32,29.85,4],
+  ["4213","随州市",113.37,31.72,4],
+  ["4301","长沙市",112.938,28.228,2],
+  ["4302","株洲市",113.13,27.72,4],
+  ["4303","湘潭市",112.95,27.78,4],
+  ["4304","衡阳市",112.57,26.9,3],
+  ["4305","邵阳市",111.47,27.25,4],
+  ["4306","岳阳市",113.1289,29.3567,3],
+  ["4307","常德市",111.68,29.05,4],
+  ["4308","张家界市",110.47,29.13,4],
+  ["4309","益阳市",112.32,28.6,4],
+  ["4310","郴州市",113.02,25.78,4],
+  ["4311","永州市",111.62,26.43,4],
+  ["4312","怀化市",110.0,27.57,4],
+  ["4313","娄底市",112.0,27.73,4],
+  ["4401","广州市",113.264,23.129,1],
+  ["4402","韶关市",113.6,24.82,4],
+  ["4403","深圳市",114.05,22.55,3],
+  ["4404","珠海市",113.57,22.27,3],
+  ["4405","汕头市",116.68,23.35,3],
+  ["4406","佛山市",113.12,23.02,3],
+  ["4407","江门市",113.08,22.58,4],
+  ["4408","湛江市",110.35,21.27,4],
+  ["4409","茂名市",110.92,21.67,4],
+  ["4412","肇庆市",112.47,23.05,4],
+  ["4413","惠州市",114.42,23.12,4],
+  ["4414","梅州市",116.12,24.28,4],
+  ["4415","汕尾市",115.37,22.78,4],
+  ["4416","河源市",114.7,23.73,4],
+  ["4417","阳江市",111.98,21.87,4],
+  ["4418","清远市",113.03,23.7,4],
+  ["4419","东莞市",113.75,23.05,3],
+  ["4420","中山市",113.3833,22.5167,4],
+  ["4451","潮州市",116.62,23.67,4],
+  ["4452","揭阳市",116.37,23.55,4],
+  ["4453","云浮市",112.03,22.92,4],
+  ["4501","南宁市",108.366,22.817,3],
+  ["4502","柳州市",109.42,24.33,3],
+  ["4503","桂林市",110.28,25.28,3],
+  ["4504","梧州市",111.27,23.48,4],
+  ["4505","北海市",109.12,21.48,4],
+  ["4506","防城港市",108.35,21.7,4],
+  ["4507","钦州市",108.62,21.95,4],
+  ["4508","贵港市",109.6,23.1,4],
+  ["4509","玉林市",110.17,22.63,4],
+  ["4510","百色市",106.62,23.9,4],
+  ["4511","贺州市",111.55,24.42,4],
+  ["4512","河池市",108.07,24.7,4],
+  ["4513","来宾市",109.23,23.73,4],
+  ["4514","崇左市",107.37,22.4,4],
+  ["4601","海口市",110.199,20.044,2],
+  ["4602","三亚市",109.5,18.25,3],
+  ["4603","三沙市",112.3375,16.8342,4],
+  ["4604","儋州市",109.581,19.521,4],
+  ["5000","重庆市",106.551,29.563,2],
+  ["5101","成都市",104.067,30.572,1],
+  ["5103","自贡市",104.78,29.35,4],
+  ["5104","攀枝花市",101.72,26.58,4],
+  ["5105","泸州市",105.43,28.87,4],
+  ["5106","德阳市",104.38,31.13,4],
+  ["5107","绵阳市",104.73,31.47,3],
+  ["5108","广元市",105.83,32.43,4],
+  ["5109","遂宁市",105.57,30.52,4],
+  ["5110","内江市",105.05,29.58,4],
+  ["5111","乐山市",103.77,29.57,3],
+  ["5113","南充市",106.08,30.78,4],
+  ["5114","眉山市",103.83,30.05,4],
+  ["5115","宜宾市",104.6423,28.7522,3],
+  ["5116","广安市",106.63,30.47,4],
+  ["5117","达州市",107.5,31.22,4],
+  ["5118","雅安市",103.0,29.98,4],
+  ["5119","巴中市",106.77,31.85,4],
+  ["5120","资阳市",104.6497,30.1204,4],
+  ["5201","贵阳市",106.631,26.647,3],
+  ["5202","六盘水市",104.83,26.6,4],
+  ["5203","遵义市",106.92,27.73,3],
+  ["5204","安顺市",105.95,26.25,4],
+  ["5205","毕节市",105.28,27.3,4],
+  ["5206","铜仁市",109.1895,27.7316,4],
+  ["5301","昆明市",102.833,24.88,3],
+  ["5303","曲靖市",103.8,25.5,4],
+  ["5304","玉溪市",102.55,24.35,4],
+  ["5305","保山市",99.17,25.12,4],
+  ["5306","昭通市",103.72,27.33,4],
+  ["5307","丽江市",100.23,26.88,3],
+  ["5308","普洱市",100.735,23.43,4],
+  ["5309","临沧市",100.08,23.88,4],
+  ["5401","拉萨市",91.14,29.645,1],
+  ["5402","日喀则市",88.88,29.27,3],
+  ["5403","昌都市",97.18,31.13,4],
+  ["5404","林芝市",94.37,29.68,4],
+  ["5405","山南市",91.77,29.23,4],
+  ["5406","那曲市",92.07,31.48,4],
+  ["6101","西安市",108.939,34.341,1],
+  ["6102","铜川市",108.93,34.9,4],
+  ["6103","宝鸡市",107.13,34.37,3],
+  ["6104","咸阳市",108.7,34.33,3],
+  ["6105","渭南市",109.5,34.5,4],
+  ["6106","延安市",109.486,36.585,3],
+  ["6107","汉中市",107.02,33.07,3],
+  ["6108","榆林市",109.73,38.28,4],
+  ["6109","安康市",109.02,32.68,4],
+  ["6110","商洛市",109.93,33.87,4],
+  ["6201","兰州市",103.834,36.061,2],
+  ["6202","嘉峪关市",98.27,39.8,4],
+  ["6203","金昌市",102.18,38.5,4],
+  ["6204","白银市",104.18,36.55,4],
+  ["6205","天水市",105.72,34.58,3],
+  ["6206","武威市",102.63,37.93,4],
+  ["6207","张掖市",100.45,38.925,3],
+  ["6208","平凉市",106.67,35.55,4],
+  ["6209","酒泉市",98.52,39.75,4],
+  ["6210","庆阳市",107.63,35.73,4],
+  ["6211","定西市",104.62,35.58,4],
+  ["6212","陇南市",104.92,33.4,4],
+  ["6301","西宁市",101.778,36.617,3],
+  ["6302","海东市",102.12,36.5,4],
+  ["6401","银川市",106.231,38.486,2],
+  ["6402","石嘴山市",106.38,39.02,4],
+  ["6403","吴忠市",106.2,37.98,4],
+  ["6404","固原市",106.28,36.0,4],
+  ["6405","中卫市",105.18,37.52,4],
+  ["6501","乌鲁木齐市",87.617,43.825,2],
+  ["6502","克拉玛依市",84.87,45.6,3],
+  ["6504","吐鲁番市",89.17,42.95,4],
+  ["6505","哈密市",93.52,42.83,3],
+];
+
+// Additional modern places already included in the atlas.
+const otherCityRows = [
+  ["大理","云南省",100.267,25.607,1],
+  ["敦煌","甘肃省",94.662,40.142,2],
+  ["玉树","青海省",97.02,33.0,4],
+  ["阿克苏","新疆维吾尔自治区",80.27,41.17,4],
+  ["阿勒泰","新疆维吾尔自治区",88.13,47.85,4],
+  ["昌吉","新疆维吾尔自治区",87.3,44.02,4],
+  ["和田","新疆维吾尔自治区",79.92,37.12,4],
+  ["喀什","新疆维吾尔自治区",75.99,39.47,2],
+  ["塔城","新疆维吾尔自治区",82.98,46.75,4],
+  ["香港","香港特别行政区",114.169,22.319,3],
+  ["澳门","澳门特别行政区",113.544,22.2,3],
+  ["台北","台湾",121.565,25.033,2],
+  ["台中","台湾",120.67,24.15,3],
+  ["台南","台湾",120.32,23.32,3],
+  ["嘉义","台湾",120.43,23.48,4],
+  ["基隆","台湾",121.73,25.13,4],
+  ["桃园","台湾",121.3,24.97,4],
+  ["高雄","台湾",120.37,22.63,3],
+];
+
+const cities = [
+  ...prefectureCityRows.map(([code, fullName, lon, lat, priority]) => ({
+    code, name: fullName.slice(0,-1), fullName, province: modernCityProvinces[code.slice(0,2)], lon, lat, priority,
+  })),
+  ...otherCityRows.map(([name, province, lon, lat, priority]) => ({name, fullName: name, province, lon, lat, priority})),
+].sort((a,b) => a.priority - b.priority);
+// city-control-early.js
+'use strict';
+
+// These are point records for the city, not changes to the surrounding polygon.
+// Inclusive years. The chart follows end-of-year control, not the lifetime of
+// the official title. Keep contested dates and gaps visible in the notes.
+const earlyCityControlPeriods = (() => {
+  const xian = page => 'https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/xas_16198/201405/P020240923625160882829.pdf#page=' + page;
+  const liyuan = 'https://www.gsjn.gov.cn/zjjn/cjmr/art/2022/art_f54451b9681e41da95a044f52708f59a.html';
+  const luoyang = page => 'https://oss.ly.gov.cn/upload-file/files/20241218/4bf4f3e74241441c9b6f9dc5f46ace8f.pdf#page=' + page;
+  const xiangyang = 'https://ygx.sxu.edu.cn/db/%E5%AD%A6%E4%BD%8D/Y1701758.pdf#page=40';
+  const dunhuang = 'https://dhxyjs.lzu.edu.cn/userfiles/files/20201013/6373821875243926724055362.pdf#page=9';
+  const fuzhou = 'https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/mdrj/201501/t20150104_129520.htm';
+  return new Map([
+    ['北京', [
+      [-226,-226,'秦','秦军攻破燕都蓟，燕王退往辽东。燕国此后仍存续数年。',
+        'https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_362762/10872052/2020101016413536793.pdf#page=44'],
+    ]],
+    ['太原', [
+      [-247,-247,'秦','秦置太原郡，治晋阳。此年按郡治归属标注，晋阳反秦的具体时间待考。',
+        'https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95168'],
+      [-246,-229,'秦','秦王政元年（前246年），秦军平定晋阳。赵国其后仍存，晋阳已归秦。',
+        'https://chiculture.org.hk/sites/mainsite/files/2021-04/0105_qinshihuang_yuanwen_cn.pdf#page=65'],
+    ]],
+    ['西安', [
+      [384,384,'前秦','慕容冲进占长安附近的阿城，长安城仍由前秦控制。',xian(67)],
+      [385,385,'西燕（慕容冲）','苻坚离开长安，西燕慕容冲率军攻入城内。',xian(67)],
+      [386,386,'后秦','姚苌取得长安，在此称帝，改长安为常安。',
+        'https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsz/szdylpdf/201404/P020240923616206405975.pdf#page=94'],
+      [614,616,'隋','大兴城仍为隋都，李渊至617年才起兵入城。',liyuan],
+      [617,617,'隋（李渊掌权）','李渊攻入大兴城，立杨侑为隋恭帝，自己以唐王身份掌权。',liyuan],
+      [618,618,'唐','李渊在长安称帝，建立唐朝。',liyuan],
+      [880,880,'唐','黄巢军攻入长安在广明元年十二月，换算为公元881年1月。',
+        'https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/wns_16202/201405/P020240923622131799669.pdf#page=23'],
+      [881,882,'大齐（黄巢）','黄巢在长安建立大齐。881年唐军一度入城，黄巢军随后夺回长安。',xian(84)],
+      [883,884,'唐','中和三年（883年）黄巢退出长安，唐军收复城池。',xian(84)],
+    ]],
+    ['广州', [
+      [-207,-205,'南海郡（赵佗）','赵佗接掌南海郡，闭关自守。接任年份有异说，此处取前207年。',
+        'https://www.heyuan.gov.cn/bmjy/hysdfzbgs/tzgg/content/post_370070.html'],
+      [-204,-203,'南越','南越建国年代采用广州市的前204年说，定都番禺。',
+        'https://ghzyj.gz.gov.cn/sjb/zw/zcfg/content/post_10604962.html'],
+    ]],
+    ['襄阳', [
+      [378,378,'东晋','前秦围攻襄阳，至次年才攻下城池。',xiangyang],
+      [379,383,'前秦','379年前秦攻陷襄阳，东晋守将朱序被俘。',xiangyang],
+      [384,384,'东晋','淝水之战后，东晋于384年收复襄阳。',xiangyang],
+    ]],
+    ['洛阳', [
+      [618,618,'隋（杨侗）','隋臣在洛阳拥立杨侗，王世充掌握军权。',luoyang(130)],
+      [619,620,'郑（王世充）','619年王世充废杨侗，在洛阳称帝，国号郑。',luoyang(131)],
+      [621,621,'唐','王世充向李世民投降，洛阳归唐。',luoyang(132)],
+      [755,755,'唐','安禄山在范阳起兵。天宝十四载十二月洛阳失守，换算为公元756年初。',
+        'https://daj.wuxi.gov.cn/doc/2016/02/01/2425460.shtml'],
+      [756,756,'大燕（安禄山）','安禄山攻入洛阳后，在此称帝，国号大燕。',luoyang(161)],
+      [757,758,'唐','757年安庆绪北撤，郭子仪等收复洛阳。',luoyang(162)],
+      [759,760,'大燕（史思明）','759年唐军退守河阳，史思明占领洛阳。',luoyang(163)],
+      [761,761,'大燕（史朝义）','史朝义杀史思明，在洛阳即位。',luoyang(164)],
+      [762,762,'唐','唐军与回纥军击败史朝义，收复东都洛阳。',luoyang(164)],
+      [880,880,'黄巢军','黄巢军攻下东都，留守刘允章迎黄巢入城。',luoyang(170)],
+      [881,883,'洛阳归属待考','黄巢西进后，尚缺逐年确认洛阳城内控制者的依据。',luoyang(170)],
+      [884,884,'唐（李罕之）','诸葛爽上表以李罕之为河南尹、东都留守。',
+        'https://zh.wikisource.org/wiki/舊五代史/卷15'],
+      [885,886,'河洛诸军争夺','孙儒一度攻占洛阳，李罕之、刘经等先后争夺，年末控制者待考。',luoyang(170)],
+      [887,887,'河南尹（张全义）','张全义占据洛阳，李克用上表请任他为河南尹。',luoyang(171)],
+      [888,903,'佑国军（张全义）','888年唐廷在河南府设佑国军，由张全义任节度使。',
+        'https://sites.lynu.edu.cn/hlwh/info/1026/1579.htm'],
+      [904,906,'唐（朱温掌权）','904年朱温迫唐昭宗迁都洛阳。唐朝廷在此，实权在朱温手中。',luoyang(172)],
+    ]],
+    ['敦煌', [
+      [764,785,'唐','唐军民据守沙州。沙州陷落时间有异说，此处取786年。',dunhuang],
+      [786,847,'吐蕃','沙州归吐蕃的时间有异说，此处取贞元二年（786年）。',dunhuang],
+    ]],
+    ['福州', [
+      [909,924,'闽（王审知）','王审知受封闽王，地图简称“闽”。受封年份采用909年说。',fuzhou],
+      [925,925,'闽','王审知于该年末去世，王延翰继掌军府。',fuzhou],
+    ]],
+    ['大同', [
+      [1122,1124,'金','1122年金军取得辽西京大同府。宋朝预置云中府路，未据有大同。',
+        'https://www.dt.gov.cn/dtszf/sqgllssy/202510/fdd071b890bb464c841cd2fb5449fe13.shtml'],
+    ]],
+  ]);
+})();
+
+function earlyControlAt(name,year) {
+  const match = earlyCityControlPeriods.get(name)?.find(([from,to]) => year >= from && year <= to);
+  if (!match) return null;
+  const [,,title,note,source] = match;
+  return {title,source,note};
+}
+// city-control-late.js
+'use strict';
+
+// 有独立纪年的城区控制记录，起止年均含在内。以年末为准，城内短暂易手写入说明。
+// 记录只覆盖对应的现代城区参考点，不将一座城的更替年份套用到整个图幅。
+const lateCitySources = {
+  liaoyangJin: 'https://www.shidianguji.com/book/NA02037/chapter/1m536upwmkv0q',
+  shangqiuJin: 'https://zh.wikisource.org/zh-hans/建炎以來繫年要錄_(四庫全書本)/卷028',
+  shangqiuQi: 'https://zh.wikisource.org/zh-hans/宋史/卷475',
+  shangqiuSong: 'https://zh.wikisource.org/zh-hans/宋史/卷029',
+  quanzhouYuan: 'https://www.quanzhou.gov.cn/zfb/zjqz/jzyg/200808/t20080827_91181.htm',
+  hangzhouYuan: 'https://www.shidianguji.com/book/NGJ89241199901360921981/chapter/1lwjdntjrshte',
+  hangzhouWu: 'https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3095/site/attach/0/665d931f281b43779cf9124f5bf3ac8e.pdf#page=82',
+  suzhouYuan: 'https://www.sipac.gov.cn/szdaglzx/yqfzrwls/202102/5730622c995f4724ac8066c601f8a72c.shtml',
+  zhangYuan: 'https://dfz.nanjing.gov.cn/ztzl/njdqs/njszbnk/201411/P020181020769961626281.pdf#page=16',
+  zhangWu: 'https://dfzb.suzhou.gov.cn/dfzb/gzdt/201111/de5fc7137a284cb78b27a08d71bf85bb.shtml',
+  capitalYuan: 'https://dfz.nanjing.gov.cn/ztzl/njdqs/njszbnk/201411/P020181020769961626281.pdf#page=15',
+  fuzhouMing: 'https://www.fuzhou.gov.cn/zgfzzt/zjrc/qhyg/202509/t20250925_5083026.htm',
+  fuzhouQing: 'https://data.fjdsfzw.org.cn/upload/Annals/2011/%E4%B8%89%E6%98%8E%E5%B8%82%E5%BF%97/epub/ops/19.htm',
+  guangzhouQing: 'https://www.gzjjjc.gov.cn/ljgzw/ljjy/qlkm/content/post_148378.html',
+  guangzhouMing: 'https://szzy.7lue.cn/read/95097aa97c11b8afe16b2ba505ec7584/28f7c4c20153f8828ace9ee2018233f7.md',
+  guangzhou1650: 'https://toaj.stpi.niar.org.tw/index/journal/volume/article/4b1141f9941790a101942b347a9c07fc',
+  shangZhixin: 'https://www.jclshk.org/LLM/LLM41/5.%20%28p.41-57%29.pdf#page=13',
+  nanjingTaiping: 'https://dfz.nanjing.gov.cn/gzdt/202501/t20250108_5050523.html',
+  suzhouTaiping: 'https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/590028a1f2b741c6a050f2ac35d9d7f3.shtml',
+  hangzhouTaiping: 'https://rwxy.hznu.edu.cn/upload/resources/file/2026/01/06/7922200.pdf#page=7',
+  anqingTaiping: 'https://aqdzb.aqnews.com.cn/epaper/read.do?eid=1053&idate=2_2019-03-30_A15&iid=128&m=i&sid=6567',
+  anqingQing: 'https://aqdzb.aqnews.com.cn/epaper/xml/aqrb/20231030/RB2023103003.pdf#page=1',
+  dihuaTuo: 'https://www.xjtc.gov.cn/upload/history/main/_local/7/a8/0d/169cb274c4da2257ec2c8561535_e4510130_eb5013.pdf#page=65',
+  dihuaQing: 'https://www.yueyang.gov.cn/yyskl/uploadfiles/202003/20200331171500925.pdf#page=99',
+};
+
+const lateCityControlPeriods = new Map([
+  ['辽阳', [
+    [1115,1115,'辽','liaoyangJin','金已立国，东京辽阳府仍属辽。'],
+    [1116,1116,'金','liaoyangJin','高永昌一度占据东京辽阳府，金军于 1116 年攻取此地。'],
+  ]],
+  ['商丘', [
+    [1127,1128,'南宋','shangqiuJin','宋高宗于 1127 年在南京应天府即位，朝廷南迁后此地仍由宋军守卫。'],
+    [1129,1129,'金','shangqiuJin','建炎三年，金军攻下南京应天府，即今河南商丘。'],
+    [1130,1136,'齐（刘豫）','shangqiuQi','金于 1130 年扶立刘豫，刘豫将宋南京改为归德府。'],
+    [1137,1138,'金','shangqiuQi','金于 1137 年废刘豫，收回归德府。'],
+    [1139,1139,'南宋','shangqiuSong','宋金议和后，南宋接收南京，任命路允迪为南京留守。'],
+    [1140,1140,'金','shangqiuSong','金军再次攻取南京，留守路允迪降金。'],
+  ]],
+  ['泉州', [
+    [1277,1277,'元','quanzhouYuan','元于 1277 年在泉州设置行宣慰司。'],
+    [1278,1278,'元','quanzhouYuan','元于 1278 年升泉州为泉州路总管府。'],
+  ]],
+  ['杭州', [
+    [1351,1357,'元','hangzhouYuan','1356 年张士诚部一度攻入杭州，元军当年收复。'],
+    [1358,1362,'张士诚（奉元）','hangzhouYuan','1358 年杨完者死后，张士诚军据杭州，当时仍奉元朝正朔。'],
+    [1363,1365,'吴（张士诚）','zhangWu','张士诚于 1363 年自称吴王，控制杭州。'],
+    [1366,1367,'吴（朱元璋）','hangzhouWu','朱元璋军于 1366 年攻下杭州，改杭州路为杭州府。'],
+    [1860,1860,'清','hangzhouTaiping','太平军一度攻入杭州，随后撤出，年末仍由清廷控制。'],
+    [1861,1863,'太平天国','hangzhouTaiping','太平军于 1861 年末再次攻占杭州。'],
+    [1864,1864,'清','hangzhouTaiping','清军于 1864 年收复杭州。'],
+  ]],
+  ['苏州', [
+    [1351,1355,'元','suzhouYuan','当时为元代平江路，张士诚尚未占领此城。'],
+    [1356,1356,'周（张士诚）','suzhouYuan','张士诚于 1356 年占领平江。'],
+    [1357,1362,'张士诚（奉元）','zhangYuan','1357 年张士诚降元，仍掌握平江。'],
+    [1363,1366,'吴（张士诚）','zhangWu','1363 年张士诚在苏州自称吴王。'],
+    [1367,1367,'吴（朱元璋）','suzhouYuan','1367 年朱元璋军攻克平江，张士诚败亡。'],
+    [1860,1862,'太平天国','suzhouTaiping','1860 年太平军攻克苏州，设苏福省。'],
+    [1863,1863,'清','suzhouTaiping','清军于 1863 年攻下苏州。'],
+  ]],
+  ['南京', [
+    [1351,1355,'元','capitalYuan','当时为元代集庆路，朱元璋尚未入城。'],
+    [1356,1363,'朱元璋（应天）','capitalYuan','1356 年朱元璋攻克集庆，改为应天府。'],
+    [1364,1367,'吴（朱元璋）','capitalYuan','朱元璋于 1364 年称吴王，1368 年建立明朝。'],
+    [1851,1852,'清','nanjingTaiping','太平军尚未占领江宁府。'],
+    [1853,1863,'太平天国','nanjingTaiping','1853 年太平军攻克江宁，定都于此，改称天京。'],
+    [1864,1864,'清','nanjingTaiping','1864 年清军攻陷天京。'],
+  ]],
+  ['福州', [
+    [1645,1645,'南明','fuzhouMing','1645 年隆武帝在此即位，升福州为天兴府，号福京。'],
+    [1646,1646,'清','fuzhouMing','1646 年清军入福州，复称福州府。'],
+    [1673,1673,'清','fuzhouQing','耿精忠此时尚未起兵反清。'],
+    [1674,1675,'耿精忠','fuzhouQing','1674 年耿精忠据福建起兵反清。'],
+    [1676,1680,'清','fuzhouQing','耿精忠于 1676 年降清。'],
+  ]],
+  ['广州', [
+    [1647,1647,'清','guangzhouQing','清军攻入广州，南明绍武政权覆亡。'],
+    [1648,1649,'南明','guangzhouMing','李成栋于 1648 年在广东反清归明，奉永历年号。'],
+    [1650,1660,'清','guangzhou1650','1650 年清军再次攻占广州。'],
+    [1673,1675,'清','shangZhixin','三藩之乱已起，广州尚由清廷的平南藩驻守。'],
+    [1676,1676,'尚之信','shangZhixin','1676 年尚之信在广州响应吴三桂，起兵反清。'],
+    [1677,1680,'清','shangZhixin','尚之信于 1677 年归顺清廷。'],
+  ]],
+  ['安庆', [
+    [1851,1852,'清','anqingTaiping','太平军尚未占领安庆城。'],
+    [1853,1860,'太平天国','anqingTaiping','1853 年太平军占领安庆，1860 年城池被围，尚未失守。'],
+    [1861,1861,'清','anqingQing','1861 年 9 月湘军攻陷安庆。'],
+  ]],
+  ['乌鲁木齐', [
+    [1864,1869,'妥明部','dihuaTuo','1864 年起，妥明部控制迪化一带。'],
+    [1870,1875,'阿古柏（哲德沙尔）','dihuaTuo','1870 年阿古柏部进入乌鲁木齐，图示为其势力范围。'],
+    [1876,1880,'清','dihuaQing','1876 年清军收复迪化。'],
+  ]],
+]);
+
+function lateControlAt(name, year) {
+  const period = lateCityControlPeriods.get(name)?.find(([from,to]) => from <= year && year <= to);
+  if (!period) return null;
+  const [,,title,key,note] = period;
+  return {title,source:lateCitySources[key],note};
+}
+// heritage-menu.js
+'use strict';
+
+// Manifest regenerated by node scripts/build-heritage.cjs.
+const heritagePacks = [{"name":"古遗址","file":"heritage-packs/0.fde5cf8d0c893e1d.json","count":1199},{"name":"古墓葬","file":"heritage-packs/1.385083f455e62f18.json","count":425},{"name":"古建筑","file":"heritage-packs/2.e7f4a1d8981cc77d.json","count":2149},{"name":"石窟寺及石刻","file":"heritage-packs/3.d9391b0da4f07c19.json","count":325},{"name":"近现代史迹及建筑","file":"heritage-packs/4.481d813681c738b4.json","count":975},{"name":"其他","file":"heritage-packs/5.5fe33eb061151e40.json","count":35}];
+
+function decodeHeritagePack(pack, category) {
+  if (pack?.category !== category || pack.rows.length !== heritagePacks[category].count ||
+      pack.provinces.length !== 31 || !Array.isArray(pack.photos)) throw new Error('Invalid heritage category');
+  const sites = pack.rows.map(([nationalId,unit,province,area,era,from,lon,lat,source,regional,detail]) => {
+    const provinceName = pack.provinces[province][0];
+    const location = area && !area.startsWith(provinceName) ? provinceName + ' · ' + area : area || provinceName;
+    if (source && !/^Q\d+$|^https:\/\//.test(source)) throw new Error('Invalid location source');
+    return {
+      id:nationalId, nationalId, name:unit, unit, category, province, area, location, era, from, lon, lat,
+      coordinateSource: source?.startsWith('Q') ? 'https://www.wikidata.org/wiki/' + source : source,
+      regionalSource: Boolean(regional), events:[], sources:[], ...detail,
+      search: [unit,detail?.name,provinceName,area,era,nationalId].filter(Boolean).join(' ').normalize('NFKC').toLowerCase(),
+    };
+  });
+  return {sites, provinces:pack.provinces, photos:pack.photos};
+}
+
+// Pack URLs include their content hash. Reuse unchanged packs on repeat visits,
+// but bypass a cached invalid response when the user explicitly retries.
+const heritageDownloads = new Map();
+const retryHeritageDownload = new Set();
+function loadHeritageCategory(category) {
+  if (!heritageDownloads.has(category)) {
+    const signal = globalThis.AbortSignal?.timeout?.(20000);
+    const cache = retryHeritageDownload.delete(category) ? 'reload' : 'force-cache';
+    const pending = fetch(heritagePacks[category].file,{signal,cache})
+      .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(data => decodeHeritagePack(data,category))
+      .catch(error => {
+        heritageDownloads.delete(category);
+        retryHeritageDownload.add(category);
+        throw error;
+      });
+    heritageDownloads.set(category,pending);
+  }
+  return heritageDownloads.get(category);
+}
+
+const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
+
+function createHeritageMenu(getCategory,setCategory,onOpen) {
+  const heritageCategories = heritagePacks.map(pack => pack.name);
+  const categoryControl = $('heritage-layer-control');
+  const categoryMenu = $('heritage-category-menu');
+  const categoryOptions = [...heritageCategories,'关闭国保文物'].map((name,index) => {
+    const category = index < heritageCategories.length ? index : null;
+    const option = create('button','heritage-category-option');
+    option.type = 'button';
+    option.tabIndex = -1;
+    option.setAttribute('role','menuitemradio');
+    option.setAttribute('aria-checked',String(category === null));
+    option.setAttribute('data-heritage-category',String(category ?? ''));
+    const swatch = create('span','heritage-category-swatch');
+    swatch.setAttribute('aria-hidden','true');
+    swatch.style.backgroundColor = pinColors[index] ?? 'transparent';
+    option.append(swatch,create('span','',name));
+    option.addEventListener('click', () => {
+      setCategory(category);
+      closeCategoryMenu(true);
+    });
+    categoryMenu.append(option);
+    return option;
+  });
+
+  function focusCategoryOption(option) {
+    option.focus({preventScroll:true});
+    if (option.offsetTop < categoryMenu.scrollTop) categoryMenu.scrollTop = option.offsetTop;
+    const bottom = option.offsetTop + option.offsetHeight;
+    if (bottom > categoryMenu.scrollTop + categoryMenu.clientHeight) categoryMenu.scrollTop = bottom - categoryMenu.clientHeight;
+  }
+
+  function openCategoryMenu(option = categoryOptions[getCategory() ?? 0]) {
+    const edge = 8;
+    const gap = 7;
+    const {clientWidth,clientHeight} = document.documentElement;
+    const anchor = categoryControl.getBoundingClientRect();
+    categoryMenu.style.maxHeight = '';
+    categoryMenu.hidden = false;
+    categoryMenu.scrollTop = 0;
+    const {width,height} = categoryMenu.getBoundingClientRect();
+    const viewportLimit = Math.max(0,clientHeight - 2 * edge);
+    let left = anchor.left - width - gap;
+    let maxHeight = viewportLimit;
+    let top = anchor.bottom - height;
+    if (narrowLayout.matches || left < edge) {
+      left = clamp(anchor.right - width,edge,Math.max(edge,clientWidth - width - edge));
+      const above = anchor.top - gap - edge;
+      const below = clientHeight - anchor.bottom - gap - edge;
+      const opensAbove = height <= above || above >= below;
+      maxHeight = clamp(opensAbove ? above : below,0,viewportLimit);
+      top = opensAbove ? anchor.top - gap - Math.min(height,maxHeight) : anchor.bottom + gap;
+    }
+    top = clamp(top,edge,Math.max(edge,clientHeight - Math.min(height,maxHeight) - edge));
+    categoryMenu.style.left = left + 'px';
+    categoryMenu.style.top = top + 'px';
+    categoryMenu.style.maxHeight = maxHeight + 'px';
+    categoryControl.setAttribute('aria-expanded','true');
+    hideTooltip();
+    focusCategoryOption(option);
+    onOpen?.();
+  }
+
+  function closeCategoryMenu(restoreFocus = false) {
+    if (categoryMenu.hidden) return;
+    categoryMenu.hidden = true;
+    categoryControl.setAttribute('aria-expanded','false');
+    if (restoreFocus) categoryControl.focus({preventScroll:true});
+  }
+
+  function openMenu(key) {
+    if (key === 'ArrowDown') openCategoryMenu(categoryOptions[0]);
+    else if (key === 'ArrowUp') openCategoryMenu(categoryOptions.at(-1));
+    else openCategoryMenu();
+  }
+
+  categoryControl.addEventListener('click', () => {
+    if (categoryMenu.hidden) openMenu();
+    else closeCategoryMenu(true);
+  });
+  categoryControl.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openMenu(event.key);
+  });
+  categoryMenu.addEventListener('keydown', event => {
+    const length = categoryOptions.length;
+    const index = categoryOptions.indexOf(document.activeElement);
+    let next;
+    switch (event.key) {
+      case 'ArrowDown': next = (index+1) % length; break;
+      case 'ArrowUp': next = (index+length-1) % length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = length-1; break;
+      case 'Escape': event.preventDefault(); closeCategoryMenu(true); return;
+      case 'Tab': closeCategoryMenu(true); return;
+      default: return;
+    }
+    event.preventDefault();
+    focusCategoryOption(categoryOptions[next]);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!categoryMenu.contains(event.target) && !categoryControl.contains(event.target)) closeCategoryMenu();
+  });
+  window.addEventListener('scroll', () => closeCategoryMenu(), {passive:true});
+  window.addEventListener('resize', () => closeCategoryMenu());
+  return {categoryOptions,openMenu};
+}
+
+// Opening the picker requires no request. While the user chooses, fetch only
+// the code for the panel. The selected data pack can download in parallel.
+function createHeritageLauncher(install) {
+  let layer, pending, ticket = 0, requested = null;
+  const control = $('heritage-layer-control');
+  const label = $('heritage-category-label');
+  const live = $('heritage-load-status');
+  const menu = createHeritageMenu(() => layer ? layer.category : requested,choose,ensurePanel);
+
+  function ensurePanel() {
+    if (pending) return pending;
+    pending = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = $('heritage-code').dataset.src;
+      script.onload = () => {
+        layer = createHeritageLayer(loadHeritageCategory,menu);
+        install(layer);
+        resolve(true);
+      };
+      script.onerror = () => {
+        pending = null;
+        resolve(false);
+      };
+      document.head.append(script);
+    });
+    return pending;
+  }
+
+  async function choose(category,restore) {
+    const current = ++ticket;
+    requested = category;
+    if (!layer) {
+      if (category === null) {
+        label.textContent = '国保文物';
+        live.textContent = '';
+        control.removeAttribute('aria-busy');
+        scheduleMap();
+        return true;
+      }
+      label.textContent = '加载中…';
+      control.setAttribute('aria-busy','true');
+      // Keep failures for the panel to render, without an unhandled rejection.
+      const pack = loadHeritageCategory(category);
+      pack.catch(() => {});
+      const ok = await ensurePanel();
+      if (ticket !== current) return false;
+      control.removeAttribute('aria-busy');
+      if (!ok) {
+        requested = null;
+        label.textContent = '重新选择';
+        live.textContent = '国保文物加载失败，请重新选择类别';
+        return false;
+      }
+      return layer.setCategory(category,restore,pack);
+    }
+    return layer.setCategory(category,restore);
+  }
+  return {
+    get pending(){return requested !== null;},
+    get category(){return requested;},
+    get enabled(){return requested !== null;},
+    restore(category,nationalId){return choose(category,{nationalId});},
+    markers(){return [];}, draw(){}, updateYear(){}, updateCity(){}, hit(){},
+  };
+}
+// share-view.js
+'use strict';
+
+// Keep the map in the fragment so shared views reuse the same cached document.
+function createMapSharing(startup = {}) {
+  const button = $('share-map');
+  const status = $('share-status');
+  let noticeTimer, writeTimer, restoring = true;
+
+  function notice(message) {
+    clearTimeout(noticeTimer);
+    status.textContent = message;
+    noticeTimer = setTimeout(() => { status.textContent = ''; },3200);
+  }
+
+  function snapshot() {
+    const params = new URLSearchParams({year:String(state.year)});
+    if (state.selectedCity) {
+      params.set('city',state.selectedCity.name);
+      if (state.cityMode) params.set('mode','changes');
+    }
+    if (!state.showCities) params.set('modern','0');
+    if (!state.showModernBoundaries) params.set('boundaries','0');
+    if (state.showHistoricalCities) params.set('history','1');
+    if (state.highlighted) params.set('focus',state.highlighted);
+    if (heritage?.category != null) {
+      params.set('category',String(heritage.category));
+      if (heritage.selected) params.set('site',heritage.selected.nationalId);
+    }
+    const coords = [view.lon,view.lat,view.zoom].map(number => +number.toFixed(5)).join(',');
+    if (coords !== '105.5,35.7,1' || state.selectedCity) params.set('map',coords);
+    return params.toString();
+  }
+
+  function write() {
+    if (restoring || heritage?.pending) return;
+    const hash = '#' + snapshot();
+    if (location.hash === hash) return;
+    try {
+      // The root page uses <base href="./china/"> for assets only.
+      history.replaceState(history.state,'',new URL(hash,location.href).href);
+    } catch {
+      // Some embedded browsers restrict history updates. Sharing still works.
+    }
+  }
+  function sync() {
+    if (restoring) return;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(write,250);
+  }
+  window.addEventListener('pagehide',() => { if (writeTimer) write(); });
+
+  async function restore() {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const query = new URLSearchParams(location.search);
+    const params = hash.has('year') ? hash : query;
+    const rawYear = params.get('year');
+    if (!/^-?[1-9]\d{0,3}$/.test(rawYear)) return;
+    const year = Number(rawYear);
+    if (year < MIN_YEAR || year > MAX_YEAR) return;
+
+    // Apply synchronous selections now. A user pan or city change must always
+    // win while remote geometry or the heritage catalogue is being fetched.
+    let modeReady;
+    const cityName = params.get('city');
+    const city = typeof cities !== 'undefined' && cities.find(c => c.name === cityName || c.fullName === cityName);
+    if (params.get('modern') === '0') showModernCities(false);
+    else if (city) {
+      selectModernCity(city);
+      if (params.get('mode') === 'changes' && typeof setCityMode === 'function') modeReady = setCityMode(true);
+      if (!startup.moved) Object.assign(view,{lon:city.lon,lat:city.lat,zoom:2.1});
+    }
+    if (params.get('boundaries') === '0') $('modern-boundary-toggle').click();
+    if (params.get('history') === '1') $('historical-city-toggle').click();
+
+    const category = params.get('category');
+    const site = params.get('site');
+    const hasCategory = heritage && /^[0-5]$/.test(category);
+    const detail = hasCategory && heritage.restore(Number(category),/^\d-\d{4}-\d-\d{3}$/.test(site) ? site : undefined);
+    const map = startup.moved ? '' : params.get('map') || '';
+    if (/^\d{1,3}(?:\.\d{1,6})?(?:,\d{1,3}(?:\.\d{1,6})?){2}$/.test(map)) {
+      const [lon,lat,zoom] = map.split(',').map(Number);
+      if (lon >= 70 && lon <= 143 && lat >= 13 && lat <= 57 && zoom >= .78 && zoom <= (hasCategory ? 64 : 12)) {
+        Object.assign(view,{lon,lat,zoom});
+      }
+    }
+    scheduleMap();
+
+    const focus = !startup.changedYear && params.get('focus');
+    const initialYear = state.year;
+    // An incoming URL may have started loading before these tools arrived.
+    // Reuse that request. A newer timeline selection always wins.
+    const target = startup.changedYear ? Promise.resolve(true) :
+      startup.initialChange || (year === initialYear ? Promise.resolve(true) : changeYear(year));
+    const [committed,loaded] = await Promise.all([target.then(ok => {
+      if (ok && state.year === year && !state.highlighted && focus &&
+        state.activeFeatures.concat(state.cityControlMarkers).some(f => f.title === focus)) {
+        state.highlighted = focus;
+        renderLegend();
+        renderPeriodSelection();
+        scheduleMap();
+      }
+      return ok;
+    }),detail,modeReady]);
+    const yearReady = committed || state.year !== initialYear;
+    const detailReady = !hasCategory || loaded || heritage.category !== Number(category);
+    if (yearReady && detailReady) {
+      // Synchronize successful restores and newer choices. Keep failed links for retry.
+      restoring = false;
+      sync();
+    }
+  }
+
+  function manualCopy(url) {
+    let dialog = $('share-link-dialog');
+    if (!dialog) {
+      dialog = create('dialog');
+      dialog.id = 'share-link-dialog';
+      dialog.setAttribute('aria-labelledby','share-link-title');
+      const heading = create('div','dialog-title');
+      const title = create('h2','','复制地图链接');
+      title.id = 'share-link-title';
+      const close = create('button','','×');
+      close.type = 'button';
+      close.setAttribute('aria-label','关闭');
+      close.addEventListener('click',() => dialog.close());
+      heading.append(title,close);
+      const field = create('input');
+      field.type = 'text';
+      field.readOnly = true;
+      field.setAttribute('aria-label','地图链接');
+      field.style.cssText = 'width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:6px';
+      field.addEventListener('click',() => field.select());
+      dialog.append(heading,create('p','','请复制下方链接，分享当前年份和地图视野。'),field);
+      document.body.append(dialog);
+    }
+    const field = dialog.querySelector('input');
+    field.value = url;
+    dialog.showModal();
+    field.select();
+  }
+
+  button.addEventListener('click',async () => {
+    if (restoring || heritage?.pending || (typeof yearPending !== 'undefined' && yearPending)) {
+      notice('地图正在加载，请稍后分享');
+      return;
+    }
+    write();
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = snapshot();
+    const title = ['山河纪',shortYear(state.year),state.selectedCity?.name,heritage?.selected?.name].filter(Boolean).join(' · ');
+    if (navigator.share) {
+      try {
+        await navigator.share({title,url:url.href});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      notice('已复制当前地图链接');
+    } catch {
+      manualCopy(url.href);
+    }
+  });
+
+  const ready = restore().catch(() => notice('未能完整恢复地图，请刷新重试'))
+    .finally(() => { restoring = false; });
+  return {sync,ready,get restoring() { return restoring; }};
+}
+// end tools
+/* Additional modern city coordinates from China_City_Geolocation_List.
+MIT License
+
+Copyright (c) 2017 ZhuYifan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// Selected capitals, seats of government, and major cities. Years are inclusive.
+// The coordinates locate the historical site approximately, with the present-day location for reference.
+// Years describe the display span supported by the corresponding map snapshots.
+// Priority 1 appears in the overview; priorities 2 and 3 require progressively closer zoom.
+const historicalCitiesByPolity = new Map(Object.entries({
+  '周': [
+    ['都城','洛邑',112.46,34.67,-403,-256,'今河南洛阳'],
+  ],
+  '秦': [
+    ['都城','雍城',107.39,34.50,-403,-384,'今陕西宝鸡凤翔'],
+    ['都城','栎阳',109.24,34.60,-383,-351,'今陕西西安阎良一带'],
+    ['都城','咸阳',108.83,34.42,-350,-207,'今陕西西咸新区一带'],
+    ['重镇','上邽',105.73,34.58,-403,-207,'今甘肃天水一带'],
+    ['重镇','番禺',113.27,23.13,-214,-208,'今广东广州'],
+    ['治所','成都',104.07,30.67,-316,-207,'今四川成都，蜀郡治',1],
+    ['治所','晋阳',112.47,37.72,-247,-210,'今山西太原晋源，太原郡治',2],
+    ['重镇','南郑',107.03,33.07,-312,-207,'今陕西汉中',2],
+    ['治所','宛',112.53,32.99,-272,-207,'今河南南阳，南阳郡治',2],
+    ['治所','临淄',118.35,36.82,-221,-210,'今山东淄博临淄',2],
+  ],
+  '齐': [
+    ['都城','临淄',118.35,36.82,-403,-221,'今山东淄博临淄'],
+    ['重镇','即墨',120.01,36.68,-403,-221,'今山东平度一带'],
+  ],
+  '魏': [
+    ['都城','安邑',111.25,35.15,-403,-365,'今山西夏县'],
+    ['都城','大梁',114.35,34.80,-364,-225,'今河南开封'],
+  ],
+  '赵': [
+    ['都城','中牟',114.30,35.71,-403,-387,'传统地望在今河南鹤壁一带'],
+    ['都城','邯郸',114.47,36.59,-386,-228,'今河北邯郸'],
+    ['重镇','晋阳',112.47,37.72,-403,-248,'今山西太原晋源'],
+  ],
+  '韩': [
+    ['都城','阳翟',113.48,34.16,-403,-376,'今河南禹州'],
+    ['都城','新郑',113.74,34.40,-375,-230,'今河南新郑'],
+  ],
+  '燕': [
+    ['都城','蓟',116.34,39.88,-403,-227,'今北京城区西南'],
+    ['重镇','下都',115.49,39.34,-311,-226,'今河北易县燕下都遗址'],
+  ],
+  '楚': [
+    ['都城','郢',112.24,30.42,-403,-279,'今湖北荆州纪南城'],
+    ['都城','陈',114.89,33.74,-278,-242,'今河南周口淮阳'],
+    ['都城','寿春',116.79,32.58,-241,-223,'今安徽寿县'],
+    ['重镇','鄂',114.90,30.38,-403,-223,'今湖北鄂州一带'],
+  ],
+  '宋': [
+    ['都城','商丘',115.65,34.41,-403,-286,'今河南商丘'],
+    ['都城','建康',118.80,32.05,420,478,'今江苏南京'],
+    ['重镇','襄阳',112.15,32.01,420,478,'今湖北襄阳'],
+  ],
+  '鲁': [
+    ['都城','曲阜',116.99,35.61,-403,-256,'今山东曲阜'],
+  ],
+  '中山': [
+    ['都城','灵寿',114.21,38.33,-380,-296,'今河北平山中山国都城遗址'],
+  ],
+  '蜀': [
+    ['都城','成都',104.07,30.67,-403,-316,'今四川成都'],
+  ],
+  '西楚（项羽）': [
+    ['都城','彭城',117.18,34.27,-206,-202,'今江苏徐州'],
+  ],
+  '汉（刘邦）': [
+    ['都城','南郑',107.03,33.07,-206,-206,'今陕西汉中'],
+  ],
+  '汉': [
+    ['都城','长安',108.87,34.30,-202,8,'今陕西西安汉长安城遗址'],
+    ['重镇','雒阳',112.69,34.73,-202,8,'今河南洛阳汉魏故城一带'],
+    ['重镇','彭城',117.18,34.27,-202,8,'今江苏徐州'],
+    ['重镇','敦煌',94.66,40.14,-111,8,'今甘肃敦煌一带'],
+    ['治所','成都',104.07,30.67,-202,8,'今四川成都，蜀郡治',1],
+    ['治所','临淄',118.35,36.82,-180,8,'今山东淄博临淄',2],
+    ['治所','蓟',116.34,39.88,-128,8,'今北京城区西南',2],
+    ['治所','临湘',112.98,28.20,-202,8,'今湖南长沙，长沙国治',2],
+    ['治所','江陵',112.19,30.36,-202,8,'今湖北荆州，南郡治',1],
+    ['治所','番禺',113.27,23.13,-110,8,'今广东广州，南海郡治',1],
+    ['治所','吴县',120.62,31.31,-202,8,'今江苏苏州',2],
+    ['治所','南昌',115.89,28.68,-202,8,'今江西南昌，豫章郡治',2],
+  ],
+  '南越': [
+    ['都城','番禺',113.27,23.13,-204,-111,'今广东广州'],
+  ],
+  '新（王莽）': [
+    ['都城','常安',108.87,34.30,9,22,'今陕西西安汉长安城遗址'],
+    ['重镇','雒阳',112.69,34.73,9,22,'今河南洛阳汉魏故城一带'],
+  ],
+  '更始（汉）': [
+    ['都城','雒阳',112.69,34.73,23,23,'今河南洛阳汉魏故城一带'],
+    ['都城','长安',108.87,34.30,24,24,'今陕西西安汉长安城遗址'],
+  ],
+  '成家（公孙述）': [
+    ['都城','成都',104.07,30.67,25,35,'今四川成都'],
+  ],
+  '东汉': [
+    ['都城','雒阳',112.69,34.73,25,189,'今河南洛阳汉魏故城一带'],
+    ['重镇','长安',108.87,34.30,25,189,'今陕西西安汉长安城遗址'],
+    ['重镇','宛',112.53,32.99,25,189,'今河南南阳'],
+    ['治所','吴县',120.62,31.31,129,188,'今江苏苏州，吴郡治',2],
+    ['治所','山阴',120.58,30.00,129,188,'今浙江绍兴，会稽郡治',2],
+    ['治所','南昌',115.89,28.68,25,188,'今江西南昌，豫章郡治',2],
+    ['治所','番禺',113.27,23.13,25,188,'今广东广州，南海郡治',1],
+  ],
+  '曹操': [
+    ['重镇','许都',113.94,34.05,196,219,'今河南许昌一带'],
+    ['重镇','邺',114.41,36.29,204,219,'今河北临漳邺城遗址'],
+  ],
+  '曹魏': [
+    ['都城','洛阳',112.69,34.73,220,264,'今河南洛阳汉魏故城一带'],
+    ['重镇','邺',114.41,36.29,220,264,'今河北临漳邺城遗址'],
+    ['重镇','长安',108.87,34.30,220,264,'今陕西西安汉长安城遗址'],
+  ],
+  '蜀汉': [
+    ['都城','成都',104.07,30.67,221,263,'今四川成都'],
+    ['重镇','汉中',107.03,33.07,221,263,'今陕西汉中'],
+    ['重镇','江州',106.58,29.56,221,263,'今重庆渝中'],
+  ],
+  '孙吴': [
+    ['都城','武昌',114.90,30.40,222,228,'今湖北鄂州'],
+    ['都城','建业',118.80,32.05,229,264,'今江苏南京'],
+    ['都城','武昌',114.90,30.40,265,266,'今湖北鄂州'],
+    ['都城','建业',118.80,32.05,267,279,'今江苏南京'],
+    ['重镇','武昌',114.90,30.40,229,264,'今湖北鄂州'],
+    ['重镇','夏口',114.33,30.55,223,279,'今湖北武汉武昌一带'],
+    ['治所','吴县',120.62,31.31,222,279,'今江苏苏州，吴郡治',2],
+    ['治所','山阴',120.58,30.00,222,279,'今浙江绍兴，会稽郡治',2],
+    ['治所','南昌',115.89,28.68,222,279,'今江西南昌，豫章郡治',2],
+    ['治所','番禺',113.27,23.13,226,279,'今广东广州，南海郡治',1],
+  ],
+  '公孙氏（辽东）': [
+    ['治所','襄平',123.18,41.27,189,237,'今辽宁辽阳'],
+  ],
+  '晋': [
+    ['都城','洛阳',112.69,34.73,265,310,'今河南洛阳汉魏故城一带'],
+    ['都城','长安',108.87,34.30,313,316,'今陕西西安汉长安城遗址'],
+    ['重镇','长安',108.87,34.30,265,310,'今陕西西安汉长安城遗址'],
+    ['治所','晋阳',112.47,37.72,907,922,'今山西太原晋源'],
+  ],
+  '东晋': [
+    ['都城','建康',118.80,32.05,317,419,'今江苏南京'],
+    ['重镇','京口',119.46,32.21,317,419,'今江苏镇江'],
+    ['重镇','襄阳',112.15,32.01,317,378,'今湖北襄阳'],
+    ['重镇','江陵',112.19,30.36,317,419,'今湖北荆州',1],
+    ['治所','山阴',120.58,30.00,317,419,'今浙江绍兴，会稽郡治',2],
+  ],
+  '成汉': [
+    ['都城','成都',104.07,30.67,304,346,'今四川成都'],
+  ],
+  '汉赵': [
+    ['都城','平阳',111.56,36.04,309,318,'今山西临汾一带'],
+  ],
+  '前赵': [
+    ['都城','长安',108.87,34.30,319,328,'今陕西西安汉长安城遗址'],
+  ],
+  '后赵': [
+    ['都城','襄国',114.50,37.07,319,334,'今河北邢台'],
+    ['都城','邺',114.41,36.29,335,348,'今河北临漳邺城遗址'],
+  ],
+  '冉魏': [
+    ['都城','邺',114.41,36.29,350,351,'今河北临漳邺城遗址'],
+  ],
+  '前凉': [
+    ['都城','姑臧',102.64,37.93,317,375,'今甘肃武威'],
+    ['重镇','敦煌',94.66,40.14,317,375,'今甘肃敦煌一带'],
+  ],
+  '前燕': [
+    ['都城','龙城',120.45,41.57,342,349,'今辽宁朝阳'],
+    ['都城','蓟',116.34,39.88,350,356,'今北京城区西南'],
+    ['都城','邺',114.41,36.29,357,369,'今河北临漳邺城遗址'],
+  ],
+  '前秦': [
+    ['都城','长安',108.87,34.30,351,384,'今陕西西安汉长安城遗址'],
+    ['重镇','洛阳',112.69,34.73,365,383,'今河南洛阳汉魏故城一带'],
+    ['重镇','邺',114.41,36.29,370,383,'今河北临漳邺城遗址'],
+    ['重镇','襄阳',112.15,32.01,379,383,'今湖北襄阳'],
+  ],
+  '后秦': [
+    ['都城','长安',108.87,34.30,386,416,'今陕西西安汉长安城遗址'],
+  ],
+  '后燕': [
+    ['都城','中山',114.99,38.52,386,396,'今河北定州'],
+    ['都城','龙城',120.45,41.57,397,406,'今辽宁朝阳'],
+  ],
+  '后凉': [
+    ['都城','姑臧',102.64,37.93,386,402,'今甘肃武威'],
+  ],
+  '北凉': [
+    ['都城','张掖',100.45,38.93,401,411,'今甘肃张掖'],
+    ['都城','姑臧',102.64,37.93,412,438,'今甘肃武威'],
+  ],
+  '西凉': [
+    ['都城','敦煌',94.66,40.14,400,404,'今甘肃敦煌一带'],
+    ['都城','酒泉',98.50,39.74,405,419,'今甘肃酒泉'],
+  ],
+  '南燕': [
+    ['都城','广固',118.44,36.70,400,409,'今山东青州'],
+  ],
+  '北燕': [
+    ['都城','龙城',120.45,41.57,407,435,'今辽宁朝阳'],
+  ],
+  '胡夏': [
+    ['都城','统万城',108.86,37.99,413,426,'今陕西靖边统万城遗址'],
+  ],
+  '北魏': [
+    ['都城','盛乐',111.85,40.42,386,397,'今内蒙古和林格尔一带'],
+    ['都城','平城',113.30,40.10,398,493,'今山西大同'],
+    ['都城','洛阳',112.69,34.73,494,533,'今河南洛阳汉魏故城一带'],
+    ['重镇','平城',113.30,40.10,494,523,'今山西大同'],
+    ['重镇','云中',111.15,40.27,398,523,'今内蒙古托克托一带'],
+    ['重镇','怀朔镇',110.14,41.21,450,522,'今内蒙古固阳北，北魏六镇之一',2],
+  ],
+  '南齐': [
+    ['都城','建康',118.80,32.05,479,501,'今江苏南京'],
+    ['重镇','江陵',112.19,30.36,479,501,'今湖北荆州'],
+  ],
+  '梁': [
+    ['都城','建康',118.80,32.05,502,548,'今江苏南京'],
+    ['都城','江陵',112.19,30.36,552,553,'今湖北荆州'],
+    ['都城','建康',118.80,32.05,555,556,'今江苏南京'],
+    ['重镇','江陵',112.19,30.36,502,548,'今湖北荆州'],
+  ],
+  '西梁': [
+    ['都城','江陵',112.19,30.36,555,586,'今湖北荆州'],
+  ],
+  '东魏': [
+    ['都城','邺',114.41,36.29,534,549,'今河北临漳邺城遗址'],
+  ],
+  '北齐': [
+    ['都城','邺',114.41,36.29,550,576,'今河北临漳邺城遗址'],
+    ['重镇','晋阳',112.47,37.72,550,576,'今山西太原晋源'],
+  ],
+  '西魏': [
+    ['都城','长安',108.87,34.30,535,556,'今陕西西安汉长安城遗址'],
+  ],
+  '北周': [
+    ['都城','长安',108.87,34.30,557,580,'今陕西西安汉长安城遗址'],
+    ['重镇','洛阳',112.69,34.73,577,580,'今河南洛阳汉魏故城一带'],
+  ],
+  '陈': [
+    ['都城','建康',118.80,32.05,557,588,'今江苏南京'],
+    ['重镇','京口',119.46,32.21,557,588,'今江苏镇江'],
+  ],
+  '隋': [
+    ['都城','大兴',108.94,34.25,582,604,'今陕西西安城区'],
+    ['都城','东都洛阳',112.46,34.65,605,617,'今河南洛阳隋唐洛阳城'],
+    ['重镇','大兴',108.94,34.25,605,617,'今陕西西安城区'],
+    ['重镇','江都',119.44,32.40,589,617,'今江苏扬州'],
+    ['治所','洪州',115.89,28.68,589,606,'今江西南昌',2],
+    ['治所','豫章郡',115.89,28.68,607,617,'今江西南昌',2],
+  ],
+  '唐': [
+    ['都城','长安',108.94,34.25,618,689,'今陕西西安城区'],
+    ['都城','长安',108.94,34.25,705,903,'今陕西西安城区'],
+    ['重镇','洛阳',112.46,34.65,621,689,'今河南洛阳隋唐洛阳城'],
+    ['重镇','洛阳',112.46,34.65,705,903,'今河南洛阳隋唐洛阳城'],
+    ['重镇','扬州',119.44,32.40,625,903,'今江苏扬州'],
+    ['重镇','广州',113.27,23.13,621,903,'今广东广州'],
+    ['重镇','成都',104.07,30.67,618,903,'今四川成都'],
+    ['治所','越州',120.58,30.00,621,741,'今浙江绍兴',2],
+    ['治所','会稽郡',120.58,30.00,742,757,'今浙江绍兴',2],
+    ['治所','越州',120.58,30.00,758,884,'今浙江绍兴',2],
+    ['治所','苏州',120.62,31.31,624,741,'今江苏苏州',2],
+    ['治所','吴郡',120.62,31.31,742,757,'今江苏苏州',2],
+    ['治所','苏州',120.62,31.31,758,884,'今江苏苏州',2],
+    ['治所','明州',121.55,29.88,821,884,'今浙江宁波三江口',3],
+    ['治所','洪州',115.89,28.68,622,741,'今江西南昌',2],
+    ['治所','豫章郡',115.89,28.68,742,757,'今江西南昌',2],
+    ['治所','洪州',115.89,28.68,758,884,'今江西南昌',2],
+    ['治所','鄂州',114.31,30.55,621,741,'今湖北武汉武昌',2],
+    ['治所','江夏郡',114.31,30.55,742,757,'今湖北武汉武昌',2],
+    ['治所','鄂州',114.31,30.55,758,884,'今湖北武汉武昌',2],
+    ['治所','福州',119.29,26.08,725,741,'今福建福州',2],
+    ['治所','长乐郡',119.29,26.08,742,757,'今福建福州',2],
+    ['治所','福州',119.29,26.08,758,884,'今福建福州',2],
+    ['治所','沙州',94.61,40.15,622,741,'今甘肃敦煌',1],
+    ['治所','敦煌郡',94.61,40.15,742,757,'今甘肃敦煌',1],
+    ['治所','沙州',94.61,40.15,758,785,'今甘肃敦煌',1],
+    ['治所','兴元府',107.03,33.07,784,884,'今陕西汉中，山南西道治所',2],
+  ],
+  '武周': [
+    ['都城','神都洛阳',112.46,34.65,690,704,'今河南洛阳隋唐洛阳城'],
+    ['重镇','长安',108.94,34.25,690,704,'今陕西西安城区'],
+    ['重镇','扬州',119.44,32.40,690,704,'今江苏扬州'],
+    ['治所','越州',120.58,30.00,690,704,'今浙江绍兴',2],
+    ['治所','洪州',115.89,28.68,690,704,'今江西南昌',2],
+    ['治所','鄂州',114.31,30.55,690,704,'今湖北武汉武昌',2],
+  ],
+  '关中诸镇与唐廷': [
+    ['都城','长安',108.94,34.25,885,903,'今陕西西安城区'],
+    ['都城','洛阳',112.46,34.65,904,906,'今河南洛阳隋唐洛阳城'],
+  ],
+  '福建诸州': [
+    ['治所','福州',119.29,26.08,885,892,'今福建福州，唐代福建观察使治所',1],
+  ],
+  '福建（王潮）': [
+    ['治所','福州',119.29,26.08,893,895,'今福建福州，福建观察使王潮治所',1],
+  ],
+  '威武军（王潮）': [
+    ['治所','福州',119.29,26.08,896,897,'今福建福州，威武军治所',1],
+  ],
+  '威武军（王审知）': [
+    ['治所','福州',119.29,26.08,898,908,'今福建福州，威武军治所',1],
+  ],
+  '安西都护府': [
+    ['治所','龟兹',82.98,41.72,658,763,'今新疆库车一带'],
+  ],
+  '安西都护府（孤悬坚守）': [
+    ['治所','龟兹',82.98,41.72,764,789,'今新疆库车一带'],
+  ],
+  '北庭都护府': [
+    ['治所','庭州',89.22,44.08,702,763,'今新疆吉木萨尔北庭故城'],
+  ],
+  '西域都护府': [
+    ['治所','乌垒',84.18,41.78,-60,8,'今新疆轮台一带'],
+  ],
+  '吐蕃': [
+    ['都城','逻些',91.13,29.66,633,842,'今西藏拉萨'],
+    ['重镇','沙州',94.66,40.14,786,847,'今甘肃敦煌'],
+  ],
+  '南诏': [
+    ['都城','太和城',100.20,25.63,739,778,'今云南大理太和城遗址'],
+    ['都城','羊苴咩城',100.15,25.69,779,901,'今云南大理古城一带'],
+  ],
+  '后梁': [
+    ['都城','开封府',114.35,34.80,907,908,'今河南开封'],
+    ['都城','洛阳',112.46,34.65,909,912,'今河南洛阳'],
+    ['都城','开封府',114.35,34.80,913,922,'今河南开封'],
+  ],
+  '后唐': [
+    ['都城','洛阳',112.46,34.65,923,935,'今河南洛阳'],
+    ['重镇','晋阳',112.47,37.72,923,935,'今山西太原晋源'],
+  ],
+  '后晋': [
+    ['都城','洛阳',112.46,34.65,936,936,'今河南洛阳'],
+    ['都城','开封府',114.35,34.80,937,946,'今河南开封'],
+  ],
+  '后汉': [
+    ['都城','开封府',114.35,34.80,947,950,'今河南开封'],
+  ],
+  '后周': [
+    ['都城','开封府',114.35,34.80,951,959,'今河南开封'],
+  ],
+  '吴': [
+    ['都城','广陵',119.44,32.40,907,936,'今江苏扬州'],
+  ],
+  '吴越': [
+    ['都城','杭州',120.16,30.23,907,977,'今浙江杭州吴山一带'],
+    ['重镇','越州',120.58,30.00,907,977,'今浙江绍兴'],
+    ['治所','明州',121.55,29.88,907,977,'今浙江宁波',2],
+    ['治所','温州',120.65,28.02,907,977,'今浙江温州',2],
+    ['治所','婺州',119.65,29.09,907,977,'今浙江金华',3],
+  ],
+  '前蜀': [
+    ['都城','成都',104.07,30.67,907,924,'今四川成都'],
+  ],
+  '后蜀': [
+    ['都城','成都',104.07,30.67,934,964,'今四川成都'],
+  ],
+  '楚（马楚）': [
+    ['都城','长沙府',112.98,28.20,907,950,'今湖南长沙'],
+  ],
+  '闽': [
+    ['都城','福州',119.29,26.08,909,944,'今福建福州'],
+    ['重镇','泉州',118.60,24.91,909,944,'今福建泉州'],
+  ],
+  '南汉': [
+    ['都城','兴王府',113.27,23.13,917,970,'今广东广州'],
+  ],
+  '荆南（南平）': [
+    ['都城','江陵',112.19,30.36,924,962,'今湖北荆州'],
+  ],
+  '南唐': [
+    ['都城','金陵',118.80,32.04,937,960,'今江苏南京'],
+    ['都城','南昌府',115.89,28.68,961,961,'今江西南昌'],
+    ['都城','金陵',118.80,32.04,962,974,'今江苏南京'],
+    ['重镇','洪州',115.89,28.68,937,960,'今江西南昌'],
+  ],
+  '北汉': [
+    ['都城','太原府',112.47,37.72,951,978,'今山西太原晋源'],
+  ],
+  '清源军': [
+    ['治所','泉州',118.60,24.91,949,977,'今福建泉州'],
+  ],
+  '北宋': [
+    ['都城','东京开封府',114.35,34.80,960,1126,'今河南开封'],
+    ['重镇','西京河南府',112.46,34.65,960,1126,'今河南洛阳'],
+    ['重镇','杭州',120.16,30.25,978,1126,'今浙江杭州'],
+    ['重镇','泉州',118.60,24.91,978,1126,'今福建泉州'],
+    ['重镇','成都府',104.07,30.67,965,1126,'今四川成都'],
+    ['重镇','太原府',112.55,37.88,982,1125,'今山西太原'],
+    ['治所','越州',120.58,30.00,978,1126,'今浙江绍兴',2],
+    ['治所','明州',121.55,29.88,978,1126,'今浙江宁波',2],
+    ['治所','福州',119.29,26.08,978,1126,'今福建福州',2],
+    ['治所','江陵府',112.19,30.36,963,1126,'今湖北荆州',1],
+    ['重镇','广州',113.27,23.13,971,1126,'今广东广州',1],
+    ['治所','真定府',114.57,38.14,1048,1126,'今河北正定',2],
+  ],
+  '契丹': [
+    ['都城','皇都',119.36,43.96,918,937,'今内蒙古巴林左旗辽上京遗址'],
+    ['都城','上京临潢府',119.36,43.96,938,946,'今内蒙古巴林左旗辽上京遗址'],
+    ['重镇','南京幽都府',116.34,39.88,938,946,'今北京城区西南'],
+  ],
+  '辽': [
+    ['都城','上京临潢府',119.36,43.96,947,1119,'今内蒙古巴林左旗辽上京遗址'],
+    ['重镇','中京大定府',119.29,41.57,1007,1121,'今内蒙古宁城辽中京遗址'],
+    ['重镇','南京析津府',116.34,39.88,1012,1122,'今北京城区西南'],
+    ['重镇','南京幽都府',116.34,39.88,947,1011,'今北京城区西南'],
+    ['重镇','东京辽阳府',123.18,41.27,947,1115,'今辽宁辽阳'],
+    ['重镇','西京大同府',113.30,40.10,1044,1121,'今山西大同'],
+  ],
+  '西夏': [
+    ['都城','兴庆府',106.27,38.47,1038,1204,'今宁夏银川'],
+    ['都城','中兴府',106.27,38.47,1205,1226,'今宁夏银川'],
+    ['重镇','甘州',100.45,38.93,1038,1226,'今甘肃张掖'],
+    ['重镇','凉州',102.64,37.93,1038,1226,'今甘肃武威'],
+    ['重镇','沙州',94.61,40.15,1053,1225,'今甘肃敦煌',2],
+  ],
+  '大理': [
+    ['都城','羊苴咩城',100.15,25.69,937,1252,'今云南大理古城一带'],
+    ['重镇','鄯阐',102.71,25.04,937,1252,'今云南昆明一带'],
+  ],
+  '金': [
+    ['都城','会宁',126.96,45.52,1115,1137,'今黑龙江哈尔滨阿城金上京遗址'],
+    ['都城','上京会宁府',126.96,45.52,1138,1152,'今黑龙江哈尔滨阿城金上京遗址'],
+    ['都城','中都',116.32,39.88,1153,1213,'今北京金中都遗址一带'],
+    ['都城','南京开封府',114.35,34.80,1214,1232,'今河南开封'],
+    ['行在','蔡州',114.36,33.01,1233,1233,'今河南汝南，金末朝廷驻地'],
+    ['重镇','汴京',114.35,34.80,1128,1152,'今河南开封'],
+    ['重镇','南京开封府',114.35,34.80,1153,1213,'今河南开封'],
+    ['重镇','东京辽阳府',123.18,41.27,1116,1214,'今辽宁辽阳'],
+    ['重镇','西京大同府',113.30,40.10,1122,1209,'今山西大同'],
+    ['治所','北京大定府',119.29,41.57,1153,1214,'今内蒙古宁城辽中京遗址',2],
+    ['治所','济南府',117.02,36.67,1137,1212,'今山东济南',2],
+  ],
+  '南宋': [
+    ['都城','南京应天府',115.65,34.39,1127,1127,'今河南商丘，宋高宗在此即位，年内移驻扬州'],
+    ['行在','扬州',119.44,32.40,1128,1128,'今江苏扬州'],
+    ['行在','越州',120.58,30.00,1130,1131,'今浙江绍兴，高宗行在'],
+    ['行在','临安府',120.17,30.23,1132,1136,'今浙江杭州，高宗行在'],
+    ['行在','建康府',118.80,32.05,1137,1137,'今江苏南京，高宗行在'],
+    ['行在','临安府',120.17,30.23,1138,1275,'今浙江杭州凤凰山宋城一带'],
+    ['重镇','建康府',118.80,32.05,1127,1136,'今江苏南京'],
+    ['重镇','建康府',118.80,32.05,1138,1274,'今江苏南京'],
+    ['重镇','泉州',118.60,24.91,1127,1275,'今福建泉州'],
+    ['重镇','平江府',120.62,31.31,1129,1274,'今江苏苏州'],
+    ['重镇','襄阳府',112.15,32.01,1127,1272,'今湖北襄阳'],
+    ['治所','绍兴府',120.58,30.00,1131,1275,'今浙江绍兴',2],
+    ['治所','明州',121.55,29.88,1127,1193,'今浙江宁波',2],
+    ['治所','庆元府',121.55,29.88,1194,1275,'今浙江宁波',2],
+    ['治所','鄂州',114.31,30.55,1127,1273,'今湖北武汉武昌',2],
+    ['治所','潭州',112.98,28.20,1127,1274,'今湖南长沙',2],
+    ['治所','福州',119.29,26.08,1127,1275,'今福建福州',1],
+    ['重镇','广州',113.27,23.13,1127,1275,'今广东广州',1],
+    ['治所','隆兴府',115.89,28.68,1165,1274,'今江西南昌',2],
+    ['治所','重庆府',106.58,29.56,1189,1275,'今重庆渝中',2],
+    ['治所','成都府',104.07,30.67,1127,1235,'今四川成都',1],
+  ],
+  '南宋（闽广行朝）': [
+    ['行在','福州',119.29,26.08,1276,1276,'今福建福州，端宗在此即位'],
+    ['行在','碙洲',110.60,20.91,1278,1278,'通常认为在今广东湛江硇洲岛'],
+  ],
+  '大蒙古国': [
+    ['都城','哈剌和林',102.84,47.20,1235,1259,'今蒙古国哈拉和林'],
+    ['都城','开平府',116.19,42.36,1260,1262,'今内蒙古正蓝旗元上都遗址'],
+    ['都城','上都',116.19,42.36,1263,1263,'今内蒙古正蓝旗元上都遗址'],
+    ['都城','中都',116.38,39.95,1264,1270,'今北京元大都一带'],
+  ],
+  '元': [
+    ['都城','大都',116.40,39.93,1272,1367,'今北京城区'],
+    ['重镇','上都',116.19,42.36,1271,1357,'今内蒙古正蓝旗元上都遗址'],
+    ['重镇','杭州路',120.16,30.25,1278,1357,'今浙江杭州'],
+    ['重镇','泉州路',118.60,24.91,1278,1356,'今福建泉州'],
+    ['重镇','平江路',120.62,31.31,1276,1355,'今江苏苏州'],
+    ['治所','庆元路',121.55,29.88,1277,1347,'今浙江宁波',2],
+    ['治所','绍兴路',120.58,30.00,1276,1350,'今浙江绍兴',2],
+    ['治所','婺州路',119.65,29.09,1276,1350,'今浙江金华',3],
+    ['治所','中庆路',102.71,25.04,1276,1362,'今云南昆明，云南行省治所',1],
+    ['治所','武昌路',114.31,30.55,1301,1350,'今湖北武汉武昌',2],
+    ['治所','福州路',119.29,26.08,1279,1356,'今福建福州',2],
+  ],
+  '元梁王': [
+    ['治所','中庆路',102.71,25.04,1363,1367,'今云南昆明，元梁王驻地',1],
+  ],
+  '明': [
+    ['都城','应天府',118.83,32.04,1368,1420,'今江苏南京明故宫一带'],
+    ['都城','京师',116.40,39.92,1421,1643,'今北京故宫一带'],
+    ['重镇','南京',118.83,32.04,1421,1643,'今江苏南京明故宫一带'],
+    ['重镇','苏州府',120.62,31.31,1368,1643,'今江苏苏州'],
+    ['重镇','杭州府',120.16,30.25,1368,1643,'今浙江杭州'],
+    ['重镇','广州府',113.27,23.13,1368,1643,'今广东广州'],
+    ['重镇','西安府',108.94,34.26,1369,1642,'今陕西西安'],
+    ['治所','宁波府',121.55,29.88,1381,1643,'今浙江宁波',2],
+    ['治所','绍兴府',120.58,30.00,1368,1643,'今浙江绍兴',2],
+    ['治所','开封府',114.35,34.80,1368,1641,'今河南开封',2],
+    ['治所','武昌府',114.31,30.55,1368,1642,'今湖北武汉武昌',1],
+    ['治所','济南府',117.02,36.67,1368,1643,'今山东济南',2],
+    ['治所','太原府',112.55,37.88,1368,1643,'今山西太原',2],
+    ['治所','成都府',104.07,30.67,1371,1643,'今四川成都',1],
+    ['治所','云南府',102.71,25.04,1382,1643,'今云南昆明',1],
+    ['治所','福州府',119.29,26.08,1368,1643,'今福建福州',2],
+  ],
+  '后金': [
+    ['都城','赫图阿拉',124.85,41.71,1616,1620,'今辽宁新宾赫图阿拉城'],
+    ['都城','辽阳',123.18,41.27,1621,1624,'今辽宁辽阳'],
+    ['都城','沈阳',123.46,41.80,1625,1633,'今辽宁沈阳'],
+    ['都城','盛京',123.46,41.80,1634,1635,'今辽宁沈阳'],
+  ],
+  '清': [
+    ['都城','盛京',123.46,41.80,1636,1643,'今辽宁沈阳'],
+    ['都城','京师',116.40,39.92,1644,1911,'今北京故宫一带'],
+    ['重镇','盛京',123.46,41.80,1644,1911,'今辽宁沈阳'],
+    ['重镇','江宁府',118.80,32.05,1645,1852,'今江苏南京'],
+    ['重镇','江宁府',118.80,32.05,1864,1911,'今江苏南京'],
+    ['重镇','苏州府',120.62,31.31,1645,1911,'今江苏苏州'],
+    ['重镇','广州府',113.27,23.13,1650,1911,'今广东广州'],
+    ['重镇','杭州府',120.16,30.25,1645,1911,'今浙江杭州'],
+    ['重镇','迪化',87.62,43.80,1763,1911,'今新疆乌鲁木齐'],
+    ['治所','台湾府',120.20,23.00,1684,1886,'今台湾台南',2],
+    ['治所','台南府',120.20,23.00,1887,1894,'今台湾台南',2],
+    ['治所','台北府',121.51,25.04,1879,1894,'今台湾台北',2],
+    ['治所','惠远城',80.91,43.93,1763,1863,'今新疆霍城，伊犁将军驻地',1],
+    ['治所','惠远城',80.91,43.98,1894,1911,'今新疆霍城，伊犁将军驻地',1],
+    ['重镇','上海县',121.49,31.23,1843,1911,'今上海，开埠后的上海县城',2],
+    ['治所','天津府',117.19,39.14,1731,1911,'今天津',2],
+    ['治所','福州府',119.29,26.08,1646,1673,'今福建福州',2],
+    ['治所','福州府',119.29,26.08,1676,1911,'今福建福州',2],
+    ['治所','成都府',104.07,30.67,1660,1672,'今四川成都',1],
+    ['治所','成都府',104.07,30.67,1681,1911,'今四川成都',1],
+    ['治所','云南府',102.71,25.04,1661,1672,'今云南昆明',1],
+    ['治所','云南府',102.71,25.04,1682,1911,'今云南昆明',1],
+    ['治所','济南府',117.02,36.67,1645,1911,'今山东济南',2],
+  ],
+  '大顺（李自成）': [
+    ['都城','西京',108.94,34.26,1644,1644,'今陕西西安，李自成在此建立大顺政权'],
+  ],
+  '大西（张献忠）': [
+    ['都城','西京',104.07,30.67,1644,1644,'今四川成都'],
+  ],
+  '南明': [
+    ['都城','南京',118.83,32.04,1644,1644,'今江苏南京'],
+    ['行在','福京',119.30,26.07,1645,1645,'今福建福州，隆武政权'],
+    ['行在','肇庆',112.46,23.05,1646,1646,'今广东肇庆，永历帝在此即位'],
+    ['行在','安龙',105.49,25.11,1652,1655,'今贵州安龙，永历政权'],
+    ['行在','昆明',102.71,25.04,1656,1658,'今云南昆明，永历政权'],
+  ],
+  '南明（明郑）': [
+    ['治所','安平',120.16,23.00,1662,1682,'今台湾台南安平'],
+  ],
+  '太平天国': [
+    ['都城','天京',118.80,32.05,1853,1863,'今江苏南京'],
+    ['重镇','安庆',117.05,30.52,1853,1860,'今安徽安庆'],
+  ],
+  '中华民国': [
+    ['首都','北京',116.40,39.92,1912,1915,'今北京，1912年临时政府迁入'],
+    ['首都','南京',118.80,32.05,1928,1936,'今江苏南京'],
+    ['战时首都','重庆',106.58,29.56,1937,1945,'今重庆渝中，国民政府战时驻地'],
+    ['重镇','上海',121.49,31.23,1912,1936,'今上海'],
+    ['重镇','广州',113.27,23.13,1928,1937,'今广东广州'],
+    ['重镇','成都',104.07,30.67,1928,1945,'今四川成都'],
+    ['重镇','北平',116.40,39.92,1928,1936,'今北京',2],
+    ['重镇','汉口',114.28,30.59,1929,1937,'今湖北武汉汉口',2],
+    ['重镇','昆明',102.71,25.04,1938,1945,'今云南昆明，抗战时期西南联大所在地',1],
+    ['重镇','西安',108.94,34.26,1936,1945,'今陕西西安',2],
+    ['重镇','长沙',112.98,28.20,1937,1943,'今湖南长沙',2],
+  ],
+  '北洋政府 · 皖系（段祺瑞）': [
+    ['首都','北京',116.40,39.92,1916,1919,'今北京'],
+  ],
+  '北洋政府 · 直系（曹锟 · 吴佩孚）': [
+    ['首都','北京',116.40,39.92,1920,1923,'今北京'],
+  ],
+  '北洋政府 · 奉系（张作霖）': [
+    ['首都','北京',116.40,39.92,1924,1925,'今北京'],
+  ],
+  '安国军政府 · 奉系（张作霖）': [
+    ['治所','北京',116.40,39.92,1927,1927,'今北京'],
+  ],
+  '国民政府': [
+    ['治所','广州',113.27,23.13,1926,1926,'今广东广州'],
+    ['首都','南京',118.80,32.05,1927,1927,'今江苏南京'],
+    ['重镇','武汉',114.28,30.59,1927,1927,'今湖北武汉，武汉国民政府驻地'],
+  ],
+  '伪满洲国（日占）': [
+    ['都城','新京',125.32,43.89,1932,1944,'今吉林长春'],
+    ['重镇','奉天',123.46,41.80,1932,1944,'今辽宁沈阳'],
+  ],
+  '台湾（日占）': [
+    ['治所','台北',121.51,25.04,1895,1944,'今台湾台北'],
+  ],
+  '高句丽': [
+    ['都城','国内城',126.19,41.12,9,426,'今吉林集安国内城遗址'],
+    ['都城','平壤',125.75,39.03,427,667,'今朝鲜平壤一带'],
+  ],
+  '百济': [
+    ['都城','汉城',127.11,37.53,25,474,'今韩国首尔东部一带'],
+    ['都城','熊津',127.13,36.46,475,537,'今韩国公州'],
+    ['都城','泗沘',126.92,36.28,538,659,'今韩国扶余'],
+  ],
+  '新罗': [
+    ['都城','金城',129.22,35.83,9,935,'今韩国庆州'],
+  ],
+  '高丽': [
+    ['都城','开京',126.56,37.97,936,1231,'今朝鲜开城'],
+    ['都城','江都',126.49,37.75,1232,1269,'今韩国江华岛'],
+    ['都城','开京',126.56,37.97,1270,1387,'今朝鲜开城'],
+  ],
+  '朝鲜': [
+    ['都城','汉城',126.98,37.57,1394,1896,'今韩国首尔'],
+    ['重镇','平壤',125.75,39.03,1392,1896,'今朝鲜平壤'],
+  ],
+  '渤海': [
+    ['都城','上京龙泉府',129.17,44.12,755,784,'今黑龙江宁安渤海上京遗址'],
+    ['都城','上京龙泉府',129.17,44.12,794,924,'今黑龙江宁安渤海上京遗址'],
+  ],
+  '大越（安南）': [
+    ['都城','华闾',105.91,20.28,979,1009,'今越南宁平华闾古都'],
+    ['都城','升龙',105.84,21.04,1010,1396,'今越南河内升龙皇城'],
+  ],
+  '西藏': [
+    ['治所','拉萨',91.13,29.66,1642,1719,'今西藏拉萨，甘丹颇章政权驻地'],
+  ],
+  '西藏（驻藏大臣）': [
+    ['治所','拉萨',91.13,29.66,1720,1758,'今西藏拉萨'],
+  ],
+  '高昌回鹘': [
+    ['都城','高昌',89.53,42.85,960,1126,'今新疆吐鲁番高昌故城'],
+  ],
+  '喀喇汗王朝': [
+    ['重镇','喀什噶尔',75.99,39.47,960,1126,'今新疆喀什'],
+  ],
+  '蒙古人民共和国': [
+    ['首都','乌兰巴托',106.92,47.92,1924,1945,'今蒙古国乌兰巴托'],
+  ],
+}).map(([polity, places]) => [
+  polity,
+  places.map(([kind, name, lon, lat, from, to, modern, priority = 1]) => ({
+    kind, name, lon, lat, from, to, modern, polity, priority,
+  })),
+]));
+
+function isCapital(city) {
+  return city.kind === '都城' || city.kind === '行在' || city.kind.endsWith('首都');
+}
+// Only link places whose current-location note and coordinates agree. Never
+// treat the closest city to a random tap as an intended selection.
+function linkCityRecords() {
+  const records = availableCities();
+  for (const places of historicalCitiesByPolity.values()) {
+    for (const place of places) {
+      place.linkedCity = matchModernCity(place, records);
+    }
+  }
+}
+function currentHistoricPlaces() {
+  const titles = new Set(state.activeFeatures.map(feature => feature.title));
+  return [...titles].flatMap(title => historicalCitiesByPolity.get(title) ?? [])
+    .filter(place => state.year >= place.from && state.year <= place.to)
+    .map(place => historicalAtYear(place,state.year));
+}
+function placeFor(city) {
+  if (!city) return;
+  const places = currentHistoricPlaces().filter(place => place.linkedCity === city);
+  return places.find(isCapital) || places[0];
+}
+function refreshHistoricalCities() {
+  state.historicalCities = state.showHistoricalCities ? currentHistoricPlaces() : [];
+}
+function showAncientPlace(place) {
+  stopPlaying();
+  const panel = $('ancient-info');
+  const city = place.linkedCity;
+  $('ancient-title').textContent = place.name;
+  panel.replaceChildren(create('strong','',shortYear(state.year) + ' · ' + place.polity + ' · ' + place.kind),
+    create('p','guide',place.modern));
+  if (city) {
+    const button = create('button','action','查看' + city.fullName + '沿革');
+    button.type = 'button';
+    button.addEventListener('click',() => {
+      $('ancient-dialog').close();
+      showModernCities(true);
+      selectModernCity(city);
+      openHistory();
+    });
+    panel.append(button);
+  }
+  $('ancient-dialog').showModal();
+}
+$('compare-regimes').addEventListener('click',openComparison);
+function openComparison() {
+  stopPlaying();
+  const places = currentHistoricPlaces();
+  const group = $('period-comparison');
+  const entries = legendEntries(state.activeFeatures.concat(state.cityControlMarkers))
+    .filter(f => !outsidePeriod(f.title,state.year));
+  $('period-title').textContent = shortYear(state.year) + ' · 同期对照';
+  group.replaceChildren();
+  for (const f of entries) {
+    const own = places.filter(place => place.polity === f.title || place.nominal === f.title && !isCapital(place));
+    const capital = own.filter(isCapital);
+    const seats = capital.length ? capital : own.filter(place => place.kind === '治所');
+    const button = create('button','compare-row');
+    button.type = 'button';
+    button.setAttribute('aria-pressed',String(state.highlighted === f.title));
+    const summary = create('span','');
+    summary.append(create('strong','',f.title),create('small','',formatLegendChronology(legendChronology(f.title,state.year))));
+    const label = seats.length ? seats.map(place => place.name + ' · ' + place.kind).join('、') :
+      f.pointOnly ? '部分城市' : f.role === 0 ? '周边政权或区域' : '暂无都城资料';
+    button.append(swatch(f.color),summary,create('span','seat',label));
+    button.addEventListener('click',() => {
+      $('period-dialog').close();
+      clearOrFocus(f.title);
+      $('map').scrollIntoView({block:'nearest'});
+    });
+    group.append(button);
+  }
+  if (!$('period-dialog').open) $('period-dialog').showModal();
+}
+
+function visibleHistoricalMarkers() {
+  const maxPriority = view.zoom >= 1.8 ? 3 : view.zoom >= 1.3 ? 2 : 1;
+  const candidates = [];
+  for (const city of state.historicalCities) {
+    if (state.highlighted && city.polity !== state.highlighted) continue;
+    if (city.priority > maxPriority) continue;
+    const [x,y] = project(city.lon,city.lat);
+    if (x < 8 || y < 8 || x > view.width - 8 || y > view.height - 8) continue;
+    const marker = {x,y,city,radius:isCapital(city) ? 7 : 5};
+    candidates.push(marker);
+  }
+  candidates.sort((a,b) => b.radius - a.radius || a.city.priority - b.city.priority);
+  const markers = [];
+  for (const candidate of candidates) {
+    const crowded = markers.some(other => Math.hypot(candidate.x - other.x,candidate.y - other.y) < candidate.radius + other.radius + 1);
+    if (!crowded) markers.push(candidate);
+  }
+  return markers;
+}
+function drawHistoricalCities(markers, claim, wide) {
+  for (const marker of markers) {
+    const {x,y,city} = marker;
+    const capital = isCapital(city);
+    const radius = capital ? 6.5 : 4.4;
+    const color = capital ? '#70490c' : '#5f334d';
+    ctx.beginPath();
+    const vertices = capital ? 10 : 4;
+    for (let i = 0; i < vertices; i++) {
+      const angle = -Math.PI / 2 + i * 2 * Math.PI / vertices;
+      const length = capital && i % 2 ? radius * .46 : radius;
+      const px = x + Math.cos(angle) * length;
+      const py = y + Math.sin(angle) * length;
+      if (i === 0) ctx.moveTo(px,py);
+      else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#fff9e8';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = capital ? '#f5d77c' : '#8a5474';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.font = `${capital ? 700 : 600} ${wide ? 12 : 11}px -apple-system, "PingFang SC", sans-serif`;
+    const width = ctx.measureText(city.name).width + 6;
+    const gap = marker.radius + 1;
+    const options = [[x + gap,y - 8],[x - width - gap,y - 8],[x - width / 2,y + gap],[x - width / 2,y - gap - 15]];
+    for (const [left,top] of options) {
+      if (!claim(left,top,width,15)) continue;
+      paintLabel(city.name,left + 3,top + 7.5,color,'#fff9e8',3.4);
+      marker.label = {left,top,width};
+      break;
+    }
+  }
+}
+function regimeAt(location) {
+  const record = independentControlAt(location,state.year);
+  if (record) return record;
+  const area = featureAt(location.lon,location.lat,state.activeFeatures);
+  return area && outsidePeriod(area.title,state.year) ? {title:'当年归属待考'} : area;
+}
+function independentControlAt(location,year) {
+  return controlAtCity(location,year) ?? earlyControlAt(location.name,year) ??
+    lateControlAt(location.name,year) ?? lateTangCityAt(location.name,year);
+}
+function matchModernCity(place,records) {
+  const matches = records.filter(city => place.modern.includes(city.name) &&
+    Math.hypot((place.lon-city.lon)*.82,place.lat-city.lat) < .2);
+  return matches.length === 1 ? matches[0] : null;
+}
+function historicalAtYear(place,year) {
+  const city = place.linkedCity;
+  if (!city) return place;
+  const rule = independentControlAt(city,year);
+  if (!rule || rule.title === place.polity || (place.polity === '闽' && rule.title === '闽（王审知）')) return place;
+  // Overlapping records describe the same place. Keep the name and location,
+  // while displaying the documented controller instead of the nominal dynasty.
+  return {...place,polity:rule.title,nominal:place.polity};
+}
+function showModernCities(show) {
+  state.showCities = show;
+  $('city-toggle').setAttribute('aria-pressed',String(show));
+  if (!show) selectModernCity(null);
+  hideTooltip();
+  scheduleMap();
+}
+let cityHistory, cityHistoryPending;
+const historyURL = 'atlas-data/city-history.json?v=58d3e85acc4a17a2';
+function cityStops() {
+  return cityHistory?.cities[state.selectedCity?.name];
+}
+async function fetchHistory() {
+  if (cityHistory) return true;
+  if (!cityHistoryPending) {
+    cityHistoryPending = loadAtlasJSON(historyURL,data => {
+      if (!Array.isArray(data?.titles) || !availableCities().every(city => {
+        const spans = data?.cities?.[city.name];
+        return spans?.[0]?.[0] === MIN_YEAR && spans.every(([y,i]) => Number.isInteger(y) && y && typeof data.titles[i] === 'string');
+      })) throw new Error('Invalid city history');
+    }).then(data => {
+      cityHistory = data;
+      return true;
+    }).catch(() => false).finally(() => { cityHistoryPending = null; });
+  }
+  return cityHistoryPending;
+}
+let modeTicket = 0;
+async function setCityMode(enabled) {
+  const ticket = ++modeTicket;
+  const button = $('city-mode');
+  stopPlaying();
+  if (enabled && state.selectedCity && !cityHistory) {
+    button.textContent = '加载中…';
+    button.setAttribute('aria-busy','true');
+    const ok = await fetchHistory();
+    if (ticket !== modeTicket) return;
+    button.removeAttribute('aria-busy');
+    if (!ok) {
+      button.textContent = '点此重试';
+      $('city-notice').textContent = '城市沿革加载失败，可重试';
+      return;
+    }
+  }
+  state.cityMode = Boolean(enabled && cityStops());
+  button.removeAttribute('aria-busy');
+  button.textContent = state.cityMode ? '✓ 只看本城' : '只看本城';
+  button.setAttribute('aria-pressed',String(state.cityMode));
+  $('city-notice').textContent = state.cityMode ? '按本城归属变化播放和跳转' : '按全国图幅播放和跳转';
+  for (const [id,label] of [['prev-slice',state.cityMode ? '上一次本城变化' : '上一幅疆域图'],
+      ['next-slice',state.cityMode ? '下一次本城变化' : '下一幅疆域图']]) {
+    $(id).title = label;
+    $(id).setAttribute('aria-label',label);
+  }
+  updatePlayButton(false);
+  updateStepButtons();
+  updateCitySummary();
+  mapSharing?.sync();
+}
+$('city-mode').addEventListener('click',() => setCityMode(!state.cityMode));
+function cityEvidence(city,year) {
+  const record = independentControlAt(city,year);
+  if (record?.note?.match(/年末控制者待考|尚缺/)) return '归属待考';
+  if (record?.source) return '有史料记录';
+  if (record) return '城市记录';
+  return '按图幅推断';
+}
+function updateCitySummary() {
+  const city = state.selectedCity;
+  $('city-summary').hidden = !city;
+  const searchLabel = city ? '换城市' : '搜索城市';
+  $('city-search-label').textContent = searchLabel;
+  $('open-city-search').setAttribute('aria-label',searchLabel);
+  if (!city) return;
+  const title = regimeAt(city)?.title ?? '图幅未标注归属';
+  const place = placeFor(city);
+  const subtitle = place ? [place.name,place.kind].join(' · ') : title === '当年归属待考' ? '跨年图幅' : cityEvidence(city,state.year);
+  $('selected-city-name').textContent = city.fullName;
+  $('selected-city-regime').textContent = title;
+  $('city-historic').textContent = subtitle + ' · 查看沿革';
+  $('city-details').title = [city.fullName,title,subtitle,'查看沿革'].join(' · ');
+}
+function selectModernCity(city) {
+  const changed = city !== state.selectedCity;
+  if (changed) stopPlaying();
+  state.selectedCity = city;
+  if (changed) setCityMode(Boolean(city && state.cityMode));
+  else updateCitySummary();
+  if (city) fetchHistory();
+  if (changed) heritage?.updateCity();
+  hideTooltip();
+  scheduleMap();
+}
+function historyIntro(city) {
+  const record = regimeAt(city);
+  const title = record?.title ?? '图幅未标注归属';
+  const info = $('history-intro');
+  const place = placeFor(city);
+  info.replaceChildren(create('strong','',shortYear(state.year) + ' · ' + title));
+  if (place) info.append(create('p','',place.name + ' · ' + place.kind + '　' + place.modern));
+  if (record?.note) info.append(create('p','',record.note));
+  const area = featureAt(city.lon,city.lat,state.activeFeatures);
+  if (area && area.title !== title && independentControlAt(city,state.year)) {
+    info.append(create('small','','所在区域的色块概括了这一时期的形势。这里按城区记录说明当年归属。'));
+  }
+  const note = create('small','',!record ? '缺少记录' : title === '当年归属待考' ? '跨年图幅 · 缺少当年记录' : cityEvidence(city,state.year));
+  if (record?.source) {
+    const link = create('a','','核对出处 ↗');
+    link.href = record.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    note.append(' · ',link);
+  }
+  info.append(note);
+}
+// The playback index only changes when the displayed name changes. The
+// detailed list must also split at the start/end of an independent record.
+function evidenceSpans(city,stops) {
+  const spans = [];
+  for (const [i,[start,id]] of stops.entries()) {
+    const end = stops[i+1]?.[0] ?? MAX_YEAR+1;
+    let last;
+    for (let year=start;year<end;year++) {
+      if (year === 0) continue;
+      const label = cityHistory.titles[id];
+      const evidence = label === '当年归属待考' ? '归属待考' :
+        label === '图幅未标注归属' ? '缺少记录' : cityEvidence(city,year);
+      if (last !== evidence) spans.push([year,id,evidence]);
+      last = evidence;
+    }
+  }
+  return spans;
+}
+async function openHistory() {
+  const city = state.selectedCity;
+  if (!city) return;
+  stopPlaying();
+  const dialog = $('city-history-dialog');
+  const list = $('city-stops');
+  $('city-history-title').textContent = city.fullName + ' · 归属沿革';
+  historyIntro(city);
+  list.textContent = '正在加载沿革…';
+  if (!dialog.open) dialog.showModal();
+  const ok = await fetchHistory();
+  if (!dialog.open || state.selectedCity !== city) return;
+  if (!ok) {
+    const retry = create('button','action','加载失败，点击重试');
+    retry.addEventListener('click',openHistory);
+    list.replaceChildren(retry);
+    return;
+  }
+  const stops = evidenceSpans(city,cityStops());
+  const rows = stops.map(([year,id,evidence],i) => {
+    const next = stops[i+1]?.[0];
+    const to = next === undefined ? MAX_YEAR : next === 1 ? -1 : next-1;
+    const current = state.year >= year && state.year <= to;
+    const button = create('button','history-row');
+    button.type = 'button';
+    button.append(create('strong','',yearRange(year,to)),create('span','',cityHistory.titles[id]),
+      create('small','',evidence));
+    if (current) button.setAttribute('aria-current','date');
+    button.addEventListener('click',() => {
+      dialog.close();
+      jumpTo(year);
+      $('map').scrollIntoView({block:'nearest'});
+    });
+    return button;
+  });
+  list.replaceChildren(...rows);
+  const current = list.querySelector('[aria-current]');
+  if (current) list.scrollTop = current.offsetTop - list.clientHeight / 3;
+}
+$('city-details').addEventListener('click',openHistory);
+
+$('city-toggle').addEventListener('click',() => showModernCities(!state.showCities));
+const boundaryToggle = $('modern-boundary-toggle');
+boundaryToggle.addEventListener('click', () => {
+  if (prefectureFailed) { retryPrefectureBoundaries(); return; }
+  state.showModernBoundaries = !state.showModernBoundaries;
+  boundaryToggle.setAttribute('aria-pressed',String(state.showModernBoundaries));
+  scheduleMap();
+});
+$('clear-city').addEventListener('click',() => {
+  selectModernCity(null);
+  $('open-city-search').focus({preventScroll:true});
+});
+
+const historicalCityToggle = $('historical-city-toggle');
+historicalCityToggle.addEventListener('click',() => {
+  state.showHistoricalCities = !state.showHistoricalCities;
+  historicalCityToggle.setAttribute('aria-pressed',String(state.showHistoricalCities));
+  $('historical-city-key').hidden = !state.showHistoricalCities;
+  refreshHistoricalCities();
+  hideTooltip();
+  scheduleMap();
+});
+$('open-sources').addEventListener('click',() => $('sources').showModal());
+$('sources').addEventListener('click',(event) => {
+  if (event.target === $('sources')) {
+    const rect = event.target.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) event.target.close();
+  }
+});
+// None of these optional resources blocks the first draw. If one fails,
+// its own control retries only the missing script, without losing map state.
+function attachOptional(ids,control,ready,init) {
+  let pending = false;
+  const button = $(control);
+  if (ready()) { init(); return; }
+  const original = button.getAttribute('title');
+  const retry = create('span','retry-tag','重试');
+  button.append(retry);
+  button.title = '加载失败，点此重试';
+  async function tryAgain(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (pending) return;
+    pending = true;
+    retry.textContent = '…';
+    button.setAttribute('aria-busy','true');
+    await Promise.all(ids.filter(([id,missing]) => missing()).map(([id]) => new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = $(id).dataset.src || $(id).src;
+      script.onload = script.onerror = resolve;
+      document.head.append(script);
+    })));
+    button.removeAttribute('aria-busy');
+    pending = false;
+    if (!ready()) { retry.textContent = '重试'; return; }
+    button.removeEventListener('click',tryAgain,true);
+    retry.remove();
+    if (original) button.title = original;
+    else button.removeAttribute('title');
+    init();
+    scheduleMap();
+  }
+  button.addEventListener('click',tryAgain,true);
+}
+function refreshCityData() {
+  state.cityControlMarkers = [...new Set(availableCities().map(city => controlAtCity(city,state.year)).filter(Boolean))];
+  linkCityRecords();
+  refreshHistoricalCities();
+  renderLegend();
+  updateCitySummary();
+  drawMap();
+}
+function attachExtras() {
+  createCitySearch(city => {
+    showModernCities(true);
+    Object.assign(view,{lon:city.lon,lat:city.lat,zoom:Math.max(view.zoom,2.1)});
+    selectModernCity(city);
+  });
+  // Give the base canvas and city labels priority. Shared views with the
+  // boundary layer turned off do not download any boundary files.
+  let requested = false;
+  function loadBaseBoundaries() {
+    if (!state.showModernBoundaries || requested) return;
+    requested = true;
+    boundaryToggle.removeEventListener('click',loadBaseBoundaries);
+    const script = document.createElement('script');
+    script.src = $('boundary-data').dataset.src;
+    script.fetchPriority = 'low';
+    const missing = () => typeof modernBoundaryLines === 'undefined';
+    script.onload = script.onerror = () => {
+      attachOptional([['boundary-data',missing]],'modern-boundary-toggle',() => !missing(),scheduleMap);
+    };
+    document.head.append(script);
+  }
+  boundaryToggle.addEventListener('click',loadBaseBoundaries);
+  setTimeout(loadBaseBoundaries,0);
+  heritage = createHeritageLauncher(layer => {
+    heritage = layer;
+    if ($('heritage-peek')) mapOverlays.push($('heritage-peek'));
+  });
+  refreshCityData();
+
+  mapSharing = createMapSharing({
+    moved: [view.lon,view.lat,view.zoom].some((value,i) => value !== initialView[i]),
+    changedYear: yearRequest !== initialYearRequest,
+    initialChange,
+  });
+}
+$('tools-status').textContent = '';
+for (const id of deferredControls) $(id).removeEventListener('click',deferClick);
+attachExtras();
+if (waitingControl) {
+  waitingControl.removeAttribute('aria-busy');
+  waitingAction();
+  waitingAction = waitingControl = null;
+}
+performance.mark?.('atlas-tools-ready');

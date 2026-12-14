@@ -18,7 +18,7 @@ const nextYear = year => year === -1 ? 1 : year + 1;
 // Evaluate the same assignment, decoding and point-in-polygon routines used
 // by the browser. Only drawing into a canvas is omitted.
 function loadMap() {
-  const page = read('index.html');
+  const page = read('index.html') + '\n' + read('map-tools.js');
   const between = (start, end) => {
     const a = page.indexOf(start);
     const b = page.indexOf(end,a + start.length);
@@ -31,7 +31,7 @@ function loadMap() {
     if (!line) throw new Error('Missing inline map data: ' + name);
     return JSON.parse(line.slice(prefix.length).trimEnd().replace(/;$/, ''));
   };
-  const atlas = data('ATLAS');
+  const atlas = JSON.parse(read('../tools/atlas.json'));
   for (const chunk of data('atlasRingChunks')) {
     if (!chunk) continue;
     const rings = JSON.parse(read(chunk.url));
@@ -43,14 +43,17 @@ function loadMap() {
       atlas.rings[id] = ring;
     }
   }
-  const assignment = between('function regimeAt(', 'function legendEntries(');
+  const assignment = between('function regimeAt(', 'function showModernCities(');
   const source = [
     read('modern-cities.js'),
     read('late-tang.js'),
     read('city-control-early.js'),
     read('city-control-late.js'),
-    between('const polityYears =','function formatLegendChronology('),
-    between('const occupiedCities =', 'const $ ='),
+    'let legendChronology;',
+    between('const polityYears =','for (const [rank, encoded]'),
+    between('function outsidePeriod(', 'function formatLegendChronology('),
+    between('const historicalCitiesByPolity =','function isCapital('),
+    between('const importantColors =','const $ ='),
     between('const alphabet =', 'const landPath ='),
     assignment,
     'const state = {}; const ranges = buildMapRanges(ATLAS);',
