@@ -92,7 +92,7 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   html,body {height:100%;overflow:hidden;overscroll-behavior:none}
   html body {background:#d6e8e8}
   body .site-header, main .intro, #map .map-topline, #map #historical-city-key,
-  #map .map-controls:not(.m-open), main .timeline-top, main .range-wrap,
+  #map .map-controls, main .timeline-top, main .range-wrap,
   main .timeline .periods, main .timeline #open-city-search, main .panel {display:none}
   body main {height:100vh;height:100dvh;max-width:none;position:relative;padding:0;isolation:isolate}
   main .atlas {position:absolute;inset:0;display:block;border:0;border-radius:0;overflow:hidden}
@@ -108,7 +108,7 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   .m-only {display:flex}
   .m-only button,button.m-only {border:0;background:transparent;color:var(--m-deep);padding:0;touch-action:manipulation}
   .m-only button:active,button.m-only:active {opacity:.7}
-  #m-head,#m-more,#m-menu,#m-stack,#m-directory,#map .map-controls.m-open {
+  #m-head,#m-more,#m-menu,#m-stack {
     position:absolute;background:#fffdf6fa;box-shadow:var(--m-shadow);border:1px solid #fffdf8;z-index:4;
   }
   #m-head,#m-more {top:var(--m-top);height:46px;align-items:center;border-radius:24px}
@@ -123,6 +123,10 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   #m-menu {max-height:calc(100% - 78px);overflow:auto;touch-action:pan-y;top:calc(var(--m-top) + 54px);right:var(--edge);width:163px;border-radius:15px;padding:5px 10px;flex-direction:column;z-index:7}
   #m-menu button {min-height:44px;text-align:left;padding:0 8px;font-size:14px}
   #m-menu button+button {border-top:1px solid #e7e5db}
+  #m-menu {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #m-zoom {display:flex;border-bottom:1px solid #e7e5db}
+  #m-menu #m-zoom button {display:grid;place-items:center;flex:1;border:0}
+  #m-menu #m-zoom button+button {border-left:1px solid #e7e5db}
   #map .compass {right:calc(var(--edge) + 7px);top:calc(var(--m-top) + 64px);width:31px;pointer-events:none;display:grid;place-items:center;color:var(--m-deep)}
   #map .compass svg {width:30px;height:32px;stroke:none}
   #map .compass .compass-fill {fill:#ab4028}
@@ -134,25 +138,11 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   #m-stack button+button {border-top:1px solid #dcded4}
   #m-stack svg {width:21px;height:21px;stroke-width:1.9}
   #m-layers[aria-expanded=true] {color:var(--accent)}
-  #m-directory {left:var(--edge);bottom:80px;align-items:center;height:44px;gap:8px;font-size:13px;font-weight:600;padding:0 14px;border-radius:23px}
   #map .map-scale {left:calc(var(--edge) + 3px);bottom:41px;font-weight:400;font-size:10px}
   #map .map-disclaimer {bottom:40px;right:var(--edge);background:none;text-shadow:0 0 3px #fffeeb;font-size:10px}
   #map .map-disclaimer .event-slice {display:none}
   #map #event-notice {bottom:76px;z-index:5}
-  #map .map-controls.m-open {
-    display:flex;flex-direction:column-reverse;align-items:stretch;gap:7px;inset:auto;
-    top:54%;right:calc(var(--edge) + 54px);transform:translateY(-50%);z-index:6;
-    width:min(242px,calc(100% - 85px));height:auto;max-height:78%;overflow:auto;
-    padding:9px;border-radius:17px;touch-action:pan-y;overscroll-behavior:contain;
-  }
-  #map .map-controls .map-group {position:static;display:flex;box-shadow:none;border:0;flex:none}
-  #map .map-group button {flex:1;border:none;min-height:43px;background:#f0f1e9}
-  #map .map-controls .map-layers {align-self:stretch;width:100%;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
-  #map .map-layers .city-toggle {min-width:0;width:100%;height:54px;gap:3px;color:#485b53;background:#faf9f3;
-    border:1px solid #e2e2d8;box-shadow:none;font-size:12px;padding:5px 1px;border-radius:10px}
-  #map .map-layers .city-toggle:is([aria-pressed=true],[data-active=true]) {background:#e3efe7;color:#1c5749;border-color:#88b1a1}
-  #map #heritage-layer-control {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;height:44px}
-  #map #heritage-peek {max-width:calc(100% - 149px);top:auto;bottom:81px;right:var(--edge);max-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #map #heritage-peek {max-width:calc(100% - 2 * var(--edge));top:auto;bottom:81px;right:var(--edge);max-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #map #pin:not(.point-only) #event-callout {
     display:block;padding:4px 12px;min-height:29px;max-width:min(180px,56vw);
     background:#a53b25;color:#fff9ec;border:none;border-radius:8px;box-shadow:0 2px 5px #54221025;
@@ -175,7 +165,7 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   .timeline #m-date {grid-area:1/1;align-items:center;gap:clamp(6px,2.6vw,14px);padding-left:calc(var(--edge) + 4px);white-space:nowrap}
   #m-year {font:700 clamp(23px,7.4vw,30px)/1 var(--serif);letter-spacing:-.015em;min-height:44px}
   #m-year small {font-size:14px;letter-spacing:0;margin-inline:2px}
-  #m-era {min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:20px;font-size:13px;height:32px;box-shadow:0 0 0 6px transparent;padding:0 10px;background:#ebefe7;color:#24584c;font-weight:600}
+  #m-era {min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:20px;font-size:13px;height:44px;border-block:6px solid transparent;padding:0 10px;background:#ebefe7 padding-box;color:#24584c;font-weight:600}
   #m-era span {overflow:hidden;text-overflow:ellipsis}
   #m-era svg {width:14px;height:14px;stroke-width:2}
   main .timeline .timeline-controls {display:contents}
@@ -186,28 +176,100 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   main .playback button.play svg {width:25px;height:25px}
   #m-ruler {grid-area:2/1/3/-1}
   .timeline #m-summary {grid-area:3/1/4/-1;display:flex;align-items:center;gap:7px;border-top:1px solid #e3e2d9;margin:3px calc(var(--edge) + 3px) 0;touch-action:none}
-  #m-read,#m-same {height:100%;display:flex;min-width:0;gap:8px;align-items:center;font-size:12px}
-  #m-read {flex:1}
-  #m-read svg {color:#aa412a}
+  #m-read,#m-same,#m-directory {height:100%;min-height:44px;display:flex;min-width:0;gap:5px;align-items:center;font-size:13px;white-space:nowrap}
+  #m-read {flex:1;text-align:left}
+  #m-read svg {width:15px;height:15px;color:#61726a;stroke-width:2}
   #m-read b {font:700 16px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #m-place {color:#647369;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:2}
-  #m-place:not(:empty)::before {content:'·';margin-right:8px}
-  #m-same {color:#526c63;flex:none}
-  #m-same svg {width:16px;height:16px}
+  #m-place {color:#647369;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:4}
+  #m-place:not(:empty)::before {content:'·';margin-right:5px}
+  #m-same {color:#526c63;flex:none;font-size:12px;padding-inline:4px}
+  #m-directory {flex:none;font-weight:600;gap:6px}
+  #m-directory::before {content:'';height:17px;margin-right:7px;border-left:1px solid #d9dcd1}
+  #m-directory svg {color:#a4412e;width:18px;height:18px;stroke-width:1.8}
   main .timeline #city-tools {position:absolute;bottom:calc(100% + 10px);left:var(--edge);width:calc(100% - var(--edge)*2);
     border:0;background:none;box-shadow:var(--m-shadow);border-radius:15px;margin:0;display:block;grid-area:auto;max-width:none}
   main #city-tools .city-summary {border-radius:15px;background:#fffdf6fa;border:1px solid #fafaf2;padding:3px 6px}
   main .timeline #atlas-progress {bottom:calc(100% + 76px);z-index:3}
-  main .atlas:has(#city-summary:not([hidden])) :is(#m-directory,#heritage-peek) {bottom:130px}
+  main .atlas:has(#city-summary:not([hidden])) #heritage-peek {bottom:130px}
   main .atlas:has(#city-summary:not([hidden])) :is(.map-disclaimer,.map-scale) {bottom:100px}
-  #m-jump {width:min(460px,calc(100% - 24px));max-height:85dvh;overflow:auto;background:var(--m-paper);border-radius:20px;padding:16px}
-  #m-jump .year-form {display:flex;gap:8px;position:static;flex-wrap:wrap;margin-bottom:10px}
-  #m-jump .year-form input {text-align:left;padding:6px 12px;border-radius:10px;width:0;min-width:90px;flex:1;height:44px;font-size:16px}
-  #m-jump .year-form button {background:var(--m-deep);color:white;border-radius:10px;min-height:44px;padding:0 18px}
-  #m-jump #year-error {position:static;flex-basis:100%;white-space:normal}
-  #m-jump #periods {display:grid;grid-template-columns:repeat(3,1fr);border:none;margin:0;gap:6px;padding:0;overflow:visible}
-  #m-jump #periods button {background:#f0f1e9;border-radius:10px;min-height:44px;font-size:14px}
-  #m-jump #periods button[aria-current=true] {color:white;background:#235b50}
+  /* A single modal surface replaces the dock. The visible map keeps its scale and position. */
+  #m-jump {
+    position:fixed;inset:auto 0 var(--keyboard,0px);margin:0 auto;padding:0;width:100%;max-width:none;
+    min-height:min(calc(var(--dock) + var(--m-base)),var(--available,100dvh));
+    max-height:min(74dvh,var(--available,100dvh));overflow:hidden;border:0;border-radius:22px 22px 0 0;
+    background:var(--m-paper);color:var(--m-deep);box-shadow:0 -4px 24px #183f3726;
+  }
+  #m-jump[open] {display:flex;flex-direction:column}
+  #m-jump::backdrop {background:#163d331c}
+  #m-jump[data-mode="layers"]::backdrop {background:transparent}
+  #m-jump button,#m-sheet-head {touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #m-jump button {min-height:44px;padding:0;border:0;border-radius:12px;font-size:14px;background:#eff1e9;color:#36584f}
+  #m-jump button:active {opacity:.72}
+  #m-jump #m-sheet-head {position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;
+    padding:10px var(--edge) 4px calc(var(--edge) + 4px);touch-action:none}
+  #m-sheet-head::before {content:'';position:absolute;top:7px;left:calc(50% - 19px);width:38px;height:4px;background:#d4d6cc;border-radius:4px}
+  #m-jump-title {margin:0;font:700 18px/1.4 var(--serif)}
+  #m-jump #m-dismiss {min-width:44px;background:none;color:#216052;font-size:15px;font-weight:600}
+  #m-options {overflow:auto;overscroll-behavior:contain;padding:3px var(--edge) calc(14px + var(--m-base))}
+  #m-jump .map-layers,#m-jump #periods {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:7px;margin:0;padding:0;border:0;overflow:visible;
+  }
+  #m-jump .map-layers .city-toggle {
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    width:100%;height:66px;min-width:0;box-shadow:none;font-size:13px;line-height:1.2;
+  }
+  #m-jump .city-toggle svg {width:20px;height:20px;stroke-width:1.8}
+  #m-jump .map-layers .city-toggle[aria-pressed=true],#m-categories button[aria-pressed=true] {
+    background:#e0eee6;color:#155747;box-shadow:inset 0 0 0 1px #8eb4a4;font-weight:600;
+  }
+  #m-jump .city-toggle[aria-pressed=true]::after {
+    content:'';position:absolute;right:8px;top:7px;width:4px;height:8px;
+    border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);
+  }
+  #m-jump .map-layers #heritage-layer-control {display:none}
+  #m-jump #m-heritage {width:100%;display:flex;align-items:center;gap:8px;margin-top:9px;padding:0 12px;min-height:48px;
+    background:transparent;box-shadow:inset 0 0 0 1px #dfe3d9;font-weight:600}
+  #m-heritage svg:last-child {width:16px}
+  #m-heritage[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
+  #m-heritage-state {margin-left:auto;font-weight:400;color:#566f66;font-size:13px}
+  #m-categories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+  #m-categories button:last-child {grid-column:1/-1}
+  #m-jump #periods button {display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;height:55px;font-weight:600;line-height:1.3;font-size:clamp(12px,3.6vw,15px)}
+  #m-jump #periods button::after {content:attr(data-year);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums;opacity:.86}
+  #m-jump #periods button[aria-current=true],#m-jump #m-year-form button[type=submit] {color:white;background:#195345}
+  #m-year-form {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}
+  #m-year-sign {display:flex;background:#ebeee6;padding:2px;border-radius:14px}
+  #m-jump #m-year-sign button {min-width:52px;background:transparent;padding:0 9px;font-size:13px}
+  #m-jump #m-year-sign button[aria-pressed=true] {background:#fff;color:#135647;font-weight:600;box-shadow:0 1px 4px #153b3024}
+  #m-year-form label {display:flex;align-items:center;gap:4px;padding:0 11px;border-radius:12px;background:white;
+    border:1px solid #a8bbb0;font-size:14px;height:48px}
+  #m-year-form label:focus-within {border-color:#286654;box-shadow:0 0 0 1px #286654}
+  #m-year-input {min-width:0;width:100%;height:100%;font-size:20px;font-weight:600;background:none;
+    padding:0;outline:none;border:0;text-align:center;font-variant-numeric:tabular-nums}
+  #m-jump #m-year-form button[type=submit] {height:48px;min-width:64px;font-weight:600}
+  #m-year-form #m-year-error {grid-column:1/-1;margin:0;color:#647369;font-size:13px}
+  #m-year-form:has([aria-invalid=true]) #m-year-error {color:var(--accent)}
+  body #event-list[open] {
+    position:fixed;inset:var(--viewport-top,0px) 0 var(--keyboard,0px);margin:auto;
+    height:min(84svh,710px,calc(var(--available,100dvh) - 16px));
+  }
+  body #event-list[open] .directory-search {flex:none}
+  body #event-list[open] #chapter-list {min-height:0}
+  /* Leave room for results above a landscape keyboard. */
+  body #event-list.m-short[open] {display:grid;grid-template:52px minmax(0,1fr) / minmax(0,1fr) 44px;
+    padding:0 8px;height:var(--available);max-height:var(--available)}
+  body #event-list.m-short .directory-search {grid-area:1/1;align-self:center}
+  body #event-list.m-short .dialog-title {grid-area:1/2;padding:0;margin:0}
+  body #event-list.m-short :is(.dialog-title h2,.dialog-title small,#event-eras,#match-count) {display:none}
+  body #event-list.m-short #chapter-list {grid-area:2/1/3/-1}
+  #m-jump.m-short #m-sheet-head {padding-block:0}
+  #m-jump.m-short #m-sheet-head::before {display:none}
+  #m-jump.m-short #m-options {padding-block:1px}
+  @media(prefers-reduced-motion:no-preference) {
+    #m-jump[open] {animation:m-enter .18s ease-out}
+    @keyframes m-enter {from {transform:translateY(24px);opacity:.6}}
+  }
   main .atlas .panel.m-expanded {position:absolute;inset:auto 0 0;z-index:5;display:block;overflow:auto;overscroll-behavior:contain;
     border:0;background:var(--m-paper);padding:0 12px calc(16px + var(--m-base));border-radius:22px 22px 0 0;
     height:auto;min-height:0;max-height:65%;box-shadow:0 -5px 32px #1c393b26}
@@ -234,26 +296,31 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
     main .playback button {width:39px}
     .timeline #m-date {gap:4px;padding-left:10px}
     #m-read b {font-size:14px}
+    #m-summary:has(#m-same:not([hidden])) #m-place {display:none}
+    #m-directory {font-size:12px;gap:4px}
+    #m-directory::before {margin-right:4px}
+    #m-year-form {gap:6px}
+    #m-jump #m-year-sign button {min-width:46px;padding:0 7px}
+    #m-year-form label {padding-inline:7px}
   }
   @media (max-height:650px) {
     :root {--dock:148px;--m-top:calc(env(safe-area-inset-top,0px) + 8px)}
     main .atlas>.timeline {grid-template-rows:44px 44px 1fr;padding-top:12px}
     .timeline #m-summary {margin-top:0}
-    #m-directory {bottom:62px}
     #map .map-scale,#map .map-disclaimer {bottom:30px}
-    #map .map-controls.m-open {max-height:80%}
   }
   @media (max-height:480px) and (orientation:landscape) {
     :root {--dock:0px}
     main #map {height:100%}
-    main .atlas>.timeline {width:min(59%,435px);left:auto;right:8px;bottom:max(6px,var(--m-base));padding-bottom:0;height:145px;border-radius:17px}
+    main .atlas>.timeline {width:clamp(min(320px,100% - 16px),59%,435px);left:auto;right:8px;bottom:max(6px,var(--m-base));padding-bottom:0;height:145px;border-radius:17px}
     #m-stack {top:70px;transform:none}
     #map .compass,#map .map-disclaimer {display:none}
-    #m-directory {bottom:44px}
     #map .map-scale {bottom:10px}
     main .atlas .panel.m-expanded {left:auto;width:min(84%,480px);max-height:91%}
-    #map .map-controls.m-open {top:46%;max-height:84%;right:68px;z-index:8}
-    main #map:has(.map-controls.m-open) {z-index:4}
+    #m-jump {width:min(100%,460px);margin-right:0;min-height:min(calc(156px + var(--m-base)),var(--available,100dvh));max-height:min(94dvh,var(--available,100dvh))}
+    #m-jump #periods button {height:46px;font-size:13px}
+    #m-options {padding-bottom:calc(8px + var(--m-base))}
+    #m-summary:has(#m-same:not([hidden])) #m-place {display:none}
     #map #heritage-peek {right:auto;left:12px;bottom:94px;max-width:36%}
   }
 }
@@ -540,6 +607,15 @@ function paintOpeningMap(data) {
 const openingMap = paintOpeningMap({"land":["qpCoFmBqBGSER","ysCoHOBBDVRCYDE","+sC2FNOKGCQGCGD","8tCiHIBGRFCAHNe","ouC6HKbNEAKNQ","urCuIQHFRRY","4uC6FMnBHHALJUFLGJDJFIFDNGDQEIJIFHPILPEUYOKFBFMKGAEIMAAQ","2rC0LQFIEBPGLVjBIVIFIIKJEGKFDBELGBAHdaANPOJDNCGSFEDHFIFcMDEwB","q8BoDaDvBADM","gpCmEIEKJDJKEAHICSL1CDKCBGKESc","o5CgiBKbBVehCLOTBJdUZDHBMNCJPFMIeFQGwBJKAMCUOEEIHI","85CybSDOIFLEHKCjBJPRZMRFJGDFSJXFBWKIAGUAIYBSEC","o4C8ZGABNMZJTJDAVHRGJJJLFGOFCBJHCJNBKJJVAEEHBBIFHIHLBLNLKGMNEvBJBJZECImBW8BCSkBKCHHIFUIWSIQEkBIKIHGCCGHCCE","g0CuVEBCHJJLEPNHMHBSQGDQK","gyCgVKADFIACHNdLHCODJHEIcHICJJBBKGDHGWO","0rCkOFLLWAMSaMGGF","qlCwMCFRXLFPGAQMM","gyBkGOHYpBFRRHLEDMDcIcGB","ktC+FMkBAR","khBgoBw+BAAjDhBBDEYC1BMPFEBFBrBEHFJE7BDhD9BvBXMFSABPUKHDKBJHYIDJEAEQWAgBTLDKFDHIDTbCNJhB7C7CtBVREAIJAnBfBPpBVDLSJWfEVHPdDHJAGPJDIGCFIKOFQFCQCHSPEHFHEGELASMHCEOPCDI-BZMOJCUUJKLBjBVHLXBBNYHEPOAUMmBHHLHEVHDJHCCDVVWLMfSPCDbIJDOCWRfRWCQHLHKABHHAEBBNPFPbHEGJPDKBALHCCFFAFLRBGDNNJCHNjBDHJHCHODDGN-BRDHGHDDHADMEMHEHFJKbRJAVnBSTBDwBvBMvBDZXTbDALJGKLPIILbPEeNINCBMFFBMJORKPACORABXPlBCTKAMpBWFkBlB3BADUNcbUKkBBDBOIUFAAeHQBFFYBiBFBJSBNHDDGCHRNAIDFFAAIDFAMJJIgBLiBBHHKKAFKHEDDAKDDLMHgBHKJFHUFBGDARHLAIDDAKHNBKBLFIAHFBDKAHJBCKDFVLBRLHRBCDZZhBXBJTFFJNBDLEfDCEDLpBCTJAHNKHTBFNLFRQDU9BkEFyBDCEEFKESFQKGLBCKEALCDVTJJCdeYGGKPFRGHKIGLFAGLAXiBhBHLE1BFxCOLapBLfMA5BcCoBqBAbKPiBLYXZnBFEFHBXTDHPRDHPpBH","khBgXUCBqBNGAGIABGJBAYSFQGRWPBAiCEADgB"],"lakes":["2kC2iBHbFJFGHHICAFpBTJABFHFVDTEeEaQIIaSUYAGIGIB","+wB0aPHZEeGMADB","60B+dFDXKKCAMMGNIMCFDOFRHCHGAFB","gzCmcHLFEBKMC","g-BgXDDRGGG","gmB6cBGLABEOABEKFIEFJ","sxBodGBPHVEjBABEBDJBBFJBDTNMAEGEAEGACEQIuBDOCIDCE","60B+dFDXKKCAMMGNIMCFDOFRHCHGAFB","2gCwhBEBFAAHBMHCGADIEGBIEGHSRBBDKFADFDEIJBECDGJEIACGEDKGKDITDHGLDCDB"],"features":[["匈奴",0,[109.94,44.17],283.1824999999999,"#bdc3a3",["+iC6ZFLENFbLT9GoCtCgCxDwCyDa+Ce2DA2KPD7BPtBTlBLhBPBTEZA5BKnBDHELH"]],["月氏",0,[89.2,39.17],267.2802500000005,"#dcd4d8",["2gCkVLALFPCPFPCPDLA9BPpHrBMkCCkBnBEnCa-BMUYYSAIbD3BETGFOeMqCO4CUWS0B2BZeYBoBhB2ErD+GnCHCDBHANHGLBDDJDTDFHH"]],["通古斯诸部",0,[131.41,43.4],90.06614999999965,"#dcd4d8",["uyCibtBfLKtBQWKiC2BlDiCnBQCEgCJuCQqCYqCMyBADFIDRZCNHfhBfHLnBlBlBbVFPKJD","qwC4VEECD","+vC2VAEEB","8uC6UIEGAHF","gvC4WBAAECA","gvCyVFBEE"]],["南越",0,[109.5,23.2],31.388149999998177,"#e6d4b9",["+oC0ODBBHLBBCBDHCFFDGPFDEADDGDPDCHFRADFbDBJHCEKHEHDAEFADEDFRDBHLAHPJHXSASGMkCWCODIGWCEIAACDAIAEGGBEGGDGGOABFGBJRABIEEJMGAGQFAGBCGEIDICABOAADJHEDUGIDAGGACAABECABCBABCCEAABCBAFCABBCDCDCB","0nCkOABBE","6kCwMPBNJARUHSMEOIEBIFE"]],["闽越",0,[118.2,26.3],14.752700000000914,"#dcd4d8",["opC4OBCBEBECCBAAGBCACDABBACBCACDBACBADGEOIECOMIDIKIEDOGAEGAAFECgBWSEEDEFFDCHJDBBEDHADLJFAFFBGGJDIDHDCFDDEDCECDNBEBFBADDGCFFDCABDLACFFFHH"]],["岛夷诸部",0,[120.81,23.51],3.335950000001503,"#e1d9c9",["orCgOKJW+BHGLFRZCP"]],["秦",2,[107.6,34.75],14.064349999998967,"#bc9b77",["4iCsWLFFCLIFBHDFCLHKJDFHHBHQHQPCEICCECIWIKAEAGCIAGBQCGDGDKJGACEEQCGBGPBJOJINEHJRA"]],["楚",1,[111.5,29.8],71.89554999999996,"#a8b9a2",["6lCuUDGCGACAEJKDPBDFAJKFEFEPBFCHAFBELDNIBMJEBKAGACPRTADAJDLHJBDEHADKNULMDKIINYJQCUKEGQCSMWIMMUGHIFIEKBIGIAEBIAEGGDGFGAQDIBEEEAEFAFAHBHBHEFEHCHDJEDABDJAFDDAHCFHCJBDHBDAHE"]],["赵",1,[112.6,38.8],18.016249999999218,"#c6a2b5",["mlC6XDFCHKBICMFGAOBOEADDFABCHABDFHJAHMKKEGIFABCEGIAGFQAAICEGGACAIGGKCCCEICEXIRBREGICIBKLIRENDBJLDLCEDFVHH","ynC0XBABEBKBEDECCICMDIHBL"]],["蜀",1,[103.85,31.15],15.975050000000238,"#a8b9a2",["giC4TGMSIQAEODMDAJAVHBHBDHBBDPQPIFFCHLVAJTVEHYNIXIEAIKBBBEFDDEAUEHSAGBIAEEICGBK"]],["巴",1,[107.15,30.25],15.586199999999735,"#9fb6bd",["ojCiSDNCJQDAEDICEIKEMAKAESUBQFAJADCLKHCPARHNTCJBFDHADCHAFIROAWG"]],["越",1,[119.85,30.65],15.55880000000252,"#d4af98",["srCqUBOTSFKCKIKGACGJBJDBLNHAJBLDDCDEHAPGFEFFFADCHADFHCHDJGHIHQISOQEEDIBAKDCGEHCLMGEAK","yqC4VCACBBA"]],["齐",1,[119.3,36.85],11.887300000000778,"#d4af98",["6qCmXXCRQDMBDDHBBJBFFAHABFFBDALBDEFCCEBGEECEAEGODCJNDDAJEGHMFICKBOICMKEKCECBEEABBIAAGGCBCQCGGKBAEEGJELDRIJB"]],["魏",1,[114.4,35.45],11.480600000000095,"#bcb0a1",["wkCgYlBNFFEDKBEDINBFODKHKNeIBEDGBGHEHKBICKHMAK","snCmVGBCEEAKDAEDGCCEGBEACEEIEDGCEAEPAFGHADFCBGAFHJDLJIAIAEJ"]],["韩",1,[112.5,35.8],10.288350000000491,"#bcb0a1",["4lC8UABBFEFCAIDEAICCEBKGIIBEAGEECBKDKHAHAAIIKEGACBIACEGAENDNCFALGHBJCBJCHIJIDCFEFCDNFCFBFKJ","kmC4VMAADDBDBBE"]],["燕",1,[116.85,40.05],9.609399999999823,"#d4ad82",["ypC2ZJCXFRETFMHCJBHFHSDSCKDQEIGUDIGEKQEjBU"]],["义渠",1,[106.5,36.65],6.833949999999277,"#c6a2b5",["kjCsXNAJDAOBFHCDBHANJGJBDDJBBGBIEGCMHGBMGKHSAIKCGHODEJC"]],["宋",1,[116.4,34.45],3.7890000000006694,"#b6b7d0",["6oCoWFDDCBBHDDDABCDDFBBEFADIEIBGDIDICICGAGACIAKJCHBLGFI"]],["中山",1,[114.55,38.45],1.324699999999666,"#9cb4a9",["mnCqYEDCDCJCDCAQCCMHILEHB"]],["鲁",1,[117.15,35.48],0.8955499999997301,"#b6b7d0",["mpCwWDFDADBAFKDEAOEBK"]],["周",1,[112.5,34.62],0.16259999999988395,"#9cb4a9",["kmC4VCDCDECECAE"]]]});
 </script>
 <!-- end first-paint -->
+    </div>
+    <div class="m-only" id="m-menu" hidden>
+      <div id="m-zoom" role="group" aria-label="地图缩放">
+        <button type="button" id="m-zoom-out" data-use="zoom-out" aria-label="缩小地图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button type="button" id="m-zoom-in" data-use="zoom-in" aria-label="放大地图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <button data-show="legend">政权图例</button><button data-use="compare-regimes">同期对照</button>
+      <button data-show="heritage" hidden>国保名录</button>
+      <button id="m-immersive">沉浸看图</button><button data-use="share-map">分享当前地图</button><button data-use="open-sources">数据与说明</button>
     </div>
     <aside class="panel" id="atlas-panel" aria-label="地图详情">
       <div class="m-sheet-bar m-only">
@@ -1232,22 +1308,14 @@ dialog a { color: var(--accent-dark); }
       <button class="m-only" type="button" id="m-more" aria-label="更多操作" aria-expanded="false" aria-controls="m-menu">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
       </button>
-      <div class="m-only" id="m-menu" hidden>
-        <button data-show="legend">政权图例</button><button data-use="compare-regimes">同期对照</button>
-        <button data-show="heritage" hidden>国保名录</button>
-        <button id="m-immersive">沉浸看图</button><button data-use="share-map">分享当前地图</button><button data-use="open-sources">数据与说明</button>
-      </div>
       <div class="m-only" id="m-stack">
-        <button id="m-layers" aria-controls="map-controls" aria-expanded="false">
+        <button id="m-layers" aria-haspopup="dialog" aria-controls="m-jump" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.6 12 3l9.5 4.6L12 12.3z M2.5 12l9.5 4.7 9.5-4.7M2.5 16.5l9.5 4.7 9.5-4.7"/></svg>图层
         </button>
         <button id="m-fit" aria-label="显示全图">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5q0-1 1-1h4M15 4h4q1 0 1 1v4M20 15v4q0 1-1 1h-4M9 20H5q-1 0-1-1v-4"/></svg><span>全图</span>
         </button>
       </div>
-      <button class="m-only" id="m-directory" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.6 4.7 5.5 4.3 2 5v14c3.3-.8 6.7-.7 10 .9 3.3-1.6 6.7-1.7 10-.9V5c-3.5-.7-7.6-.3-10 1v13.9"/></svg>事件目录
-      </button>
 
       <button type="button" id="clear-focus" title="取消聚焦" hidden></button>
       <div class="compass" aria-hidden="true">
@@ -1344,16 +1412,19 @@ document.getElementById('chronicle').before(document.getElementById('heritage-pa
   <section class="timeline" aria-labelledby="timeline-title">
     <button class="m-only" id="m-grip" type="button" aria-label="展开详情" aria-controls="atlas-panel" aria-expanded="false"></button>
     <div class="m-only" id="m-date">
-      <button type="button" id="m-year" aria-haspopup="dialog" aria-label="跳到指定年份"></button>
-      <button type="button" id="m-era" aria-haspopup="dialog"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+      <button type="button" id="m-year" aria-haspopup="dialog" aria-controls="m-jump" aria-label="跳到指定年份"></button>
+      <button type="button" id="m-era" aria-haspopup="dialog" aria-controls="m-jump"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
     </div>
     <div class="m-only" id="m-ruler"></div>
     <div class="m-only" id="m-summary">
       <button type="button" id="m-read" aria-controls="atlas-panel">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v12H7c-1.7 0-3 .9-3 2.8z M4 18.4q0 2.6 3 2.6h12q2 0 2-2.8V8h-4 M8 8h5 M8 12h4"/></svg>
         <b>政权图例</b><span id="m-place"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
       </button>
-      <button type="button" id="m-same"><span>展开</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
+      <button type="button" id="m-same" aria-haspopup="dialog" aria-controls="event-list" hidden></button>
+      <button type="button" id="m-directory" aria-haspopup="dialog" aria-controls="event-list">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.6 4.7 5.5 4.3 2 5v14c3.3-.8 6.7-.7 10 .9 3.3-1.6 6.7-1.7 10-.9V5c-3.5-.7-7.6-.3-10 1v13.9"/></svg>事件目录
+      </button>
     </div>
     <div class="timeline-top">
       <div class="year-header">
@@ -1403,7 +1474,29 @@ document.getElementById('chronicle').before(document.getElementById('heritage-pa
   </section>
 </main>
 <dialog id="m-jump" aria-labelledby="m-jump-title">
-  <div class="dialog-title"><h2 id="m-jump-title">选择年份与朝代</h2><form method="dialog"><button aria-label="关闭">×</button></form></div>
+  <div id="m-sheet-head">
+    <h2 id="m-jump-title"></h2>
+    <button type="button" id="m-dismiss">取消</button>
+  </div>
+  <div id="m-options">
+    <div id="m-layer-list" hidden>
+      <button type="button" id="m-heritage" aria-controls="m-categories" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 5-1 5-5 5 5 5 1-2 2H4zM6 19h12m-11-7v7m10-7v7m-5-7v7"/></svg>
+        国保文物<span id="m-heritage-state" role="status"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+      <div id="m-categories" role="group" aria-label="国保文物类别" hidden></div>
+    </div>
+    <form id="m-year-form" hidden>
+      <div id="m-year-sign" role="group" aria-label="纪年">
+        <button type="button" id="m-bce">公元前</button>
+        <button type="button" id="m-ce">公元</button>
+      </div>
+      <label><input id="m-year-input" type="text" inputmode="numeric" enterkeyhint="go" maxlength="14" autocomplete="off" aria-label="年份" aria-describedby="m-year-error">年</label>
+      <button type="submit">跳转</button>
+      <p id="m-year-error" role="status"></p>
+    </form>
+  </div>
 </dialog>
 <!-- generate mobile-relief -->
 <script>
@@ -1665,8 +1758,8 @@ function updateView() {
   view.scale = baseScale() * view.zoom;
   view.lon = clamp(view.lon, 70, 143);
   view.lat = clamp(view.lat, 13, 57);
-  $('zoom-in').disabled = view.zoom >= maximumZoom();
-  $('zoom-out').disabled = view.zoom <= .78;
+  $('zoom-in').disabled = $('m-zoom-in').disabled = view.zoom >= maximumZoom();
+  $('zoom-out').disabled = $('m-zoom-out').disabled = view.zoom <= .78;
   canvas.classList.toggle('is-zoomed', view.zoom > 1);
 }
 function resetView() {
@@ -4139,16 +4232,16 @@ function mobileSummary() {
   const same = event && event.year === state.year;
   title.textContent = event ? event.title : '政权图例';
   $('m-place').textContent = event ? (same ? event.place[0] : '回看 ' + shortYear(event.year)) : $('slice-range').textContent;
-  $('m-same').firstElementChild.textContent = count > 1 ? '同年 ' + count + ' 件' : '展开';
-  $('m-same').setAttribute('aria-label',count>1?'查看同年 '+count+' 件事件':'展开详情');
-  $('m-same').dataset.list = String(count>1);
+  $('m-same').hidden = !(count > 1);
+  $('m-same').textContent = count > 1 ? '同年 ' + count + ' 件' : '';
   $('m-read').dataset.panel = event ? 'story' : 'legend';
 }
 
 // A drawer overlays the map without changing its scale or geographic centre.
 function initMobileAtlas() {
   const body = document.body, panel = $('atlas-panel');
-  const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers'), controls = $('map-controls');
+  const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers');
+  const dialog = $('m-jump'), head = $('m-sheet-head');
   const bar = panel.querySelector('.m-sheet-bar');
   const grip = $('m-grip');
   const expanded = () => panel.classList.contains('m-expanded');
@@ -4161,11 +4254,9 @@ function initMobileAtlas() {
     returnTo = null;
   }
   function popover(which) {
-    const before = !menu.hidden || controls.classList.contains('m-open');
+    const before = !menu.hidden;
     menu.hidden = which !== more;
     more.setAttribute('aria-expanded',String(!menu.hidden));
-    controls.classList.toggle('m-open',which===layers);
-    layers.setAttribute('aria-expanded',String(which===layers));
     if (which || before) scheduleMap();
     return before;
   }
@@ -4203,18 +4294,15 @@ function initMobileAtlas() {
   };
   $('m-fit').onclick=resetView;
   more.onclick=()=>popover(menu.hidden?more:null);
-  layers.onclick=()=>popover(controls.classList.contains('m-open')?null:layers);
+  layers.onclick=()=>openPicker('layers');
   $('m-directory').onclick=()=>$('event-directory').click();
   $('m-immersive').onclick=()=>immersive(true);
   $('m-read').onclick=grip.onclick=()=>showSheet();
-  $('m-same').onclick=()=>{
-    if ($('m-same').dataset.list==='true') $('other-events').click();
-    else showSheet();
-  };
+  $('m-same').onclick=()=>$('other-events').click();
   $('m-close').onclick=closeSheet;
   for (const entry of document.querySelectorAll('[data-show]')) entry.onclick=()=>showSheet(entry.dataset.show);
   for (const entry of menu.querySelectorAll('[data-use]')) entry.onclick=()=>{
-    popover();
+    if (!entry.closest('#m-zoom')) popover();
     $(entry.dataset.use).click();
   };
   document.addEventListener('click',e=>{
@@ -4225,8 +4313,7 @@ function initMobileAtlas() {
     if (target.closest('#event-callout')) showSheet('story');
     if (target.closest('#event-fold') && $('event-card').hidden) closeSheet();
     if (target.closest('.chapter-row')) closeSheet();
-    if (target.closest('#heritage-category-menu button')) popover();
-    if (!target.closest('#m-stack,#m-menu,#m-more,#map-controls,#heritage-category-menu,#map-canvas')) popover();
+    if (!target.closest('#m-stack,#m-menu,#m-more,#map-controls,#map-canvas')) popover();
     if (expanded() && target.closest('#map') && !target.closest('#event-callout,#heritage-peek,#map-canvas,#m-menu [data-show]')) closeSheet();
   });
   document.addEventListener('keydown',e=>{
@@ -4250,7 +4337,7 @@ function initMobileAtlas() {
   heritageState();
 
   // Pull the handle up to read, or pull the sticky title bar down to dismiss.
-  for(const el of [grip,$('m-summary'),bar]) {
+  for(const el of [grip,$('m-summary'),bar,head]) {
     let origin, ignoreClick = false;
     el.addEventListener('pointerdown',e=>{
       ignoreClick=false;
@@ -4269,8 +4356,9 @@ function initMobileAtlas() {
       const delta=e.clientY-origin.y;
       origin=null;
       if (!ignoreClick) return;
-      if (el===bar && delta>24) closeSheet();
-      else if (el!==bar && delta< -24) showSheet();
+      if (el===head) { if (delta>24) dismissPicker(); }
+      else if (el===bar) { if (delta>24) closeSheet(); }
+      else if (delta< -24) showSheet();
     });
     el.addEventListener('pointercancel',()=>{origin=null;});
     el.addEventListener('click',e=>{
@@ -4278,36 +4366,158 @@ function initMobileAtlas() {
     },true);
   }
 
-  const dialog=$('m-jump'), form=$('year-form');
-  const originalFormParent=form.parentElement;
-  function openJump(type) {
+  // Keep the original map toggles and period buttons, including their async states.
+  const layerList=$('m-layer-list'), toggles=$('map-controls').querySelector('.map-layers');
+  const categoryMenu=$('heritage-category-menu'), categories=$('m-categories');
+  const categoryButton=$('m-heritage'), categoryControl=$('heritage-layer-control');
+  function syncCategories() {
+    const options=[...categoryMenu.querySelectorAll('button')];
+    if (categories.children.length!==options.length) {
+      categories.replaceChildren(...options.map(option=>{
+        const button=create('button','',option.dataset.heritageCategory==='' ? '不显示国保文物' : option.textContent);
+        button.type='button';
+        button.onclick=()=>option.click();
+        return button;
+      }));
+    }
+    let current='未显示';
+    options.forEach((option,i)=>{
+      const checked=option.getAttribute('aria-checked')==='true';
+      categories.children[i].setAttribute('aria-pressed',String(checked));
+      if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
+    });
+    if (categoryControl.hasAttribute('aria-busy')) current='加载中…';
+    else if ($('heritage-category-label').textContent==='重新选择' || $('heritage-retry')?.hidden===false) current='加载失败，点选重试';
+    $('m-heritage-state').textContent=current;
+  }
+  const categoryChanges=new MutationObserver(syncCategories);
+  function expandCategories(open) {
+    categories.hidden=!open;
+    categoryButton.setAttribute('aria-expanded',String(open));
+    if(open && !categoryMenu.children.length) whenToolsReady(categoryControl,syncCategories);
+  }
+  categoryButton.onclick=()=>expandCategories(categories.hidden);
+
+  const yearForm=$('m-year-form'), number=$('m-year-input'), hint=$('m-year-error');
+  let bce;
+  function setSign(before) {
+    bce=before;
+    $('m-bce').setAttribute('aria-pressed',String(before));
+    $('m-ce').setAttribute('aria-pressed',String(!before));
+    number.removeAttribute('aria-invalid');
+    hint.textContent=before ? fullYear(MIN_YEAR)+'至公元前 1 年' : '公元 1 年至'+fullYear(MAX_YEAR);
+  }
+  for (const button of [$('m-bce'),$('m-ce')]) button.onclick=()=>{
+    setSign(button.id==='m-bce');
+    number.focus({preventScroll:true});
+    number.select();
+  };
+  number.oninput=()=>{
+    // Also accept pasted dates from the map, such as 前221年.
+    const text=number.value.normalize('NFKC').trim();
+    const pasted=parseYear(text);
+    if(pasted!==null && /[^0-9]/.test(text)) {
+      number.value=String(Math.abs(pasted));
+      if (/^(公元|前|[-−+])/.test(text)) bce=pasted<0;
+    }
+    setSign(bce);
+  };
+  yearForm.onsubmit=e=>{
+    e.preventDefault();
+    const digits=number.value.normalize('NFKC').trim();
+    const year=/^\d{1,4}$/.test(digits) ? parseYear((bce?'-':'')+digits) : null;
+    if (year===null) {
+      number.setAttribute('aria-invalid','true');
+      hint.textContent='请输入 1 至 '+(bce ? -MIN_YEAR : MAX_YEAR)+' 之间的年份';
+      number.focus({preventScroll:true});
+      number.select();
+      return;
+    }
+    dismissPicker();
+    jumpTo(year);
+  };
+  // iOS leaves the layout viewport unchanged while the keyboard covers it.
+  const viewport=window.visualViewport;
+  function fitKeyboard() {
+    if (!viewport || !atlasHandheld.matches) return;
+    const active=dialog.open && dialog.dataset.mode==='year' ? dialog : $('event-list');
+    if(!active?.open) return;
+    const overlap=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop);
+    active.classList.toggle('m-short',viewport.height<230 && window.innerHeight-viewport.height>80);
+    active.style.setProperty('--viewport-top',viewport.offsetTop+'px');
+    active.style.setProperty('--keyboard',overlap+'px');
+    active.style.setProperty('--available',viewport.height+'px');
+  }
+  viewport?.addEventListener('resize',fitKeyboard);
+  viewport?.addEventListener('scroll',fitKeyboard);
+  document.addEventListener('focusin',e=>{
+    if (e.target===number || e.target.closest('#event-list')) fitKeyboard();
+  });
+  function resetPicker() {
+    if (dialog.open) return;
+    categoryChanges.disconnect();
+    dialog.classList.remove('m-short');
+    dialog.style.removeProperty('--keyboard');
+    dialog.style.removeProperty('--available');
+    if (dialog.contains(toggles)) $('map-controls').append(toggles);
+    if (dialog.contains(periods)) {
+      if (narrowLayout.matches) $('city-tools').before(periods);
+      else timeline.append(periods);
+    }
+    layers.setAttribute('aria-expanded','false');
+  }
+  function dismissPicker() {
+    dialog.close();
+    resetPicker();
+  }
+  function openPicker(type) {
+    if (dialog.open) return;
+    resetPicker();
     stopPlaying();
     popover();
-    dialog.append(form,periods);
-    yearInput.value=state.year<0?'前'+Math.abs(state.year):String(state.year);
-    yearInput.removeAttribute('aria-invalid');
-    $('year-error').hidden=true;
+    closeSheet();
+    dialog.dataset.mode=type;
+    $('m-jump-title').textContent={year:'跳转年份',era:'选择朝代',layers:'地图图层'}[type];
+    $('m-dismiss').textContent=type==='layers'?'完成':'取消';
+    yearForm.hidden=type!=='year';
+    layerList.hidden=type!=='layers';
+    if(type==='layers') {
+      layers.setAttribute('aria-expanded','true');
+      layerList.prepend(toggles);
+      expandCategories(false);
+      syncCategories();
+      categoryChanges.observe(categoryMenu,{childList:true,subtree:true,attributeFilter:['aria-checked']});
+      categoryChanges.observe(categoryControl,{attributes:true,attributeFilter:['aria-busy','data-active']});
+    } else if(type==='era') {
+      for(const [period,button] of periodButtons) button.dataset.year=shortYear(period.sample);
+      $('m-options').append(periods);
+    } else {
+      number.value=String(Math.abs(state.year));
+      setSign(state.year<0);
+    }
     dialog.showModal();
-    if(type==='year') {yearInput.focus();yearInput.select();}
-    else currentPeriodButton().focus({preventScroll:true});
+    $('m-options').scrollTop=0;
+    if(type==='year') {number.focus({preventScroll:true});number.select();}
+    if(type==='era') currentPeriodButton().focus();
   }
-  $('m-year').onclick=()=>openJump('year');
-  $('m-era').onclick=()=>openJump('era');
-  form.addEventListener('submit',()=>{if(dialog.open && $('year-error').hidden) dialog.close();});
-  periods.addEventListener('click',e=>{if(dialog.open && e.target.closest('button')) dialog.close();});
-  dialog.addEventListener('close',()=>{
-    originalFormParent.append(form);
-    if(narrowLayout.matches) $('city-tools').before(periods);
-    else timeline.append(periods);
-    orderPageSections();
+  $('m-year').onclick=()=>openPicker('year');
+  $('m-era').onclick=()=>openPicker('era');
+  $('m-dismiss').onclick=dismissPicker;
+  periods.addEventListener('click',e=>{if(dialog.contains(periods) && e.target.closest('button')) dismissPicker();});
+  dialog.addEventListener('close',resetPicker);
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) dismissPicker();
   });
   initAtlasRuler();
   initMobileLookup();
   function refresh() {
-    if(dialog.open) dialog.close();
+    if(dialog.open) dismissPicker();
     popover();
     closeSheet();
     body.classList.remove('m-immersive');
+    fitKeyboard();
     syncMobileDate(yearFor(+slider.value));
     mobileSummary();
     renderLegend();
@@ -4315,7 +4525,7 @@ function initMobileAtlas() {
     scheduleMap();
   }
   atlasHandheld.addEventListener('change',refresh);
-  mapOverlays.push($('m-head'),more,$('m-stack'),$('m-directory'),menu,$('city-summary'));
+  mapOverlays.push($('m-head'),more,$('m-stack'),menu,$('city-summary'));
   new ResizeObserver(()=>scheduleMap()).observe($('city-summary'));
   refresh();
 }

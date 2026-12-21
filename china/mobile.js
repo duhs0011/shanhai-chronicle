@@ -15,16 +15,16 @@ function mobileSummary() {
   const same = event && event.year === state.year;
   title.textContent = event ? event.title : '政权图例';
   $('m-place').textContent = event ? (same ? event.place[0] : '回看 ' + shortYear(event.year)) : $('slice-range').textContent;
-  $('m-same').firstElementChild.textContent = count > 1 ? '同年 ' + count + ' 件' : '展开';
-  $('m-same').setAttribute('aria-label',count>1?'查看同年 '+count+' 件事件':'展开详情');
-  $('m-same').dataset.list = String(count>1);
+  $('m-same').hidden = !(count > 1);
+  $('m-same').textContent = count > 1 ? '同年 ' + count + ' 件' : '';
   $('m-read').dataset.panel = event ? 'story' : 'legend';
 }
 
 // A drawer overlays the map without changing its scale or geographic centre.
 function initMobileAtlas() {
   const body = document.body, panel = $('atlas-panel');
-  const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers'), controls = $('map-controls');
+  const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers');
+  const dialog = $('m-jump'), head = $('m-sheet-head');
   const bar = panel.querySelector('.m-sheet-bar');
   const grip = $('m-grip');
   const expanded = () => panel.classList.contains('m-expanded');
@@ -37,11 +37,9 @@ function initMobileAtlas() {
     returnTo = null;
   }
   function popover(which) {
-    const before = !menu.hidden || controls.classList.contains('m-open');
+    const before = !menu.hidden;
     menu.hidden = which !== more;
     more.setAttribute('aria-expanded',String(!menu.hidden));
-    controls.classList.toggle('m-open',which===layers);
-    layers.setAttribute('aria-expanded',String(which===layers));
     if (which || before) scheduleMap();
     return before;
   }
@@ -79,18 +77,15 @@ function initMobileAtlas() {
   };
   $('m-fit').onclick=resetView;
   more.onclick=()=>popover(menu.hidden?more:null);
-  layers.onclick=()=>popover(controls.classList.contains('m-open')?null:layers);
+  layers.onclick=()=>openPicker('layers');
   $('m-directory').onclick=()=>$('event-directory').click();
   $('m-immersive').onclick=()=>immersive(true);
   $('m-read').onclick=grip.onclick=()=>showSheet();
-  $('m-same').onclick=()=>{
-    if ($('m-same').dataset.list==='true') $('other-events').click();
-    else showSheet();
-  };
+  $('m-same').onclick=()=>$('other-events').click();
   $('m-close').onclick=closeSheet;
   for (const entry of document.querySelectorAll('[data-show]')) entry.onclick=()=>showSheet(entry.dataset.show);
   for (const entry of menu.querySelectorAll('[data-use]')) entry.onclick=()=>{
-    popover();
+    if (!entry.closest('#m-zoom')) popover();
     $(entry.dataset.use).click();
   };
   document.addEventListener('click',e=>{
@@ -101,8 +96,7 @@ function initMobileAtlas() {
     if (target.closest('#event-callout')) showSheet('story');
     if (target.closest('#event-fold') && $('event-card').hidden) closeSheet();
     if (target.closest('.chapter-row')) closeSheet();
-    if (target.closest('#heritage-category-menu button')) popover();
-    if (!target.closest('#m-stack,#m-menu,#m-more,#map-controls,#heritage-category-menu,#map-canvas')) popover();
+    if (!target.closest('#m-stack,#m-menu,#m-more,#map-controls,#map-canvas')) popover();
     if (expanded() && target.closest('#map') && !target.closest('#event-callout,#heritage-peek,#map-canvas,#m-menu [data-show]')) closeSheet();
   });
   document.addEventListener('keydown',e=>{
@@ -126,7 +120,7 @@ function initMobileAtlas() {
   heritageState();
 
   // Pull the handle up to read, or pull the sticky title bar down to dismiss.
-  for(const el of [grip,$('m-summary'),bar]) {
+  for(const el of [grip,$('m-summary'),bar,head]) {
     let origin, ignoreClick = false;
     el.addEventListener('pointerdown',e=>{
       ignoreClick=false;
@@ -145,8 +139,9 @@ function initMobileAtlas() {
       const delta=e.clientY-origin.y;
       origin=null;
       if (!ignoreClick) return;
-      if (el===bar && delta>24) closeSheet();
-      else if (el!==bar && delta< -24) showSheet();
+      if (el===head) { if (delta>24) dismissPicker(); }
+      else if (el===bar) { if (delta>24) closeSheet(); }
+      else if (delta< -24) showSheet();
     });
     el.addEventListener('pointercancel',()=>{origin=null;});
     el.addEventListener('click',e=>{
@@ -154,36 +149,158 @@ function initMobileAtlas() {
     },true);
   }
 
-  const dialog=$('m-jump'), form=$('year-form');
-  const originalFormParent=form.parentElement;
-  function openJump(type) {
+  // Keep the original map toggles and period buttons, including their async states.
+  const layerList=$('m-layer-list'), toggles=$('map-controls').querySelector('.map-layers');
+  const categoryMenu=$('heritage-category-menu'), categories=$('m-categories');
+  const categoryButton=$('m-heritage'), categoryControl=$('heritage-layer-control');
+  function syncCategories() {
+    const options=[...categoryMenu.querySelectorAll('button')];
+    if (categories.children.length!==options.length) {
+      categories.replaceChildren(...options.map(option=>{
+        const button=create('button','',option.dataset.heritageCategory==='' ? '不显示国保文物' : option.textContent);
+        button.type='button';
+        button.onclick=()=>option.click();
+        return button;
+      }));
+    }
+    let current='未显示';
+    options.forEach((option,i)=>{
+      const checked=option.getAttribute('aria-checked')==='true';
+      categories.children[i].setAttribute('aria-pressed',String(checked));
+      if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
+    });
+    if (categoryControl.hasAttribute('aria-busy')) current='加载中…';
+    else if ($('heritage-category-label').textContent==='重新选择' || $('heritage-retry')?.hidden===false) current='加载失败，点选重试';
+    $('m-heritage-state').textContent=current;
+  }
+  const categoryChanges=new MutationObserver(syncCategories);
+  function expandCategories(open) {
+    categories.hidden=!open;
+    categoryButton.setAttribute('aria-expanded',String(open));
+    if(open && !categoryMenu.children.length) whenToolsReady(categoryControl,syncCategories);
+  }
+  categoryButton.onclick=()=>expandCategories(categories.hidden);
+
+  const yearForm=$('m-year-form'), number=$('m-year-input'), hint=$('m-year-error');
+  let bce;
+  function setSign(before) {
+    bce=before;
+    $('m-bce').setAttribute('aria-pressed',String(before));
+    $('m-ce').setAttribute('aria-pressed',String(!before));
+    number.removeAttribute('aria-invalid');
+    hint.textContent=before ? fullYear(MIN_YEAR)+'至公元前 1 年' : '公元 1 年至'+fullYear(MAX_YEAR);
+  }
+  for (const button of [$('m-bce'),$('m-ce')]) button.onclick=()=>{
+    setSign(button.id==='m-bce');
+    number.focus({preventScroll:true});
+    number.select();
+  };
+  number.oninput=()=>{
+    // Also accept pasted dates from the map, such as 前221年.
+    const text=number.value.normalize('NFKC').trim();
+    const pasted=parseYear(text);
+    if(pasted!==null && /[^0-9]/.test(text)) {
+      number.value=String(Math.abs(pasted));
+      if (/^(公元|前|[-−+])/.test(text)) bce=pasted<0;
+    }
+    setSign(bce);
+  };
+  yearForm.onsubmit=e=>{
+    e.preventDefault();
+    const digits=number.value.normalize('NFKC').trim();
+    const year=/^\d{1,4}$/.test(digits) ? parseYear((bce?'-':'')+digits) : null;
+    if (year===null) {
+      number.setAttribute('aria-invalid','true');
+      hint.textContent='请输入 1 至 '+(bce ? -MIN_YEAR : MAX_YEAR)+' 之间的年份';
+      number.focus({preventScroll:true});
+      number.select();
+      return;
+    }
+    dismissPicker();
+    jumpTo(year);
+  };
+  // iOS leaves the layout viewport unchanged while the keyboard covers it.
+  const viewport=window.visualViewport;
+  function fitKeyboard() {
+    if (!viewport || !atlasHandheld.matches) return;
+    const active=dialog.open && dialog.dataset.mode==='year' ? dialog : $('event-list');
+    if(!active?.open) return;
+    const overlap=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop);
+    active.classList.toggle('m-short',viewport.height<230 && window.innerHeight-viewport.height>80);
+    active.style.setProperty('--viewport-top',viewport.offsetTop+'px');
+    active.style.setProperty('--keyboard',overlap+'px');
+    active.style.setProperty('--available',viewport.height+'px');
+  }
+  viewport?.addEventListener('resize',fitKeyboard);
+  viewport?.addEventListener('scroll',fitKeyboard);
+  document.addEventListener('focusin',e=>{
+    if (e.target===number || e.target.closest('#event-list')) fitKeyboard();
+  });
+  function resetPicker() {
+    if (dialog.open) return;
+    categoryChanges.disconnect();
+    dialog.classList.remove('m-short');
+    dialog.style.removeProperty('--keyboard');
+    dialog.style.removeProperty('--available');
+    if (dialog.contains(toggles)) $('map-controls').append(toggles);
+    if (dialog.contains(periods)) {
+      if (narrowLayout.matches) $('city-tools').before(periods);
+      else timeline.append(periods);
+    }
+    layers.setAttribute('aria-expanded','false');
+  }
+  function dismissPicker() {
+    dialog.close();
+    resetPicker();
+  }
+  function openPicker(type) {
+    if (dialog.open) return;
+    resetPicker();
     stopPlaying();
     popover();
-    dialog.append(form,periods);
-    yearInput.value=state.year<0?'前'+Math.abs(state.year):String(state.year);
-    yearInput.removeAttribute('aria-invalid');
-    $('year-error').hidden=true;
+    closeSheet();
+    dialog.dataset.mode=type;
+    $('m-jump-title').textContent={year:'跳转年份',era:'选择朝代',layers:'地图图层'}[type];
+    $('m-dismiss').textContent=type==='layers'?'完成':'取消';
+    yearForm.hidden=type!=='year';
+    layerList.hidden=type!=='layers';
+    if(type==='layers') {
+      layers.setAttribute('aria-expanded','true');
+      layerList.prepend(toggles);
+      expandCategories(false);
+      syncCategories();
+      categoryChanges.observe(categoryMenu,{childList:true,subtree:true,attributeFilter:['aria-checked']});
+      categoryChanges.observe(categoryControl,{attributes:true,attributeFilter:['aria-busy','data-active']});
+    } else if(type==='era') {
+      for(const [period,button] of periodButtons) button.dataset.year=shortYear(period.sample);
+      $('m-options').append(periods);
+    } else {
+      number.value=String(Math.abs(state.year));
+      setSign(state.year<0);
+    }
     dialog.showModal();
-    if(type==='year') {yearInput.focus();yearInput.select();}
-    else currentPeriodButton().focus({preventScroll:true});
+    $('m-options').scrollTop=0;
+    if(type==='year') {number.focus({preventScroll:true});number.select();}
+    if(type==='era') currentPeriodButton().focus();
   }
-  $('m-year').onclick=()=>openJump('year');
-  $('m-era').onclick=()=>openJump('era');
-  form.addEventListener('submit',()=>{if(dialog.open && $('year-error').hidden) dialog.close();});
-  periods.addEventListener('click',e=>{if(dialog.open && e.target.closest('button')) dialog.close();});
-  dialog.addEventListener('close',()=>{
-    originalFormParent.append(form);
-    if(narrowLayout.matches) $('city-tools').before(periods);
-    else timeline.append(periods);
-    orderPageSections();
+  $('m-year').onclick=()=>openPicker('year');
+  $('m-era').onclick=()=>openPicker('era');
+  $('m-dismiss').onclick=dismissPicker;
+  periods.addEventListener('click',e=>{if(dialog.contains(periods) && e.target.closest('button')) dismissPicker();});
+  dialog.addEventListener('close',resetPicker);
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog) return;
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) dismissPicker();
   });
   initAtlasRuler();
   initMobileLookup();
   function refresh() {
-    if(dialog.open) dialog.close();
+    if(dialog.open) dismissPicker();
     popover();
     closeSheet();
     body.classList.remove('m-immersive');
+    fitKeyboard();
     syncMobileDate(yearFor(+slider.value));
     mobileSummary();
     renderLegend();
@@ -191,7 +308,7 @@ function initMobileAtlas() {
     scheduleMap();
   }
   atlasHandheld.addEventListener('change',refresh);
-  mapOverlays.push($('m-head'),more,$('m-stack'),$('m-directory'),menu,$('city-summary'));
+  mapOverlays.push($('m-head'),more,$('m-stack'),menu,$('city-summary'));
   new ResizeObserver(()=>scheduleMap()).observe($('city-summary'));
   refresh();
 }
