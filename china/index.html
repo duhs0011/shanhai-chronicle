@@ -79,6 +79,216 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
 .source-button:hover { background: var(--rule); }
 .source-button svg { width: 17px; height: 17px; }
 </style>
+<!-- generate mobile-style -->
+<style>
+/* Handheld map. Keep the original article, layer buttons, year form and player. */
+.m-only {display:none}
+@media (max-width:680px), (max-width:950px) and (max-height:480px) {
+  :root {
+    --dock:158px; --edge:14px; --m-top:calc(env(safe-area-inset-top,0px) + 13px);
+    --m-base:env(safe-area-inset-bottom,0px); --m-deep:#183f37; --m-paper:#fffdf7;
+    --m-shadow:0 2px 5px #46332214,0 4px 16px #46332212;
+  }
+  html,body {height:100%;overflow:hidden;overscroll-behavior:none}
+  html body {background:#d6e8e8}
+  body .site-header, main .intro, #map .map-topline, #map #historical-city-key,
+  #map .map-controls:not(.m-open), main .timeline-top, main .range-wrap,
+  main .timeline .periods, main .timeline #open-city-search, main .panel {display:none}
+  body main {height:100vh;height:100dvh;max-width:none;position:relative;padding:0;isolation:isolate}
+  main .atlas {position:absolute;inset:0;display:block;border:0;border-radius:0;overflow:hidden}
+  main #map {--toolbar-height:0px;width:100%;height:calc(100% - var(--dock) - var(--m-base) + 20px);touch-action:none}
+  #map #map-canvas {touch-action:none;height:100%}
+  .m-only {display:flex}
+  .m-only button,button.m-only {border:0;background:transparent;color:var(--m-deep);padding:0;touch-action:manipulation}
+  .m-only button:active,button.m-only:active {opacity:.7}
+  #m-head,#m-more,#m-menu,#m-stack,#m-directory,#map .map-controls.m-open {
+    position:absolute;background:#fffdf6fa;box-shadow:var(--m-shadow);border:1px solid #fffdf8;z-index:4;
+  }
+  #m-head,#m-more {top:var(--m-top);height:46px;align-items:center;border-radius:24px}
+  #m-head {left:var(--edge);right:calc(var(--edge) + 55px);gap:9px;padding:0 11px;max-width:470px}
+  #m-head a {display:flex;align-items:center;gap:7px;color:#193b33;text-decoration:none;white-space:nowrap;font:700 18px/1 var(--serif);letter-spacing:.04em}
+  #m-head a span {display:grid;place-items:center;width:26px;height:26px;background:#aa412a;color:#fff9ed;border-radius:6px;font-size:18px;letter-spacing:0}
+  #m-search {flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:44px;color:#65736e;font:14px/1.2 var(--sans);white-space:nowrap}
+  #m-search::before{content:'';height:17px;border-left:1px solid #cfcfc4;margin-right:4px}
+  #m-search span {overflow:hidden;text-overflow:ellipsis}
+  #m-more {width:46px;right:var(--edge);justify-content:center}
+  #m-more svg {width:24px;height:24px;fill:currentColor;stroke:none}
+  #m-menu {max-height:calc(100% - 78px);overflow:auto;touch-action:pan-y;top:calc(var(--m-top) + 54px);right:var(--edge);width:163px;border-radius:15px;padding:5px 10px;flex-direction:column;z-index:7}
+  #m-menu button {min-height:44px;text-align:left;padding:0 8px;font-size:14px}
+  #m-menu button+button {border-top:1px solid #e7e5db}
+  #map .compass {right:calc(var(--edge) + 7px);top:calc(var(--m-top) + 64px);width:31px;pointer-events:none;display:grid;place-items:center;color:var(--m-deep)}
+  #map .compass svg {width:30px;height:32px;stroke:none}
+  #map .compass .compass-fill {fill:#ab4028}
+  #map .compass svg path+path {stroke:#294d42;stroke-width:1}
+  #map .compass span {font:600 11px/16px var(--sans)}
+  #map #clear-focus {top:calc(var(--m-top) + 60px);left:var(--edge);border-radius:22px;min-height:40px;max-width:calc(100% - 85px)}
+  #m-stack {right:var(--edge);top:55%;transform:translateY(-50%);width:46px;flex-direction:column;border-radius:15px;align-items:center}
+  #m-stack button {display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 11px/1.25 var(--sans);gap:4px;height:54px;width:44px}
+  #m-stack button+button {border-top:1px solid #dcded4}
+  #m-stack svg {width:21px;height:21px;stroke-width:1.9}
+  #m-layers[aria-expanded=true] {color:var(--accent)}
+  #m-directory {left:var(--edge);bottom:80px;align-items:center;height:44px;gap:8px;font-size:13px;font-weight:600;padding:0 14px;border-radius:23px}
+  #map .map-scale {left:calc(var(--edge) + 3px);bottom:41px;font-weight:400;font-size:10px}
+  #map .map-disclaimer {bottom:40px;right:var(--edge);background:none;text-shadow:0 0 3px #fffeeb;font-size:10px}
+  #map .map-disclaimer .event-slice {display:none}
+  #map #event-notice {bottom:76px;z-index:5}
+  #map .map-controls.m-open {
+    display:flex;flex-direction:column-reverse;align-items:stretch;gap:7px;inset:auto;
+    top:54%;right:calc(var(--edge) + 54px);transform:translateY(-50%);z-index:6;
+    width:min(242px,calc(100% - 85px));height:auto;max-height:78%;overflow:auto;
+    padding:9px;border-radius:17px;touch-action:pan-y;overscroll-behavior:contain;
+  }
+  #map .map-controls .map-group {position:static;display:flex;box-shadow:none;border:0;flex:none}
+  #map .map-group button {flex:1;border:none;min-height:43px;background:#f0f1e9}
+  #map .map-controls .map-layers {align-self:stretch;width:100%;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+  #map .map-layers .city-toggle {min-width:0;width:100%;height:54px;gap:3px;color:#485b53;background:#faf9f3;
+    border:1px solid #e2e2d8;box-shadow:none;font-size:12px;padding:5px 1px;border-radius:10px}
+  #map .map-layers .city-toggle:is([aria-pressed=true],[data-active=true]) {background:#e3efe7;color:#1c5749;border-color:#88b1a1}
+  #map #heritage-layer-control {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;height:44px}
+  #map #heritage-peek {max-width:calc(100% - 149px);top:auto;bottom:81px;right:var(--edge);max-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #map #pin:not(.point-only) #event-callout {
+    display:block;padding:4px 12px;min-height:29px;max-width:min(180px,56vw);
+    background:#a53b25;color:#fff9ec;border:none;border-radius:8px;box-shadow:0 2px 5px #54221025;
+  }
+  #map #event-callout b {display:block;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+  #map #event-callout :is(small,svg) {display:none}
+  #map #pin::after {width:11px;height:11px;left:-8px;top:-8px;border:2.5px solid #fffef6;background:#aa3e24;box-shadow:0 0 0 8px #ad412129,0 0 0 9px #ad412144}
+  #map #pin .event-leader {color:#ae452b}
+  #map #pin.above:not(.point-only) #event-callout::before {content:'';position:absolute;left:calc(50% - 5px);bottom:-5px;border-top:6px solid #a53b25;border-inline:5px solid transparent}
+  #map #pin.above .event-leader {display:none}
+
+  main .atlas>.timeline {
+    position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:47px 44px 1fr;gap:0;padding:14px 0 var(--m-base);margin:0;
+    height:calc(var(--dock) + var(--m-base));z-index:2;background:var(--m-paper);
+    border-radius:22px 22px 0 0;box-shadow:0 -3px 16px #17372d12;border:0;
+  }
+  .timeline #m-grip {position:absolute;top:0;left:calc(50% - 55px);width:110px;height:17px;display:grid;place-items:center;touch-action:none}
+  #m-grip::before,.m-sheet-bar::before {content:'';width:38px;height:4px;background:#d4d6cc;border-radius:5px}
+  .timeline #m-date {grid-area:1/1;align-items:center;gap:clamp(6px,2.6vw,14px);padding-left:calc(var(--edge) + 4px);white-space:nowrap}
+  #m-year {font:700 clamp(23px,7.4vw,30px)/1 var(--serif);letter-spacing:-.015em;min-height:44px}
+  #m-year small {font-size:14px;letter-spacing:0;margin-inline:2px}
+  #m-era {min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:20px;font-size:13px;height:32px;box-shadow:0 0 0 6px transparent;padding:0 10px;background:#ebefe7;color:#24584c;font-weight:600}
+  #m-era span {overflow:hidden;text-overflow:ellipsis}
+  #m-era svg {width:14px;height:14px;stroke-width:2}
+  main .timeline .timeline-controls {display:contents}
+  main .timeline .playback {display:flex;grid-area:1/2;gap:clamp(1px,1.5vw,6px);align-items:center;padding:0 calc(var(--edge) - 3px) 0 4px}
+  main .playback button {display:grid;place-items:center;color:var(--m-deep);width:44px;height:44px;background:transparent;border:none;border-radius:50%;padding:0}
+  main .playback button svg {width:21px;height:21px;fill:currentColor}
+  main .playback button.play {background:#184e42;color:white;width:41px;height:41px}
+  main .playback button.play svg {width:25px;height:25px}
+  #m-ruler {grid-area:2/1/3/-1}
+  .timeline #m-summary {grid-area:3/1/4/-1;display:flex;align-items:center;gap:7px;border-top:1px solid #e3e2d9;margin:3px calc(var(--edge) + 3px) 0;touch-action:none}
+  #m-read,#m-same {height:100%;display:flex;min-width:0;gap:8px;align-items:center;font-size:12px}
+  #m-read {flex:1}
+  #m-read svg {color:#aa412a}
+  #m-read b {font:700 16px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #m-place {color:#647369;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:2}
+  #m-place:not(:empty)::before {content:'·';margin-right:8px}
+  #m-same {color:#526c63;flex:none}
+  #m-same svg {width:16px;height:16px}
+  main .timeline #city-tools {position:absolute;bottom:calc(100% + 10px);left:var(--edge);width:calc(100% - var(--edge)*2);
+    border:0;background:none;box-shadow:var(--m-shadow);border-radius:15px;margin:0;display:block;grid-area:auto;max-width:none}
+  main #city-tools .city-summary {border-radius:15px;background:#fffdf6fa;border:1px solid #fafaf2;padding:3px 6px}
+  main .timeline #atlas-progress {bottom:calc(100% + 76px);z-index:3}
+  main .atlas:has(#city-summary:not([hidden])) :is(#m-directory,#heritage-peek) {bottom:130px}
+  main .atlas:has(#city-summary:not([hidden])) :is(.map-disclaimer,.map-scale) {bottom:100px}
+  #m-jump {width:min(460px,calc(100% - 24px));max-height:85dvh;overflow:auto;background:var(--m-paper);border-radius:20px;padding:16px}
+  #m-jump .year-form {display:flex;gap:8px;position:static;flex-wrap:wrap;margin-bottom:10px}
+  #m-jump .year-form input {text-align:left;padding:6px 12px;border-radius:10px;width:0;min-width:90px;flex:1;height:44px;font-size:16px}
+  #m-jump .year-form button {background:var(--m-deep);color:white;border-radius:10px;min-height:44px;padding:0 18px}
+  #m-jump #year-error {position:static;flex-basis:100%;white-space:normal}
+  #m-jump #periods {display:grid;grid-template-columns:repeat(3,1fr);border:none;margin:0;gap:6px;padding:0;overflow:visible}
+  #m-jump #periods button {background:#f0f1e9;border-radius:10px;min-height:44px;font-size:14px}
+  #m-jump #periods button[aria-current=true] {color:white;background:#235b50}
+  main .atlas .panel.m-expanded {position:absolute;inset:auto 0 0;z-index:5;display:block;overflow:auto;overscroll-behavior:contain;
+    border:0;background:var(--m-paper);padding:0 12px calc(16px + var(--m-base));border-radius:22px 22px 0 0;
+    height:auto;min-height:0;max-height:65%;box-shadow:0 -5px 32px #1c393b26}
+  #atlas-panel.m-expanded #chronicle {margin-top:0}
+  main .m-expanded:not([data-tab=heritage]) #heritage-panel, main .m-expanded:not([data-tab=story]) #chronicle,
+  main .m-expanded:not([data-tab=legend]) :is(.legend-heading,#legend) {display:none}
+  .m-sheet-bar {position:sticky;top:0;z-index:4;align-items:center;justify-content:space-between;height:54px;background:var(--m-paper);touch-action:none}
+  .m-sheet-bar::before {position:absolute;top:7px;left:calc(50% - 19px)}
+  .m-sheet-bar button {padding:0 6px;min-height:44px;font-size:14px}
+  .m-sheet-bar button[aria-pressed=true] {color:var(--accent);font-weight:700}
+  .m-sheet-bar #m-close {width:44px;font-size:23px}
+  body.m-immersive main #map {height:100%}
+  body.m-immersive #map>:not(canvas,#pin,#map-help), body.m-immersive main .atlas>.timeline {display:none}
+  body.m-immersive #map #pin {visibility:hidden}
+  body.m-immersive .map-tooltip {display:none}
+  @media(max-width:362px) {
+    :root {--edge:9px}
+    #m-head {gap:6px;padding:0 8px}
+    #m-search {font-size:12px;gap:4px}
+    #m-head a {font-size:16px;gap:5px}
+    #m-era {font-size:11.5px;padding:0 5px;gap:1px}
+    #m-year {font-size:22px}
+    main .timeline .playback {gap:0;padding-left:1px}
+    main .playback button {width:39px}
+    .timeline #m-date {gap:4px;padding-left:10px}
+    #m-read b {font-size:14px}
+  }
+  @media (max-height:650px) {
+    :root {--dock:148px;--m-top:calc(env(safe-area-inset-top,0px) + 8px)}
+    main .atlas>.timeline {grid-template-rows:44px 44px 1fr;padding-top:12px}
+    .timeline #m-summary {margin-top:0}
+    #m-directory {bottom:62px}
+    #map .map-scale,#map .map-disclaimer {bottom:30px}
+    #map .map-controls.m-open {max-height:80%}
+  }
+  @media (max-height:480px) and (orientation:landscape) {
+    :root {--dock:0px}
+    main #map {height:100%}
+    main .atlas>.timeline {width:min(59%,435px);left:auto;right:8px;bottom:max(6px,var(--m-base));padding-bottom:0;height:145px;border-radius:17px}
+    #m-stack {top:70px;transform:none}
+    #map .compass,#map .map-disclaimer {display:none}
+    #m-directory {bottom:44px}
+    #map .map-scale {bottom:10px}
+    main .atlas .panel.m-expanded {left:auto;width:min(84%,480px);max-height:91%}
+    #map .map-controls.m-open {top:46%;max-height:84%;right:68px;z-index:8}
+    main #map:has(.map-controls.m-open) {z-index:4}
+    #map #heritage-peek {right:auto;left:12px;bottom:94px;max-width:36%}
+  }
+}
+#m-ruler {
+  position: relative; width: 100%; height: 44px; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; cursor: ew-resize;
+}
+#m-ruler:focus-visible { outline: 2px solid #347765; outline-offset: -2px; }
+#m-ruler canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+#m-ruler::before, #m-ruler::after {
+  content: ''; position: absolute; left: 50%; background: #ae4029; pointer-events: none;
+}
+#m-ruler::before { top: 6px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; }
+#m-ruler::after { top: 3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); }
+#m-lookup {
+  width:min(480px,calc(100vw - 24px)); margin:max(12px,env(safe-area-inset-top)) auto 0;
+  max-height:min(75dvh,610px,calc(var(--lookup-height,100dvh) - 28px - env(safe-area-inset-top))); padding:12px 14px; overflow:hidden;
+  border:1px solid #dfdfcf; border-radius:20px; background:#fffdf6; color:#203d36;
+}
+#m-lookup[open] {display:flex;flex-direction:column}
+#m-lookup::backdrop {background:#1e312b66}
+#m-lookup header, #m-lookup label, #m-lookup .lookup-row {display:flex;align-items:center;gap:8px}
+#m-lookup header {flex:none}
+#m-lookup label {flex:1;min-width:0;border:1px solid #bac9bd;border-radius:22px;padding:0 12px;background:#fff}
+#m-lookup label:focus-within {border-color:#366354}
+#m-query {min-width:0;flex:1;border:0;background:transparent;outline:0;padding:0;font-size:16px;height:42px}
+#m-lookup button {background:transparent;border:none;min-height:44px;padding:0;font-size:14px;color:#245749}
+#m-lookup button:focus-visible {outline-offset:-2px}
+#m-lookup header button {min-width:44px}
+#m-matches {overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#m-matches h3 {font-size:12px;color:#63756c;margin:14px 0 4px}
+#m-matches .lookup-row {width:100%;min-height:48px;border-bottom:1px solid #ebe9df;font-size:15px;text-align:left;line-height:1.5;color:#1e312b;padding:5px 0}
+#m-matches .lookup-row:active {background:#edf1e8}
+#m-matches .lookup-row small {margin-left:auto;color:#64736b;max-width:35%;text-align:right}
+#m-matches time {min-width:4.5em;color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
+#m-matches p {padding:22px 0 8px;text-align:center;font-size:14px}
+#m-matches .lookup-more {width:100%;font-size:13px}
+#m-matches .lookup-examples {display:flex;gap:6px;flex-wrap:wrap;padding-top:10px}
+#m-matches .lookup-examples button {border-radius:18px;background:#edf1e8;padding:0 10px;min-height:36px;font-size:13px}
+</style>
+<!-- end mobile-style -->
 </head>
 <body>
 <script>
@@ -248,6 +458,13 @@ function appendLine(path, points, closed) {
   for (const [lon, lat] of points.slice(1)) path.lineTo(lon, -lat);
   if (closed) path.closePath();
 }
+const atlasHandheld = matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
+function atlasStartView() {
+  if (!atlasHandheld.matches) return [105.5,35.7,1];
+  const {width,height} = document.getElementById('map-canvas').getBoundingClientRect();
+  const zoom = Math.min(2.66,Math.max(1.25,(height-78)/Math.max(1,width)*1.9));
+  return [112.5,34.5,zoom];
+}
 // Draw straight into the map canvas. No images, fonts, or extra requests.
 function paintOpeningMap(data) {
   const canvas=document.getElementById('map-canvas'), ctx=canvas.getContext('2d');
@@ -264,14 +481,15 @@ function paintOpeningMap(data) {
     const {width:w,height:h}=canvas.getBoundingClientRect();
     if(!w || !h) return;
     const dpr=Math.min(devicePixelRatio||1,2);
-    const scale=Math.min(w/52.4,h/32.8), sx=scale*.82;
+    const [centerX,centerY,zoom]=atlasStartView();
+    const scale=Math.min(w/52.4,h/32.8)*zoom, sx=scale*.82;
     canvas.width=Math.round(w*dpr);
     canvas.height=Math.round(h*dpr);
     ctx.scale(dpr,dpr);
     ctx.fillStyle='#e2ece9';
     ctx.fillRect(0,0,w,h);
     ctx.save();
-    ctx.translate(w/2-105.5*sx,h/2+35.7*scale);
+    ctx.translate(w/2-centerX*sx,h/2+centerY*scale);
     ctx.scale(sx,scale);
     ctx.lineJoin='round';
     ctx.fillStyle='#ebe8d8';
@@ -297,7 +515,7 @@ function paintOpeningMap(data) {
     ctx.lineJoin='round';
     for(const {name,role,anchor:[lon,lat],area} of labels) {
       if(area<(wide?1.4:role?4.5:32)) continue;
-      const x=w/2+(lon-105.5)*sx, y=h/2-(lat-35.7)*scale;
+      const x=w/2+(lon-centerX)*sx, y=h/2-(lat-centerY)*scale;
       const size=!role?(wide?14:11):area<20?(wide?15:12):(wide?21:15);
       ctx.font='700 '+size+'px "Songti SC","Noto Serif CJK SC",SimSun,serif';
       const r=ctx.measureText(name).width/2+5;
@@ -320,7 +538,13 @@ const openingMap = paintOpeningMap({"land":["qpCoFmBqBGSER","ysCoHOBBDVRCYDE","+
 </script>
 <!-- end first-paint -->
     </div>
-    <aside class="panel" aria-labelledby="legend-title">
+    <aside class="panel" id="atlas-panel" aria-label="地图详情">
+      <div class="m-sheet-bar m-only">
+        <button data-show="story">历史事件</button>
+        <button data-show="legend">政权图例</button>
+        <button data-show="heritage" hidden>国保文物</button>
+        <button id="m-close" aria-label="收起详情">×</button>
+      </div>
 <!-- generate card-styles -->
 <style>
 .panel {--side-x:17px;--side-y:14px;--gutter:clamp(16px,1.65vw,25px)}
@@ -998,13 +1222,37 @@ dialog a { color: var(--accent-dark); }
 </style>
 <!-- end event-styles -->
 <template id="map-actions">
+      <div id="m-head" class="m-only">
+        <a href="../" aria-label="山河纪首页"><span aria-hidden="true">山</span>山河纪</a>
+        <button id="m-search" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="7.2"/><path d="m15.5 15.5 5.5 5.5"/></svg><span>搜索城市、事件</span></button>
+      </div>
+      <button class="m-only" type="button" id="m-more" aria-label="更多操作" aria-expanded="false" aria-controls="m-menu">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
+      <div class="m-only" id="m-menu" hidden>
+        <button data-show="legend">政权图例</button><button data-use="compare-regimes">同期对照</button>
+        <button data-show="heritage" hidden>国保名录</button>
+        <button id="m-immersive">沉浸看图</button><button data-use="share-map">分享当前地图</button><button data-use="open-sources">数据与说明</button>
+      </div>
+      <div class="m-only" id="m-stack">
+        <button id="m-layers" aria-controls="map-controls" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.6 12 3l9.5 4.6L12 12.3z M2.5 12l9.5 4.7 9.5-4.7M2.5 16.5l9.5 4.7 9.5-4.7"/></svg>图层
+        </button>
+        <button id="m-fit" aria-label="显示全图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5q0-1 1-1h4M15 4h4q1 0 1 1v4M20 15v4q0 1-1 1h-4M9 20H5q-1 0-1-1v-4"/></svg><span>全图</span>
+        </button>
+      </div>
+      <button class="m-only" id="m-directory" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.6 4.7 5.5 4.3 2 5v14c3.3-.8 6.7-.7 10 .9 3.3-1.6 6.7-1.7 10-.9V5c-3.5-.7-7.6-.3-10 1v13.9"/></svg>事件目录
+      </button>
+
       <button type="button" id="clear-focus" title="取消聚焦" hidden></button>
       <div class="compass" aria-hidden="true">
         <span>N</span>
         <svg viewBox="0 0 24 30"><path class="compass-fill" d="M12 2 5 23l7-5z"/><path d="m12 2 7 21-7-5-7 5zM12 2v16"/></svg>
       </div>
       <div id="map-tooltip" class="map-tooltip" hidden></div>
-      <div class="map-controls">
+      <div class="map-controls" id="map-controls">
         <div class="map-group">
           <button id="zoom-in" type="button" title="放大地图" aria-label="放大地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
           <button id="zoom-out" type="button" title="缩小地图" aria-label="缩小地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -1091,6 +1339,19 @@ document.getElementById('chronicle').before(document.getElementById('heritage-pa
   </section>
 
   <section class="timeline" aria-labelledby="timeline-title">
+    <button class="m-only" id="m-grip" type="button" aria-label="展开详情" aria-controls="atlas-panel" aria-expanded="false"></button>
+    <div class="m-only" id="m-date">
+      <button type="button" id="m-year" aria-haspopup="dialog" aria-label="跳到指定年份"></button>
+      <button type="button" id="m-era" aria-haspopup="dialog"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+    </div>
+    <div class="m-only" id="m-ruler"></div>
+    <div class="m-only" id="m-summary">
+      <button type="button" id="m-read" aria-controls="atlas-panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v12H7c-1.7 0-3 .9-3 2.8z M4 18.4q0 2.6 3 2.6h12q2 0 2-2.8V8h-4 M8 8h5 M8 12h4"/></svg>
+        <b>政权图例</b><span id="m-place"></span>
+      </button>
+      <button type="button" id="m-same"><span>展开</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
+    </div>
     <div class="timeline-top">
       <div class="year-header">
         <h2 id="timeline-title">历史时间轴</h2>
@@ -1138,6 +1399,99 @@ document.getElementById('chronicle').before(document.getElementById('heritage-pa
     <span class="sr-only" role="status" id="city-notice"></span>
   </section>
 </main>
+<dialog id="m-jump" aria-labelledby="m-jump-title">
+  <div class="dialog-title"><h2 id="m-jump-title">选择年份与朝代</h2><form method="dialog"><button aria-label="关闭">×</button></form></div>
+</dialog>
+<!-- generate mobile-relief -->
+<script>
+// relief.js
+// Decorative ink wash only. Geographic outlines and water use the atlas paths.
+window.atlasRelief = (() => {
+  const colors = new Map(Object.entries({
+    '金':'#e9bfa9','南宋':'#b6ceba','北宋':'#b9ceaf','辽':'#ddba94',
+    '大理':'#d2c3d3','西夏':'#eed5a0','蒙古诸部':'#dedec6','高丽':'#e1d9c4',
+    '秦':'#d3b08c','齐':'#a6c5cb','楚':'#aecab0','赵':'#dbab9a',
+    '燕':'#dbd7ad','韩':'#e5c38b','魏':'#c7b3cd','越':'#a6c8be'
+  }));
+  let pattern;
+  function inkTile() {
+    const tile = document.createElement('canvas');
+    const side = 352;
+    tile.width = tile.height = side * 2;
+    const c = tile.getContext('2d');
+    if (!c) return null;
+    c.scale(2,2);
+    let seed = 403;
+    const random = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+    // One repeatable tile. Broken ridgelines soften into mist at their bases.
+    for (let k=0;k<34;k++) {
+      const x = random()*side, y = random()*side;
+      const w = 75 + random()*98, h = w*(.105+random()*.13);
+      const ridge = [0];
+      function subdivide(a,b,step) {
+        if (step < 1.7) { ridge.push(b); return; }
+        const m = Math.max(0,(a+b)/2 + (random()-.5)*step*.86);
+        subdivide(a,m,step*.59);
+        subdivide(m,b,step*.59);
+      }
+      subdivide(0,h,h);
+      subdivide(h,0,h);
+      const dx = w/(ridge.length-1);
+      const wash = c.createLinearGradient(0,-h,0,0);
+      wash.addColorStop(0,'#27372616');
+      wash.addColorStop(1,'#27372600');
+      const line = new Path2D(), shade = new Path2D(), light = new Path2D();
+      line.moveTo(0,0);
+      for (let i=1;i<ridge.length;i++) {
+        const z = ridge[i], u = dx*i;
+        line.lineTo(u,-z);
+        const p = z>ridge[i-1] ? light : shade;
+        p.moveTo(u-dx,-ridge[i-1]);
+        p.lineTo(u,-z);
+        p.lineTo(u + (u-w/2)*.51,0);
+      }
+      for (const left of x+1.26*w>side ? [x,x-side] : x<w*.26 ? [x,x+side] : [x]) {
+        for (const top of y<h*1.75 ? [y,y+side] : [y]) {
+          c.save();
+          c.translate(left,top);
+          c.fillStyle = wash;
+          c.fill(line);
+          c.fill(shade);
+          c.fillStyle = '#fffceb13';
+          c.fill(light);
+          c.lineWidth = .55;
+          c.strokeStyle = '#34432c18';
+          c.stroke(line);
+          c.globalAlpha = .45;
+          c.scale(.96,.9); c.translate(w*.02,1);
+          c.stroke(line);
+          c.restore();
+        }
+      }
+    }
+    return tile;
+  }
+  return {
+    color: (name,base) => colors.get(name) || base,
+    draw(ctx,view,land) {
+      // Keep the wash registered with the map. Fade it out at street scale.
+      if (view.scale >= 44) return;
+      if (pattern === undefined) {
+        const tile = inkTile();
+        pattern = tile && ctx.createPattern(tile,'repeat');
+        pattern?.setTransform?.({a:1/32.8,b:0,c:0,d:1/40,e:0,f:0});
+      }
+      if (!pattern?.setTransform) return;
+      ctx.save();
+      ctx.globalAlpha *= Math.min(1,(44-view.scale)/16);
+      ctx.fillStyle = pattern;
+      ctx.fill(land,'evenodd');
+      ctx.restore();
+    }
+  };
+})();
+</script>
+<!-- end mobile-relief -->
 <!-- generate initial -->
 <script>
 const ATLAS = {"dynasties":[["zhanguo","战国",-403,-222,-403],["qin","秦",-221,-203,-214],["xihan","西汉",-202,24,-100],["donghan","东汉",25,219,100],["sanguo","三国",220,279,250],["xijin","西晋",280,316,300],["dongjin","东晋十六国",317,419,383],["nanbei","南北朝",420,580,500],["sui","隋",581,617,605],["tang","唐",618,906,741],["wudai","五代十国",907,959,950],["beisong","北宋",960,1126,1100],["nansong","南宋",1127,1278,1200],["yuan","元",1279,1367,1300],["ming","明",1368,1643,1450],["qing","清",1644,1911,1800],["roc","中华民国",1912,1945,1936]],"slices":[[-403,-341,0,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]],[-340,-317,0,[21,22,23,3,4,5,24,7,25,9,26,11,12,13,14,15,16,17,18,19,20]],[-316,-307,0,[27,22,23,3,4,5,24,7,28,9,26,13,14,15,16,17,18,19,20]],[-306,-301,0,[29,22,23,30,4,5,24,7,31,9,13,14,15,16,17,18,19,20]],[-300,-297,0,[29,22,32,30,4,5,24,7,31,33,13,14,15,16,17,18,19,20]],[-296,-279,0,[29,34,35,30,4,36,7,37,33,14,15,16,17,18,19,20]],[-278,-250,0,[38,39,40,41,4,36,7,42,33,15,16,17,18,19,20]],[-249,-239,0,[43,39,40,44,36,45,33,15,16,17,18,19,20]],[-238,-231,0,[46,47,48,44,24,45,33,15,16,17,18,19,20]],[-230,-229,0,[49,47,50,24,45,33,15,16,17,18,19,20]],[-228,-227,0,[51,47,24,45,33,52,15,16,17,18,19,20]],[-226,-226,0,[53,47,24,45,54,52,15,16,17,18,19,20]],[-225,-224,0,[55,24,45,54,52,15,16,17,18,19,20]],[-223,-222,0,[56,24,54,52,15,16,17,18,19,20]],[-221,-216,1,[57,15,16,58,18,59,20]],[-215,-215,1,[60,15,16,61,18,59,20]],[-214,-210,1,[62,61,63,64,20]],[-209,-208,1,[65,66,67,68,69,70,71,72,64,20]],[-207,-207,1,[73,74,67,68,69,75,70,71,72,64,20]],[-206,-203,1,[76,77,67,68,69,78,70,71,72,64,20]],[-202,-128,2,[79,80,70,71,81,64,82,83,20]],[-127,-122,2,[84,80,70,85,86,59,82,83,20]],[-121,-112,2,[87,80,70,88,86,59,82,83,20]],[-111,-109,2,[89,90,91,82,83,86,20]],[-108,-61,2,[92,93,94,95,96,86,20]],[-60,8,2,[92,97,93,94,20]],[9,22,2,[98,99,90,94,100,101,102,20]],[23,24,2,[103,104,105,106,107,108,90,109,100,101,102,20]],[25,35,3,[110,106,107,111,90,112,113,114,115,102,116,20]],[36,42,3,[117,118,111,90,112,113,114,115,102,116,20]],[43,47,3,[119,111,90,112,113,114,115,102,116,20]],[48,72,3,[120,121,111,90,113,114,115,102,116,20]],[73,90,3,[122,121,123,90,113,114,115,102,116,124,20]],[91,188,3,[122,121,125,90,113,114,115,102,126,20]],[189,195,3,[127,128,129,130,131,132,133,134,135,136,137,138,90,139,140,141,102,126,124,20,121]],[196,199,3,[142,143,134,144,131,145,146,135,147,148,138,90,139,140,141,102,126,124,20,121]],[200,207,3,[149,131,145,146,135,147,150,138,90,139,140,141,102,126,124,20,121]],[208,210,3,[151,131,145,146,152,147,150,138,90,139,140,141,102,126,124,20,121]],[211,213,3,[153,154,146,152,147,155,90,139,140,141,102,126,124,20,121]],[214,214,3,[156,154,146,157,155,90,139,140,141,102,126,124,20,121]],[215,218,3,[158,154,159,160,90,139,140,141,102,161,124,20]],[219,219,3,[162,154,163,164,90,139,140,141,102,161,124,20]],[220,237,4,[165,166,167,168,93,139,140,141,102,161,124,169]],[238,262,4,[170,166,167,93,139,140,141,102,161,124,169]],[263,264,4,[171,167,90,139,140,141,102,161,124,169]],[265,279,4,[172,167,90,139,140,141,102,161,124,169]],[280,303,5,[173,90,174,175,176,102,177,124,169]],[304,305,5,[178,179,180,93,174,181,176,102,177,124,169]],[306,310,5,[182,183,180,90,174,175,176,102,177,124,169]],[311,316,5,[184,185,186,90,174,175,176,102,177,124,169]],[317,318,6,[187,188,189,190,191,192,139,140,141,193,194,195,196,169]],[319,328,6,[197,198,199,189,190,191,192,139,140,141,193,194,195,196,169]],[329,346,6,[197,200,189,201,191,192,139,140,141,193,194,195,202,169]],[347,349,6,[203,200,201,191,204,139,140,141,193,194,195,202,169]],[350,350,6,[203,205,206,201,191,207,139,140,141,193,194,195,202,169]],[351,351,6,[203,208,206,201,191,207,139,140,141,193,194,195,202,169]],[352,369,6,[203,208,209,201,191,139,140,141,193,194,195,202,169]],[370,375,6,[203,210,201,191,139,140,141,193,194,195,202,169]],[376,383,6,[211,212,139,140,141,193,213,195,196,169]],[384,384,6,[214,215,216,217,139,140,141,193,213,195,196,169]],[385,385,6,[218,219,220,216,221,191,139,140,141,193,213,195,196,169]],[386,396,6,[218,219,220,216,221,222,139,140,141,193,213,195,196,169]],[397,397,6,[223,224,220,225,226,227,228,229,139,140,141,193,213,195,196,169]],[398,398,6,[223,229,224,220,225,226,227,228,139,140,141,193,213,195,196,169]],[399,403,6,[223,229,224,220,225,230,227,231,232,233,139,140,141,193,213,195,196,169]],[404,406,6,[234,235,229,224,220,225,236,231,232,233,139,140,141,193,213,195,196,169]],[407,409,6,[234,235,237,238,220,225,239,240,233,236,231,139,140,141,193,213,195,196,169]],[410,412,6,[241,235,237,238,220,225,239,240,236,231,139,140,141,193,213,195,196,169]],[413,416,6,[242,243,238,244,239,245,246,231,139,140,141,193,247,195,196,169]],[417,419,6,[248,243,244,239,245,246,231,139,140,141,193,247,195,196,169]],[420,426,7,[249,250,244,251,245,252,253,254,255,256,247,195,196,169]],[427,430,7,[257,258,244,259,245,252,253,254,255,256,247,195,196,169]],[431,435,7,[260,258,245,252,253,254,255,256,247,195,196,169]],[436,438,7,[261,258,252,253,254,255,256,247,195,196,169]],[439,468,7,[262,263,264,254,265,266,267,195,196,169]],[469,478,7,[268,269,264,254,265,266,267,195,196,169]],[479,501,7,[268,270,264,254,265,266,267,195,196,169]],[502,533,7,[268,271,264,254,265,266,267,195,196,169]],[534,549,7,[272,273,271,264,254,265,266,267,195,196,169]],[550,552,7,[274,273,271,264,254,265,266,267,195,196,169]],[553,553,7,[275,276,277,253,254,255,256,267,195,196,169]],[554,556,7,[275,276,278,279,253,254,255,280,267,195,196,169]],[557,572,7,[275,281,282,279,264,254,265,283,267,195,196,169]],[573,576,7,[274,284,285,279,264,254,265,283,267,195,196,169]],[577,580,7,[286,282,279,253,254,255,280,267,195,196,169]],[581,586,8,[287,267,282,279,288,253,289,290,291,292]],[587,588,8,[293,267,282,288,253,289,290,291,292]],[589,608,8,[294,295,296,264,289,297,291,292]],[609,613,8,[298,299,300,301,253,289,302,303,292]],[614,617,8,[304,305,306,307,308,309,310,311,312,313,253,289,314,291,292]],[618,620,9,[315,316,317,318,319,320,321,322,323,324,325,326,327,328,292]],[621,629,9,[329,330,331,332,323,324,325,326,327,328,292]],[630,634,9,[333,334,330,331,323,324,325,326,327,328,292]],[635,639,9,[333,334,335,336,323,324,325,326,327,328,292]],[640,647,9,[333,337,338,335,336,339,340,325,326,327,328,292]],[648,656,9,[333,341,342,335,343,336,324,325,326,327,328,292]],[657,667,9,[333,341,344,345,335,336,325,326,327,346,328,292]],[668,675,9,[347,341,344,345,348,349,326,346,350,292]],[676,689,9,[351,352,349,353,354,355,356,350,292]],[690,701,9,[357,352,349,353,358,355,356,350,292]],[702,704,9,[359,360,361,349,362,355,356,363,292]],[705,754,9,[364,365,361,366,349,367,368,369,356,370,363,292]],[755,756,9,[371,372,365,361,373,374,363,375,376,355,292]],[757,762,9,[377,378,365,361,373,374,363,375,379,355,292]],[763,763,9,[380,365,361,373,374,363,375,381,355,292]],[764,789,9,[382,383,384,385,386,363,387,388,355,292]],[790,847,9,[389,386,390,391,387,392,355,292]],[848,879,9,[393,394,395,396,363,387,397,355,292]],[880,884,9,[398,399,400,401,402,403,404,363,387,397,355,292]],[885,885,9,[708,406,407,709,710,711,712,713,714,715,400,401,415,416,417,363,418,419,355,292,420]],[886,886,9,[708,406,407,709,710,711,712,713,714,715,400,401,415,416,417,363,418,419,355,292,420]],[887,887,9,[708,406,407,709,710,711,712,713,714,715,400,401,415,416,417,363,418,419,355,292,420]],[888,890,9,[708,406,407,709,710,711,712,412,714,715,400,401,415,416,417,363,418,419,355,292,420]],[891,891,9,[708,406,407,408,710,711,712,412,714,715,400,401,415,416,417,363,418,419,355,292,420]],[892,892,9,[708,406,407,408,409,711,712,412,714,715,400,401,415,416,417,363,418,419,355,292,420]],[893,893,9,[708,406,407,408,409,711,712,412,716,715,400,401,415,416,417,363,418,419,355,292,420]],[894,894,9,[708,406,407,408,409,711,712,412,716,715,400,401,415,416,417,363,418,419,355,292,420]],[895,895,9,[708,406,407,408,409,711,712,412,716,715,400,401,415,416,417,363,418,419,355,292,420]],[896,897,9,[708,406,407,408,409,717,718,412,719,715,400,401,415,416,417,363,418,419,355,292,420]],[898,900,9,[708,406,407,408,409,717,720,412,721,715,400,401,415,416,417,363,418,419,355,292,420]],[901,902,9,[708,406,407,408,409,717,720,412,721,715,400,401,415,416,417,363,418,419,355,292,420]],[903,904,9,[708,406,407,408,409,717,720,713,721,715,400,401,415,416,417,363,418,419,355,292,420]],[905,905,9,[708,406,407,408,722,717,720,713,721,715,400,401,415,416,417,363,418,419,355,292,420]],[906,906,9,[708,406,407,408,722,717,720,713,721,715,400,401,415,416,417,363,418,419,355,292,420]],[907,908,10,[421,422,423,424,425,723,427,428,429,430,431,432,433,434,435,436,437,292,438,439,440,441,442]],[909,922,10,[421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,292,438,439,440,441,442]],[923,924,10,[443,423,424,425,426,427,428,429,444,431,432,433,445,435,436,437,292,438,402,440,441,442]],[925,933,10,[446,424,425,426,427,428,429,447,431,433,445,435,436,437,292,438,402,440,441,442]],[934,935,10,[443,448,424,425,426,427,428,429,447,431,433,445,435,436,437,292,438,402,440,441,442]],[936,936,10,[449,448,424,425,426,427,428,429,450,451,452,433,445,435,453,437,292,438,440,441,442]],[937,944,10,[449,448,454,425,426,427,428,429,450,451,452,433,445,435,453,437,292,455,440,441,442]],[945,946,10,[449,448,456,457,427,428,429,450,451,452,433,445,435,453,437,292,455,440,441,442]],[947,950,10,[458,459,460,461,457,427,428,429,462,451,452,433,445,435,453,437,292,455,440,441,442]],[951,957,10,[463,464,459,460,461,457,465,466,429,467,451,468,433,445,435,453,437,292,455,440,441,442]],[958,958,10,[469,464,448,470,461,457,465,466,429,467,451,468,433,445,435,453,437,292,455,440,441,442]],[959,959,10,[471,464,448,472,461,457,465,466,429,473,451,468,433,445,435,453,437,292,455,440,441,442]],[960,962,11,[474,475,476,477,478,479,480,481,482,483,484,485,486,487,488,489,490,491,492,292]],[963,964,11,[493,475,476,477,478,479,480,481,484,485,486,487,488,489,490,491,492,292]],[965,970,11,[494,475,476,478,479,480,481,484,485,486,487,488,489,490,491,492,292]],[971,974,11,[495,475,476,478,479,480,484,485,486,487,488,489,490,491,492,292]],[975,977,11,[496,475,476,479,480,484,485,486,487,488,489,490,491,492,292]],[978,978,11,[497,475,476,484,485,486,487,488,489,490,491,492,292]],[979,1037,11,[498,499,500,485,501,502,503,504,505,489,292]],[1038,1071,11,[506,499,507,485,508,509,492,491,510,490,292]],[1072,1103,11,[511,499,512,485,513,509,492,491,510,490,292]],[1104,1114,11,[514,499,512,485,515,509,492,491,510,490,292]],[1115,1124,11,[516,517,518,512,485,519,502,503,504,505,490,292]],[1125,1126,11,[516,520,512,485,519,502,503,504,505,490,292,521]],[1127,1140,12,[522,523,524,525,526,527,502,292,528,529,521]],[1141,1205,12,[530,531,524,525,526,527,502,292,528,529,521]],[1206,1214,12,[530,531,524,532,525,527,502,292,528,529,521]],[1215,1226,12,[530,533,524,534,525,527,502,292,528,529]],[1227,1233,12,[530,535,536,525,527,502,292,528,529]],[1234,1252,12,[530,537,525,502,292,528,529]],[1253,1270,12,[530,538,539,292,540,541]],[1271,1275,12,[530,724,539,292,540,541]],[1276,1278,12,[542,543,544,292,528,529]],[1279,1287,13,[545,546,547,548,549]],[1288,1350,13,[550,547,551,549]],[1351,1352,13,[552,725,554,555,556,557,558,551,549,559,560]],[1353,1354,13,[552,725,554,555,556,557,558,551,549,559,560]],[1355,1355,13,[552,725,554,555,556,557,558,551,549,559,560]],[1356,1356,13,[552,725,726,555,556,557,558,551,549,559,560]],[1357,1359,13,[552,725,726,555,727,557,558,551,549,559,560]],[1360,1362,13,[552,728,726,555,727,557,558,551,549,559,560]],[1363,1363,13,[561,729,563,564,565,558,551,549,730,559,560]],[1364,1366,13,[561,562,563,564,565,558,551,549,730,559,560]],[1367,1367,13,[561,562,563,564,565,558,551,549,731,559,560]],[1368,1368,14,[566,567,568,569,570,571,560,572]],[1369,1370,14,[573,574,568,569,570,571,560,572]],[1371,1381,14,[575,576,577,570,571,560,572]],[1382,1387,14,[578,576,570,571,560,572]],[1388,1406,14,[579,570,571,580,581,582,583]],[1407,1426,14,[584,585,586,587,588,589,590,583]],[1427,1448,14,[591,592,586,587,588,589,593,590]],[1449,1512,14,[594,586,570,571,587,593,595,583]],[1513,1615,14,[594,596,597,587,593,598,583]],[1616,1635,14,[599,600,587,601,597,602,603,604]],[1636,1642,14,[599,605,587,601,597,602,603,604]],[1643,1643,14,[606,605,607,608,587,601,597,602,603,604]],[1644,1644,15,[609,610,611,612,613,614,615,616,617]],[1645,1660,15,[618,619,613,614,615,616,617]],[1661,1661,15,[620,621,622,614,615,616,617]],[1662,1672,15,[623,622,614,615,616,617]],[1673,1680,15,[624,625,622,614,615,616,617]],[1681,1682,15,[623,622,626,627,628,617]],[1683,1690,15,[629,626,627,628,617]],[1691,1719,15,[630,631,632,633,634]],[1720,1758,15,[635,636,631,637,634]],[1759,1795,15,[638,639,640]],[1796,1850,15,[641,642,640]],[1851,1857,15,[643,644,645,646]],[1858,1859,15,[647,648,649,646]],[1860,1863,15,[650,651,652,646]],[1864,1880,15,[653,654,655,656,657,658]],[1881,1894,15,[659,656,657,658]],[1895,1897,15,[660,661,662,663,664]],[1898,1911,15,[665,661,666,667,668,669,662,663]],[1912,1915,16,[670,671,672,673,674,661]],[1916,1919,16,[675,676,677,678,679,680,681,671,672,673,674,661,682]],[1920,1923,16,[683,677,684,685,686,679,680,681,671,672,673,674,661,682]],[1924,1925,16,[687,688,689,690,691,692,679,681,671,672,693,673,694,661,682]],[1926,1927,16,[695,696,681,671,672,693,673,694,661]],[1928,1930,16,[670,671,672,693,673,694,661]],[1931,1931,16,[697,698,671,672,693,673,694,661]],[1932,1936,16,[699,700,701,702,693,703,694,661]],[1937,1937,16,[699,700,701,702,693,703,694,661]],[1938,1938,16,[699,700,701,702,693,703,694,661]],[1939,1940,16,[699,700,701,702,693,703,694,661]],[1941,1943,16,[699,700,701,702,693,703,694,661]],[1944,1944,16,[699,700,701,702,693,703,694,661]],[1945,1945,16,[704,705,672,673,706,694,707]]],"features":{"0":["秦",2,[107.6,34.75],[207]],"1":["魏",1,[114.4,35.45],[208,209]],"2":["赵",1,[112.6,38.8],[210,211]],"3":["韩",1,[112.5,35.8],[212,213]],"4":["周",1,[112.5,34.62],[214]],"5":["宋",1,[116.4,34.45],[215]],"6":["齐",1,[119.3,36.85],[216]],"7":["鲁",1,[117.15,35.48],[217]],"8":["楚",1,[111.5,29.8],[218]],"9":["燕",1,[116.85,40.05],[219]],"10":["越",1,[119.85,30.65],[220,221]],"11":["蜀",1,[103.85,31.15],[222]],"12":["巴",1,[107.15,30.25],[223]],"13":["中山",1,[114.55,38.45],[224]],"14":["义渠",1,[106.5,36.65],[225]],"15":["南越",0,[109.5,23.2],[226,227,228]],"16":["闽越",0,[118.2,26.3],[229]],"17":["匈奴",0,[109.94,44.17],[230]],"18":["月氏",0,[89.2,39.17],[231]],"19":["通古斯诸部",0,[131.41,43.4],[232,233,234,235,236,237]],"20":["岛夷诸部",0,[120.81,23.51],[238]]},"rings":{"207":"m7U4-GtDzB7BQ3DoCjCPjCjBjCQhDxBXPDROfYV4BVSZhB5BzCvCTpCgF7CyExEYcuCkBYcOqCkHgDiDNwBEgCckCHoCXwEUkCXgCnBkDjDwBLkBoBkBgFGkCN8BpDX3BInDkEjDmCjCanCOvC1CpBB-DC","208":"6sViwHpBTjDNnBT9B-BrEhBtB7BiBbkDbkBbsCtETpCsEnBkDlCoDjE6CD8GiCT6BrB4BX8BrCoBzC8CRqCemDzC8DN+C","209":"0pWyzGmCBWacOkDrBCefgCEeoB8BLcEYiBsBqCoBjB+BWgBEgBpFO1BgCnCDnB7BUT8BNpChCjDnBxDnDqCE0CNyBjD","210":"yzV6tHlB1BiB3BCb4CF8CO4D3BuBEwEhBqEqBDfnB9BBfahCFfZ9BvC9CHrCyDoDkDoBqCiC7BOTUoB8BoCE2B-BqFNDiDOgB8B0BMgBFoCgC2B8CiBkBYgBsCYgBhBDHQTLHUlBADM-BiBtCWzFPlFc0BwCU6BEeP8C3D4C9CE9CcnErBTvCEVpBBzCfpBC1CewB3BrBrDFnCNbxCrC","211":"wrW+rHZORgBPkDXsBpBsBaO4CSqDfwC9CF3D","212":"y5VgxGBdb9BmB7BmBDqCjBoBFyCUI2BToDkCkCuCRkBGiCoBkBGLkDxBkDzCOpCDIsCwC+Ca+BGgBZiCCgBoB+BEgBpEpBvEiBtBD3D4B7CN3CGdlDSpC0C7CsCnBY7BsB3BU5BzEtBO7BFjC2C-C","213":"s9Vs5GcI0CHAffbnBPbkB","214":"s9Vs5GMnBcjBoBQgBcAgB3BI","215":"g4W0+GzBrBnBKhBFpCnBhBrBDXMbnB7BDdgB-BBdsCcwCPsCrBsCXsCIoCYkCEgCNU+CNkD3CG7CR3D8B1BwC","216":"ssXioHzBNzBAzEgBnF4EXkBT0CXffrCjBX7ChB-B1BGnCLf7BzBNfAhEVfkB9BiBGoBJ0BsBiBMuBAwB2BsEhBGpDfPrDVhBCjDmB2BvC4D7B8CS4CF6EwCUwD2CsBmDOeQBLYWXAIMXIMUkBANd0CQJoBQAJMcQITUUCQZOkBJ2BaUABIkBSPHgBNDQsCgBGRUODJMABJiBBWKDGUBKeVBCScMJWQSMANI7BDRMPFDYtBR3BENJhBYIGJIhBJNKBSTATUpBCjDbIJLJIFxCjBKX","217":"g8W2gHvB1BtBAhBLAnCkDlBiBBqCMiCaFqD","218":"65VosGlB8Bc+BCeLgB1CgDjB-EjBnBvBMjDkD-BoBjCYvETnCYjCI-Bba9DnB9D4ChBwD7CuBNqDBwBLerDElBlBtCvE9DLpBA9Cd3D5CpDFnBe3CBnBuDlEiBb6E7C4DtByDwCuB5BenC2ErCeD8Bd+CgBkCJuC+BwCQeUqB+ByCY6CGiC6BuDkC0FuBmBU6CkDkBY8F6BjCsC3B4CgB8CX8C2BwCGkBXuCGkB0BiCjBiC7B6BA4ErBsCDoBamBMoB-BOjCDnCXrCHrCYrCsBvCQrCbjDsBbNVZpDDhCnBjBFtCSjCjCUnDH1BxCTnBGpCkB","219":"q-WygIxCazCLzCf3CP3Cc3CM-FzB4D3CQ7CX3CzBvCmFb0FQ0DnBQcuCQ4BFQiBoCgBsCjBiEELLIAuC6BJSUuBiBQAQiCODGUKgCS7D6CjDYzC8BvBSxDL","220":"0xXgrGNgBGqCNgBjG2FZkCXgBH+BSkBcKDWkBcOsBgBMKHcEFSLESFKgBlDN1CrBTvD5EvCOjDflEZlBEnBsBrCA3E8B5BkBhCzBhCFjBYtCFjB1BvCY7Cf7C4B3CkCrCsFwCqF4EoFWoBjBWHKICLmBLEUHIKSLAAUMoBFMbC+ByBZBHOJHnBOrB2BhBcdGXakBSWiBSgCDYdmBJuBjDwD","221":"8pXo5GUGSLLLVA","222":"8zU0lGsByBcgCsFuC2EIoB+DZ+DvBDhDOjH-CNpCXbtCjBXbxEyE9C8BhCgB3B9BJZS-BjCpCElC9BrCO1CnG7Ga3CmGnDyBpBgBvByB3FOcOGMLkBYTqBOcUNcOkCHhBREnBkBTLHKRXPgBLiDMQO8COzCwFAsCZsCAmBoBoCUkCFmD","223":"0gV00FnBnDDjBUtD2BEeRiBBiBXCoBd4CGoB6CqDe4DA+CMqBeiB0C6B0BoCQoBLqCVoCvBMpDCtBOvD8CpBStBQ1EHrFtCtB7C9CnDGlDTjCnBnCAlBarCArC0CvFwECgCgBqEoB","224":"ynWozHqBrBYrBQjDSfaNoFUG4DvC+CpDgB3CR","225":"s-UupHvBFpDW5CtBM8CLuBDdZjB-BcxBPxCB5C3BpBxB0B1BOpBdpBjBrDZJkCPkCkBkCQ4DnC8BPuD0BuDrCqFAwC2CUqCrCuEjBcjDc","226":"u5W+xEzBTR-BjDRLPBKbMVVOBFLtCaAJVElBxBDKXBAkBHGhBXtDVXPb0BJBMnBHDtB2BRZIPHvCRbbFLaLPEJjBMJbhBfnBIFNjBFJStBRZM1BxB9CFjCTjBdhCKV-C1CAHMC4BSSAYWEEOpCgBTFRZ3BDSezBMZFlBuBRHPzBfHEOHIJJGF5BHtCpBRPKpBRTxDGLREjBtCpDjChBlBvBhD6B7DwDNgGckCcoBkIoD8DU0BBkEqB8D6BYqEtB+CSuDkBoDMPDkBQIASSCGTcGOJOILQKSjBBoBUKNMKAJaBAUcoBGFaKSLHVYAFYQGWiBaFFXGFQIQTOEIWaQWgBaDELQCUGGUIJ2BNBpBPVMRUKcJLBCPZJGXLjBjBZCNVLJXMXSGASiBWWDSVHNKdJVcJce+BJeYCOLMOmBkBCIJGKYNOEQLOjBqBGDwBMGHKXADSOH+BqBsBdSCILiBKMFQWWAKPBVeOmBAgBUUTOAGRJLKJjBHfZLnBhBL0BnBoBSOJGQcJIUeIIF+BY4BvBeCPmBMgBIJKEDMkBRYGKRgBSDPWPIXOKsBALTUROvBOHNJK1BQhBaLrBN","227":"gsWktEKTJBDmBMD","228":"mwVm9DVJjCGZNFNnBKbZBRrC7BZJJpBKrBJVObDjBwBNMViBCGJeB6BXiBKIe4BIKaaUyBIAUQGIqCWuBkCyBTuCtBKJSfPpBGFJdC","229":"u8W0zEZOPiBJ2BOKNINwBTSMUrBANJHYVQEQfRJSXFnBWMALMMGNgBeWG8BcgBJQwBUCOWQBMRAEaWWQHIWTQC4Bac0BIqBsBEKNIAoBPGDOoBKUQDWaEWSSXaLYewBEKSqBGEUNGWOOJuBOQNFJIHPXaK0EgDgBqBgDiByB2B4FcoBjBgB1BAHPAAbdLexBLLIDHPbKtB1BXAFWJHNdOJUCGRLFEGXCROTbLCdlBOTFXRHFffPVCEJNZTCPLSLAf9BXEQUEUiBVBNbpBSPVqBHKdWP1BRPRYfDVNFAdfLeTCPKAIGHQWQALSLNHMJNAFLROLHKCANNHDYFPLAAOJFCQRGBVREAMVLBHwBbRBDPbMDFMHJbCUTGIOPBCOPBORTPQNKIFRIBVFOJjCHcLbZGNXNJU1BTXMNdWdbNVlBdXRBNjBTAHXfF","230":"k9UkiIvBhEoBrE7BrELrE5B9BZvClB3BjlC+WvTkQ5E0DxNkJ9V2P0MqD2WgF4dqJukBD8hBlBwXzByZPsYlBjB7HIxGNpEtDnI7BvG-BlEpEzHjChF1BvFtEX1GoBjIFpGU-HiC9DQ9IArDbvBkBfG5D5C","231":"gnUqzG3DFlE7B-EU-EhC-EiBvE1B5DG9DxBtPjDruBzIlbtFmCiMiCkJOuL1MqBxFgCxHiC9I2DrIuB7L8CwE0E6B6C0E8DiD2BNyC5IlBvIa5IM9EexBUXiBdsDoHkDuCY8FgByHiC2JiBgbwG+GwFyEmFyHgHkE2ExEqGhDmD4EBsCR8MzKkTtN6PnM0L9HklC9W-BcxBPxCBhE7CDbsBZY3BdpBDfTZLxBRbPnCF-ChB5BzCvC","232":"m4ZyuI7CxCnFpD5FpEbgBjDkC5DkBzBalCK5DuCjDQkEsB+C2B6KqI4J2IjgBqU9KwFpBCemB0G7B0GPkEb0CFoKwC0NwCmX2HkXsDmFKyKBdhCsBJUTnBjChChC-B5DP9BaxChBpGpB1D7DtDvBdhBlBT7BRRlDlCnC5DvDrCjHhHxBnC7DnCftB7B5B3DjCrBjB5EzBxCNZmBtBBzBYfuBzBJvBX","233":"qjZy5GLMwBWIlBdRAc","234":"o-Y+4GTcYSMbaGFZ","235":"w0YowGgBcgCOmBEWRRdpCXpBA","236":"m2YwjHRIHcQC","237":"+1Yy3GJRPFVBJKeiB","238":"4wXosEQFYhBM9BeJaiEKYkBYsBqCuBuFDSyB2CJ+BiBgBLGFWhBEfedHNVlCXZ1BnBhB3C3EdbDxCY1BDJJGETYjC"},"land":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142],"lakes":[143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,146,200,201,202,203,204,205,206]};
@@ -1223,7 +1577,8 @@ const state = {
   timer: null,
 };
 const view = { lon: 105.5, lat: 35.7, zoom: 1, width: 0, height: 0, scale: 1, dpr: 1 };
-const initialView = [view.lon,view.lat,view.zoom];
+const initialView = atlasStartView();
+[view.lon,view.lat,view.zoom] = initialView;
 const maximumZoom = () => heritage?.enabled ? 64 : 12;
 const horizontalScale = .82;
 const canvas = $('map-canvas');
@@ -1305,6 +1660,7 @@ function baseScale() {
 }
 function updateView() {
   view.scale = baseScale() * view.zoom;
+  if (atlasHandheld.matches) globalThis.mobileAtlas?.fitLabel();
   view.lon = clamp(view.lon, 70, 143);
   view.lat = clamp(view.lat, 13, 57);
   $('zoom-in').disabled = view.zoom >= maximumZoom();
@@ -1312,6 +1668,7 @@ function updateView() {
   canvas.classList.toggle('is-zoomed', view.zoom > 1);
 }
 function resetView() {
+  view.manual=false;
   [view.lon,view.lat,view.zoom] = initialView;
   scheduleMap();
 }
@@ -1384,7 +1741,7 @@ function drawModernBoundaries() {
 function drawMap() {
   updateView();
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  ctx.fillStyle = '#e2ece9';
+  ctx.fillStyle = atlasHandheld.matches ? '#d6e8e8' : '#e2ece9';
   ctx.fillRect(0, 0, view.width, view.height);
   setWorldTransform();
   ctx.lineJoin = 'round';
@@ -1401,7 +1758,7 @@ function drawMap() {
     if (right < west || left > east || top < south || bottom > north) continue;
     ctx.globalAlpha = state.highlighted && feature.title !== state.highlighted ? .42 : 1;
     if (outsidePeriod(feature.title,state.year)) ctx.globalAlpha *= .38;
-    ctx.fillStyle = feature.color;
+    ctx.fillStyle = atlasHandheld.matches ? atlasRelief.color(feature.title,feature.color) : feature.color;
     ctx.fill(feature.path, 'evenodd');
     ctx.lineWidth = (feature.title === state.highlighted ? 1.6 : feature.role === 0 ? .78 : 1.05) / view.scale;
     ctx.strokeStyle = feature.title === state.highlighted ? '#375548' : feature.role === 0 ? '#68766586' : '#555c50b5';
@@ -1410,6 +1767,7 @@ function drawMap() {
   }
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
+  if (atlasHandheld.matches) atlasRelief.draw(ctx,view,landPath);
   drawModernBoundaries();
   ctx.fillStyle = '#dbe8e5';
   ctx.fill(lakePath, 'evenodd');
@@ -1429,7 +1787,7 @@ function drawGrid() {
   const step = view.zoom >= 1.8 ? 5 : 10;
   ctx.save();
   ctx.lineWidth = .65;
-  ctx.strokeStyle = '#5d7b6a45';
+  ctx.strokeStyle = atlasHandheld.matches ? '#5d7b6a28' : '#5d7b6a45';
   ctx.setLineDash([2,5]);
   ctx.beginPath();
   for (let lon = Math.ceil(west / step) * step; lon < east; lon += step) {
@@ -1477,7 +1835,7 @@ function overlaps(boxes,x,y,width,height) {
   return boxes.some(box => x < box.x + box.width && x + width > box.x && y < box.y + box.height && y + height > box.y);
 }
 function drawModernCities(claim, boxes, wide) {
-  const maxPriority = view.zoom >= 1.8 ? 4 : view.zoom >= 1.3 ? 3 : wide || view.zoom >= 1.12 ? 2 : 1;
+  const maxPriority = atlasHandheld.matches && view.zoom<3.3 ? (state.showHistoricalCities ? 1 : 2) : view.zoom >= 1.8 ? 4 : view.zoom >= 1.3 ? 3 : wide || view.zoom >= 1.12 ? 2 : 1;
   const candidates = [];
   for (const city of availableCities()) {
     if (city === state.selectedCity) continue;
@@ -1499,7 +1857,7 @@ function drawModernCities(claim, boxes, wide) {
 
     let label;
     if (canLabel) {
-      ctx.font = '500 11px -apple-system, "PingFang SC", sans-serif';
+      ctx.font = atlasHandheld.matches ? '500 11px "PingFang SC", "Noto Sans CJK SC", sans-serif' : '500 11px -apple-system, "PingFang SC", sans-serif';
       const width = ctx.measureText(city.name).width + 4;
       const height = 14;
       const gap = radius + 2;
@@ -1571,15 +1929,24 @@ function drawPolityLabels(claim,wide,anchorFor = f => f.anchor) {
   for (const f of labels) {
     if (outsidePeriod(f.title,state.year) || !f.anchor || f.area < (wide ? 1.4 : 4.5) / view.zoom ** 2) continue;
     if (!wide && f.role === 0 && f.area < 32 / view.zoom ** 2) continue;
-    const [x,y] = project(...anchorFor(f));
+    let [x,y] = project(...anchorFor(f));
+    if (atlasHandheld.matches && view.zoom<3.1 && x>=0 && x<=view.width) {
+      if (f.title==='蒙古诸部' && y>=0 && y<85 && featureAt(...unproject(x,100),state.activeFeatures)?.title===f.title) y=100;
+      const edge = 10+f.title.length*12;
+      const inset = clamp(x,edge+3,view.width-edge-3);
+      if (inset!==x && featureAt(...unproject(inset,y),state.activeFeatures)?.title===f.title) x=inset;
+    }
     if (x < 0 || y < 0 || x > view.width || y > view.height) continue;
-    const size = f.role === 0 ? (wide ? 14 : 11) : f.area < 20 ? (wide ? 15 : 12) : (wide ? 21 : 15);
+    const size = atlasHandheld.matches && view.zoom>1.25 ?
+      (f.role===0 ? 14 : f.title.length>4 ? 14 : f.area<12 ? 15 : f.area<50 ? 19 : f.area<175 ? 22 : 27) :
+      f.role === 0 ? (wide ? 14 : 11) : f.area < 20 ? (wide ? 15 : 12) : (wide ? 21 : 15);
     ctx.font = `700 ${size}px "Songti SC", "Noto Serif CJK SC", SimSun, serif`;
     ctx.textAlign = 'center';
     const width = ctx.measureText(f.title).width;
     if (!claim(x - width / 2 - 5, y - size / 2 - 1, width + 10, size + 3)) continue;
     const muted = f.role === 0 || state.highlighted && f.title !== state.highlighted;
-    paintLabel(f.title,x,y,muted ? '#576353' : '#2e3e33',muted ? '#f9f5e692' : '#fff9e5a6',wide ? 3 : 2);
+    const ink=atlasHandheld.matches ? ({'南宋':'#164f3e','北宋':'#164f3e','金':'#6b3a27','西夏':'#70501f','大理':'#644969'})[f.title] : null;
+    paintLabel(f.title,x,y,muted ? '#576353' : ink || '#2e3e33',muted ? '#f9f5e692' : '#fff9e5a6',wide ? 3 : 2);
   }
 }
 
@@ -1595,7 +1962,9 @@ function drawLabels() {
     return true;
   }
   const selected = selectedCityMarker(claim,boxes);
-  window.chronicle?.markPlace(claim,buildingMarkers);
+  if (!document.body.classList.contains('m-immersive')) window.chronicle?.markPlace(claim,buildingMarkers);
+  const prioritizeStates = atlasHandheld.matches && view.zoom<3 && !buildingMarkers.length;
+  if (prioritizeStates) drawPolityLabels(claim,wide,window.chronicle?.labelAnchor);
   const historicalMarkers = state.showHistoricalCities ? visibleHistoricalMarkers().filter(({x,y,radius}) =>
     !overlaps(boxes,x-radius,y-radius,2*radius,2*radius) &&
     !buildingMarkers.some(b => Math.hypot(b.x - x,b.y - y) < b.radius + radius)) : [];
@@ -1605,7 +1974,7 @@ function drawLabels() {
   modernCityMarkers.length = 0;
   historicalCityMarkers.length = 0;
   heritage?.draw(buildingMarkers, claim, wide);
-  if (view.zoom < 3) drawPolityLabels(claim,wide,window.chronicle?.labelAnchor);
+  if (!prioritizeStates && view.zoom < 3) drawPolityLabels(claim,wide,window.chronicle?.labelAnchor);
 
   if (historicalMarkers.length) drawHistoricalCities(historicalMarkers,claim,wide);
   historicalCityMarkers.push(...historicalMarkers);
@@ -1664,7 +2033,7 @@ function renderLegend() {
     if (Array.isArray(chronology) && chronology[2]) row.title = chronology[2];
     const body = create('span','legend-body');
     body.append(name,date);
-    const chip = swatch(f.color);
+    const chip = swatch(atlasHandheld.matches ? atlasRelief.color(f.title,f.color) : f.color);
     if (f.pointOnly) chip.classList.add('swatch-point');
     row.append(chip,body);
     frag.append(row);
@@ -1992,6 +2361,7 @@ $('retry-year').addEventListener('click',() => {
   if (retryYear !== undefined) jumpTo(retryYear);
 });
 function setYearSlider(year) {
+  globalThis.syncMobileDate?.(year);
   slider.value = indexFor(year);
   slider.style.setProperty('--progress',`${slider.value / numberOfSteps * 100}%`);
   slider.setAttribute('aria-valuetext', fullYear(year));
@@ -2084,6 +2454,7 @@ function commitYear(year,entry) {
   const input = $('year-input');
   if (year !== previousYear && input.value && parseYear(input.value) === previousYear) input.value = '';
   state.year = year;
+  globalThis.syncMobileDate?.(year);
   const index = sliceIndexFor(year);
   const range = ranges[index];
   const value = fullYear(year);
@@ -2114,7 +2485,7 @@ function commitYear(year,entry) {
   if ($('ancient-dialog').open && previousYear !== year) $('ancient-dialog').close();
   renderPeriodSelection();
   if (globalThis.chronicle) globalThis.chronicle.onYear(year,entry);
-  else globalThis.showOpeningStory?.(year);
+  else { globalThis.showOpeningStory?.(year); globalThis.mobileSummary?.(); }
   updateStepButtons();
   mapSharing?.sync();
   if (heritage?.enabled) {
@@ -2351,6 +2722,7 @@ canvas.addEventListener('pointermove',(event) => {
   }
   pointers.set(event.pointerId,position);
   if (pointers.size === 2) {
+    view.manual=true;
     const other = [...pointers].find(([id]) => id !== event.pointerId)[1];
     const oldDistance = Math.hypot(start.x - other.x,start.y - other.y);
     const distance = Math.hypot(position.x - other.x,position.y - other.y);
@@ -2365,10 +2737,9 @@ canvas.addEventListener('pointermove',(event) => {
   if (!hasDragged && Math.hypot(dx,dy) < 5) return;
   hasDragged = true;
   canvas.classList.add('dragging');
+  view.manual=true;
   view.lon = panOrigin.lon - dx / (view.scale * horizontalScale);
-  if (event.pointerType !== 'touch' || view.zoom > 1 || !narrowLayout.matches) {
-    view.lat = panOrigin.lat + dy / view.scale;
-  }
+  view.lat = panOrigin.lat + dy / view.scale;
   scheduleMap();
 });
 function finishGesture(event) {
@@ -2383,14 +2754,19 @@ function finishGesture(event) {
     const {x,y} = position;
     const city = cityAtPointer(position,event.pointerType);
     const stayedInPlace = Math.hypot(x - panOrigin.x,y - panOrigin.y) < 5;
-    if (stayedInPlace && city && city === panOrigin.city) {
+    if (stayedInPlace && atlasHandheld.matches && document.body.classList.contains('m-immersive')) {
+      globalThis.mobileAtlas?.blank();
+    } else if (stayedInPlace && city && city === panOrigin.city) {
       chooseCity(city);
     } else if (stayedInPlace && !city && !panOrigin.city) {
       const radius = event.pointerType === 'touch' ? 15 : 10;
       const ancient = historicalCityAt(x,y);
       const building = heritage?.hit(x,y,radius);
       if (ancient && ancient === panOrigin.ancient) showAncientPlace(ancient);
-      else if (building && !ancient && !panOrigin.ancient) heritage.openMarker(building);
+      else if (building && !ancient && !panOrigin.ancient) {
+        heritage.openMarker(building);
+        if (building.provinces) globalThis.mobileAtlas?.showSheet('heritage');
+      } else if (!ancient && !panOrigin.ancient && atlasHandheld.matches) globalThis.mobileAtlas?.blank();
     }
   }
   panOrigin = null;
@@ -2459,7 +2835,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=68560243c406c398';
+const toolsURL = 'map-tools.js?v=fdd04e6a8c9c0a55';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';
@@ -2579,7 +2955,7 @@ installDirectory = () => {
   const panel=$('legend').parentElement;
   const params=storyLink;
   const eventLayer=eventMapLayer(params);
-  if(storyPinsDefault) eventLayer.toggle();
+  if(storyPinsDefault || (typeof atlasHandheld!=='undefined' && atlasHandheld.matches && !params.has('events') && !params.has('map') && params.get('story')!=='0')) eventLayer.toggle();
   let folded=params.get('story')==='0';
   let current, following, progress, detailTicket=0, details;
   const svg=d=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -2740,10 +3116,11 @@ installDirectory = () => {
     canvas.setAttribute('aria-label',event ?
       shortYear(state.year)+'，'+event.title+'，'+event.mapPlace+'。'+originalLabel : originalLabel);
     if(!event) { pin.hidden=true; return; }
-    callout.querySelector('b').textContent=event.title;
+    callout.querySelector('b').textContent=atlasHandheld.matches ? event.place[0] : event.title;
     callout.querySelector('small').textContent=event.mapPlace;
     callout.setAttribute('aria-label','查看事件，'+event.title+'，'+event.mapPlace);
   }
+  if(typeof atlasHandheld!=='undefined') atlasHandheld.addEventListener('change',updateLayer);
   function markPlace(claim,buildings) {
     const event=eventLayer.annotation(state.year,current);
     if(!event) return;
@@ -2770,7 +3147,7 @@ installDirectory = () => {
     ];
     // Prefer spare space over the names of the contemporary regimes. The
     // point is fixed, so fall back to the usual label priority in tight areas.
-    const size=view.width>570 ? 21 : 15;
+    const size=atlasHandheld.matches ? 22 : view.width>570 ? 21 : 15;
     const names=state.activeFeatures.filter(f=>f.role>0 && f.anchor).map(f=>{
       const [cx,cy]=project(...labelAnchor(f));
       const width=f.title.length*size+10;
@@ -2782,6 +3159,7 @@ installDirectory = () => {
     pin.classList.toggle('point-only',!fit);
     if(!fit) return;
     const [l,t]=fit;
+    pin.classList.toggle('above',t<y-h && Math.abs(l+w/2-x)<2);
     callout.style.setProperty('--dx',(l-x)+'px');
     callout.style.setProperty('--dy',(t-y)+'px');
     leader.setAttribute('x2',clamp(x,l+7,l+w-7)-x);
@@ -2847,6 +3225,7 @@ installDirectory = () => {
   }
   $('retry-story').onclick=()=>fillDetails(current);
   function render() {
+    globalThis.mobileSummary?.();
     ++detailTicket;
     renderNearby();
     card.hidden=!current || folded;
@@ -2887,6 +3266,7 @@ installDirectory = () => {
     wasExact=exact();
     lastSlice=state.sliceIndex;
     render();
+    if(atlasHandheld.matches && eventLayer.enabled && exact() && !state.selectedCity && !heritage?.enabled && !params.has('map') && !view.manual && view.zoom>1) position();
     if(current!==before && !heritage?.enabled) panel.scrollTop=0;
     scheduleMap();
   }
@@ -2944,7 +3324,9 @@ installDirectory = () => {
   };
   $('open-sources').addEventListener('click',stopPlaying);
   window.chronicle={
-    onYear,markPlace,labelAnchor,legendTitle,
+    onYear,markPlace,labelAnchor,legendTitle,visit,search:calendar.search,
+    summary:()=>({event:current?.event,count:calendar.sameYear(state.year).length}),
+    expand:()=>{if(folded)setFolded(false);},
     adjacent:(year,dir,slice,start)=>folded && !eventLayer.enabled ? undefined : calendar.adjacent(year,dir,current,slice,start),
     showProgress(ms) {
       progress?.cancel();
@@ -3479,5 +3861,476 @@ function loadMapTools() {
 }
 loadMapTools();
 </script>
+<!-- generate mobile-runtime -->
+<script>
+// ruler.js
+// Use the existing slider's continuous year index, where 1 BCE and CE 1 are adjacent.
+function initAtlasRuler() {
+  const root = document.getElementById('m-ruler');
+  if (!root || root.firstElementChild) return;
+  const dial = document.createElement('canvas');
+  dial.setAttribute('aria-hidden', 'true');
+  root.append(dial);
+  root.tabIndex = 0;
+  root.setAttribute('role', 'slider');
+  root.setAttribute('aria-label', '年份，左右滑动或点按刻度选择');
+  root.setAttribute('aria-valuemin', MIN_YEAR);
+  root.setAttribute('aria-valuemax', MAX_YEAR);
+  const ctx = dial.getContext('2d');
+  const pitch = 8.65;
+  let width = 0, last, drag;
+  function draw(year) {
+    if (!width || year === last) return;
+    last = year;
+    root.setAttribute('aria-valuenow', year);
+    root.setAttribute('aria-valuetext', fullYear(year));
+    ctx.clearRect(0, 0, width, 44);
+    ctx.textAlign = 'center';
+    ctx.font = '11px -apple-system, system-ui, sans-serif';
+    const middle = indexFor(year), span = Math.ceil(width / (2 * pitch));
+    for (let i = Math.max(middle - span, 0); i <= Math.min(middle + span, numberOfSteps); i++) {
+      const x = width / 2 + (i - middle) * pitch;
+      const value = yearFor(i);
+      const major = value % 5 === 0 || value === 1;
+      ctx.fillStyle = major ? '#75897f' : '#b3c1b7';
+      ctx.fillRect(x - .65, 8, 1.3, major ? 13 : 7);
+      if (major && x > 17 && x < width - 17) {
+        ctx.fillStyle = '#53695f';
+        ctx.fillText(value < 0 ? '前' + Math.abs(value) : String(value), x, 35);
+      }
+    }
+    if (year === MIN_YEAR || year === MAX_YEAR) {
+      ctx.fillStyle = '#63746b';
+      const atStart = year === MIN_YEAR;
+      ctx.fillText(atStart ? '← 向左滑动' : '向右滑动 →', width * (atStart ? .25 : .75), 26);
+    }
+  }
+  function resize() {
+    width = root.clientWidth;
+    last = null;
+    if (!width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dial.width = Math.round(width * dpr);
+    dial.height = Math.round(44 * dpr);
+    ctx.scale(dial.width / width, dial.height / 44);
+    draw(yearFor(+slider.value));
+  }
+  function select(index) {
+    const next = clamp(Math.round(index), 0, numberOfSteps);
+    if (next === +slider.value) return;
+    slider.value = next;
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function commit() {
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  root.addEventListener('pointerdown', e => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    stopPlaying();
+    root.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, start: +slider.value, moved: false };
+  });
+  root.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = drag.x - e.clientX;
+    if (!drag.moved && Math.abs(dx) < 4) return;
+    drag.moved = true;
+    select(drag.start + dx / pitch);
+  });
+  function finish(e) {
+    if (drag?.id !== e.pointerId) return;
+    if (e.type === 'pointerup') {
+      const dx = drag.x - e.clientX;
+      const offset = drag.moved || Math.abs(dx) >= 4 ? dx :
+        e.clientX - root.getBoundingClientRect().left - width / 2;
+      select(drag.start + offset / pitch);
+    }
+    drag = null;
+    commit();
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, finish);
+  root.addEventListener('keydown', e => {
+    const i = +slider.value;
+    const dest = {
+      ArrowLeft: i - 1, ArrowDown: i - 1, ArrowRight: i + 1, ArrowUp: i + 1,
+      PageUp: i + 10, PageDown: i - 10, Home: 0, End: numberOfSteps
+    }[e.key];
+    if (!Number.isFinite(dest)) return;
+    e.preventDefault();
+    select(dest);
+    commit();
+  });
+  globalThis.syncAtlasRuler = draw;
+  new ResizeObserver(resize).observe(root);
+  resize();
+}
+// lookup.js
+// Keep the original city list and event directory available from their own controls.
+function initMobileLookup() {
+  const trigger = $('m-search');
+  const dialog = create('dialog');
+  dialog.id = 'm-lookup';
+  dialog.setAttribute('aria-label', '搜索城市和历史事件');
+  dialog.innerHTML = `
+    <header>
+      <label>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input type="search" id="m-query" autofocus autocomplete="off" enterkeyhint="search"
+          placeholder="城市、事件、人物或年份" aria-label="城市、事件、人物或年份">
+      </label>
+      <button type="button">取消</button>
+    </header>
+    <div id="m-matches"></div>
+    <span class="sr-only" role="status"></span>`;
+  document.body.append(dialog);
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-controls', dialog.id);
+  const input = $('m-query'), matches = $('m-matches');
+  const status = dialog.querySelector('[role=status]');
+  const viewport = window.visualViewport;
+  function fitKeyboard() {
+    if (viewport) dialog.style.setProperty('--lookup-height', viewport.height + 'px');
+  }
+  dialog.onclose = () => viewport?.removeEventListener('resize', fitKeyboard);
+  dialog.querySelector('header button').onclick = () => dialog.close();
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  };
+  function cityRow(city) {
+    const row = create('button', 'lookup-row', city.fullName);
+    if (city.province !== city.fullName) row.append(create('small', '', city.province));
+    row.onclick = () => {
+      dialog.close();
+      showModernCities(true);
+      Object.assign(view, {lon:city.lon, lat:city.lat, zoom:Math.max(view.zoom, 2.1)});
+      selectModernCity(city);
+    };
+    return row;
+  }
+  function eventRow(entry) {
+    const {event} = entry;
+    const row = create('button', 'lookup-row');
+    row.append(create('time', '', shortYear(event.year)), create('span', '', event.title),
+      create('small', '', event.place[0]));
+    row.onclick = () => {
+      dialog.close();
+      if (state.selectedCity) selectModernCity(null);
+      window.chronicle.visit(entry, true);
+    };
+    return row;
+  }
+  function group(label, items, makeRow, initial) {
+    if (!items.length) return;
+    const section = create('section');
+    section.append(create('h3', '', label + ' · ' + items.length));
+    const more = create('button', 'lookup-more');
+    section.append(more);
+    let position = 0;
+    function add(count) {
+      const page = items.slice(position, position + count).map(makeRow);
+      more.before(...page);
+      position += page.length;
+      more.hidden = position === items.length;
+      more.textContent = '查看更多' + label;
+      if (position > initial) page[0].focus({preventScroll:true});
+    }
+    more.onclick = () => add(25);
+    add(initial);
+    matches.append(section);
+  }
+  function render() {
+    if (!dialog.open) return;
+    const q = input.value.trim();
+    matches.replaceChildren();
+    matches.scrollTop = 0;
+    if (!q) {
+      const examples = create('div', 'lookup-examples');
+      for (const value of ['杭州','靖康之变','秦始皇','前221年']) {
+        const button = create('button', '', value);
+        button.onclick = () => { input.value = value; render(); };
+        examples.append(button);
+      }
+      matches.append(examples);
+    }
+    const ready = typeof cities !== 'undefined';
+    const places = ready && q ? searchModernCities(cities, q) : [];
+    const events = window.chronicle?.search(q || shortYear(state.year)) || [];
+    group('城市', places, cityRow, 4);
+    group(q ? '历史事件' : shortYear(state.year) + '大事', events, eventRow, 12);
+    const waiting = !ready || !window.chronicle;
+    const failed = (!ready && !toolsLoading) || (!window.chronicle && !indexRequest);
+    const count = places.length + ' 个城市，' + events.length + ' 个事件';
+    const note = failed ? '部分数据未能载入' : waiting ? '正在载入…' :
+      (!places.length && !events.length ? (q ? '没有匹配结果，试试其他名称或年份' : '可输入城市、事件、人物或年份') : '');
+    status.textContent = note || count;
+    if (note) matches.append(create('p', '', note));
+    if (failed) {
+      const retry = create('button', 'lookup-more', '重新加载');
+      retry.onclick = refresh;
+      matches.append(retry);
+    }
+  }
+  function refresh() {
+    // Retry failed optional data independently. Keep the available category searchable.
+    if (!window.chronicle) loadDirectory();
+    if (typeof cities === 'undefined') loadMapTools();
+    for (const script of document.scripts) {
+      if ((!window.chronicle && script.src.endsWith(storyIndexURL)) ||
+          (typeof cities === 'undefined' && script.src.endsWith(toolsURL))) {
+        script.addEventListener('load', render, {once:true});
+        script.addEventListener('error', render, {once:true});
+      }
+    }
+    render();
+  }
+  trigger.addEventListener('click', () => {
+    stopPlaying();
+    input.value = '';
+    fitKeyboard();
+    viewport?.addEventListener('resize', fitKeyboard);
+    dialog.showModal();
+    input.focus({preventScroll:true});
+    refresh();
+  });
+  input.oninput = e => { if (!e.isComposing) render(); };
+  input.oncompositionend = render;
+  dialog.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && e.target === input) {
+      e.preventDefault();
+      if (input.value.trim()) matches.querySelector('.lookup-row')?.click();
+    }
+    if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+    const buttons = [input, ...matches.querySelectorAll('button:not([hidden])')];
+    const pos = buttons.indexOf(e.target);
+    if (pos < 0) return;
+    e.preventDefault();
+    buttons[pos + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+  });
+}
+// mobile.js
+// The mobile surface shares the desktop timeline, map and story controllers.
+function syncMobileDate(year) {
+  if (!atlasHandheld.matches) return;
+  const field = $('m-year');
+  field.innerHTML = (year < 0 ? '<small>前</small>' : '') + Math.abs(year) + '<small>年</small>';
+  field.setAttribute('aria-label',shortYear(year)+'，跳到指定年份');
+  $('m-era').firstElementChild.textContent = eraName(year,ranges[sliceIndexFor(year)].dynasty);
+  globalThis.syncAtlasRuler?.(year);
+}
+
+function mobileSummary() {
+  if (!atlasHandheld.matches) return;
+  const {event,count} = window.chronicle?.summary() || {event:activeOpeningStory};
+  const title = $('m-read').querySelector('b');
+  const same = event && event.year === state.year;
+  title.textContent = event ? event.title : '政权图例';
+  $('m-place').textContent = event ? (same ? event.place[0] : '回看 ' + shortYear(event.year)) : $('slice-range').textContent;
+  $('m-same').firstElementChild.textContent = count > 1 ? '同年 ' + count + ' 件' : '展开';
+  $('m-same').setAttribute('aria-label',count>1?'查看同年 '+count+' 件事件':'展开详情');
+  $('m-same').dataset.list = String(count>1);
+  $('m-read').dataset.panel = event ? 'story' : 'legend';
+}
+
+// A drawer overlays the map without changing its scale or geographic centre.
+function initMobileAtlas() {
+  const body = document.body, panel = $('atlas-panel');
+  const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers'), controls = $('map-controls');
+  const bar = panel.querySelector('.m-sheet-bar');
+  const grip = $('m-grip');
+  const expanded = () => panel.classList.contains('m-expanded');
+  let returnTo;
+  function closeSheet() {
+    if (!expanded()) return;
+    panel.classList.remove('m-expanded');
+    grip.setAttribute('aria-expanded','false');
+    if (panel.contains(document.activeElement)) returnTo?.focus({preventScroll:true});
+    returnTo = null;
+  }
+  function popover(which) {
+    const before = !menu.hidden || controls.classList.contains('m-open');
+    menu.hidden = which !== more;
+    more.setAttribute('aria-expanded',String(!menu.hidden));
+    controls.classList.toggle('m-open',which===layers);
+    layers.setAttribute('aria-expanded',String(which===layers));
+    if (which || before) scheduleMap();
+    return before;
+  }
+  function showSheet(tab = $('m-read').dataset.panel) {
+    if (!atlasHandheld.matches) return;
+    if (tab==='heritage' && $('heritage-panel').hidden) return;
+    stopPlaying();
+    popover();
+    if (tab==='story') {
+      if (!window.chronicle && $('chronicle').hidden) { $('event-directory').click(); return; }
+      window.chronicle?.expand();
+    }
+    if (!expanded()) returnTo = document.activeElement;
+    panel.dataset.tab=tab;
+    panel.classList.add('m-expanded');
+    grip.setAttribute('aria-expanded','true');
+    for (const item of bar.querySelectorAll('[data-show]')) item.setAttribute('aria-pressed',String(item.dataset.show===tab));
+    panel.scrollTop=0;
+    $('m-close').focus({preventScroll:true});
+  }
+  function immersive(enabled) {
+    closeSheet();
+    popover();
+    body.classList.toggle('m-immersive',enabled);
+    if (enabled) canvas.focus({preventScroll:true});
+    resizeMap();
+    scheduleMap();
+  }
+  window.mobileAtlas = {
+    showSheet, closeSheet,
+    blank() {
+      if (popover()) return;
+      if (expanded()) closeSheet();
+      else immersive(!body.classList.contains('m-immersive'));
+    }
+  };
+  function fitLabel() {
+    const full = view.zoom===1 && view.lon===105.5 && view.lat===35.7;
+    const fit = $('m-fit');
+    const label = full ? '复位' : '全图';
+    if (fit.lastElementChild.textContent!==label) {
+      fit.lastElementChild.textContent=label;
+      fit.setAttribute('aria-label',full?'恢复初始视野':'显示全图');
+    }
+  }
+  window.mobileAtlas.fitLabel=fitLabel;
+  $('m-fit').onclick=()=>{
+    if (view.zoom===1 && view.lon===105.5 && view.lat===35.7) resetView();
+    else { Object.assign(view,{lon:105.5,lat:35.7,zoom:1}); hideTooltip(); scheduleMap(); }
+  };
+  more.onclick=()=>popover(menu.hidden?more:null);
+  layers.onclick=()=>popover(controls.classList.contains('m-open')?null:layers);
+  $('m-directory').onclick=()=>$('event-directory').click();
+  $('m-immersive').onclick=()=>immersive(true);
+  $('m-read').onclick=grip.onclick=()=>showSheet();
+  $('m-same').onclick=()=>{
+    if ($('m-same').dataset.list==='true') $('other-events').click();
+    else showSheet();
+  };
+  $('m-close').onclick=closeSheet;
+  for (const entry of document.querySelectorAll('[data-show]')) entry.onclick=()=>showSheet(entry.dataset.show);
+  for (const entry of menu.querySelectorAll('[data-use]')) entry.onclick=()=>{
+    popover();
+    $(entry.dataset.use).click();
+  };
+  document.addEventListener('click',e=>{
+    if (!atlasHandheld.matches) return;
+    const target = e.target;
+    if (target.closest('#heritage-peek')) showSheet('heritage');
+    if (target.closest('#legend .legend-button,#period-dialog .compare-row,#event-place,#heritage-jump,#heritage-events button')) closeSheet();
+    if (target.closest('#event-callout')) showSheet('story');
+    if (target.closest('#event-fold') && $('event-card').hidden) closeSheet();
+    if (target.closest('.chapter-row')) closeSheet();
+    if (target.closest('#heritage-category-menu button')) popover();
+    if (!target.closest('#m-stack,#m-menu,#m-more,#map-controls,#heritage-category-menu,#map-canvas')) popover();
+    if (expanded() && target.closest('#map') && !target.closest('#event-callout,#heritage-peek,#map-canvas,#m-menu [data-show]')) closeSheet();
+  });
+  document.addEventListener('keydown',e=>{
+    if (e.key!=='Escape' || !atlasHandheld.matches || document.querySelector('dialog[open]') || !$('heritage-category-menu').hidden) return;
+    if (popover()) return;
+    if (expanded()) closeSheet();
+    else if (body.classList.contains('m-immersive')) immersive(false);
+  });
+  const heritagePanel=$('heritage-panel');
+  const heritageState=()=>{
+    for(const b of document.querySelectorAll('[data-show="heritage"]')) b.hidden=heritagePanel.hidden;
+    if(heritagePanel.hidden && panel.dataset.tab==='heritage') closeSheet();
+  };
+  new MutationObserver(heritageState).observe(heritagePanel,{attributes:true,attributeFilter:['hidden']});
+  for (const id of ['heritage-detail','heritage-nearby']) {
+    const section=$(id);
+    new MutationObserver(()=>{
+      if (!section.hidden) showSheet('heritage');
+    }).observe(section,{attributes:true,attributeFilter:['hidden']});
+  }
+  heritageState();
+
+  // Pull the handle up to read, or pull the sticky title bar down to dismiss.
+  for(const el of [grip,$('m-summary'),bar]) {
+    let origin, ignoreClick = false;
+    el.addEventListener('pointerdown',e=>{
+      ignoreClick=false;
+      if (!e.isPrimary || e.button!==0) return;
+      origin={x:e.clientX,y:e.clientY,id:e.pointerId};
+    });
+    el.addEventListener('pointermove',e=>{
+      if (e.pointerId!==origin?.id) return;
+      const dy=e.clientY-origin.y;
+      if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(e.clientX-origin.x)) return;
+      el.setPointerCapture(e.pointerId);
+      ignoreClick=true;
+    });
+    el.addEventListener('pointerup',e=>{
+      if (e.pointerId!==origin?.id) return;
+      const delta=e.clientY-origin.y;
+      origin=null;
+      if (!ignoreClick) return;
+      if (el===bar && delta>24) closeSheet();
+      else if (el!==bar && delta< -24) showSheet();
+    });
+    el.addEventListener('pointercancel',()=>{origin=null;});
+    el.addEventListener('click',e=>{
+      if (ignoreClick && e.detail!==0) {e.preventDefault();e.stopImmediatePropagation();ignoreClick=false;}
+    },true);
+  }
+
+  const dialog=$('m-jump'), form=$('year-form');
+  const originalFormParent=form.parentElement;
+  function openJump(type) {
+    stopPlaying();
+    popover();
+    dialog.append(form,periods);
+    yearInput.value=state.year<0?'前'+Math.abs(state.year):String(state.year);
+    yearInput.removeAttribute('aria-invalid');
+    $('year-error').hidden=true;
+    dialog.showModal();
+    if(type==='year') {yearInput.focus();yearInput.select();}
+    else currentPeriodButton().focus({preventScroll:true});
+  }
+  $('m-year').onclick=()=>openJump('year');
+  $('m-era').onclick=()=>openJump('era');
+  form.addEventListener('submit',()=>{if(dialog.open && $('year-error').hidden) dialog.close();});
+  periods.addEventListener('click',e=>{if(dialog.open && e.target.closest('button')) dialog.close();});
+  dialog.addEventListener('close',()=>{
+    originalFormParent.append(form);
+    if(narrowLayout.matches) $('city-tools').before(periods);
+    else timeline.append(periods);
+    orderPageSections();
+  });
+  initAtlasRuler();
+  initMobileLookup();
+  function refresh() {
+    if(dialog.open) dialog.close();
+    popover();
+    closeSheet();
+    body.classList.remove('m-immersive');
+    syncMobileDate(yearFor(+slider.value));
+    mobileSummary();
+    fitLabel();
+    renderLegend();
+    resizeMap();
+    scheduleMap();
+  }
+  atlasHandheld.addEventListener('change',()=>{
+    const untouched=[view.lon,view.lat,view.zoom].every((n,i)=>n===initialView[i]);
+    initialView.splice(0,3,...atlasStartView());
+    if(untouched) resetView();
+    refresh();
+  });
+  mapOverlays.push($('m-head'),more,$('m-stack'),$('m-directory'),menu,$('city-summary'));
+  new ResizeObserver(()=>scheduleMap()).observe($('city-summary'));
+  refresh();
+}
+initMobileAtlas();
+</script>
+<!-- end mobile-runtime -->
 </body>
 </html>

@@ -796,7 +796,7 @@ function createMapSharing(startup = {}) {
       if (heritage.selected) params.set('site',heritage.selected.nationalId);
     }
     const coords = [view.lon,view.lat,view.zoom].map(number => +number.toFixed(5)).join(',');
-    if (coords !== '105.5,35.7,1' || state.selectedCity) params.set('map',coords);
+    if ((typeof atlasHandheld!=='undefined' && atlasHandheld.matches) || coords !== '105.5,35.7,1' || state.selectedCity) params.set('map',coords);
     return params.toString();
   }
 
@@ -1671,7 +1671,7 @@ function openComparison() {
     summary.append(create('strong','',f.title),create('small','',formatLegendChronology(legendChronology(f.title,state.year))));
     const label = seats.length ? seats.map(place => place.name + ' · ' + place.kind).join('、') :
       f.pointOnly ? '部分城市' : f.role === 0 ? '周边政权或区域' : '暂无都城资料';
-    button.append(swatch(f.color),summary,create('span','seat',label));
+    button.append(swatch(typeof atlasHandheld!=='undefined' && atlasHandheld.matches ? atlasRelief.color(f.title,f.color) : f.color),summary,create('span','seat',label));
     button.addEventListener('click',() => {
       $('period-dialog').close();
       clearOrFocus(f.title);
@@ -1690,7 +1690,8 @@ function visibleHistoricalMarkers() {
     if (city.priority > maxPriority) continue;
     const [x,y] = project(city.lon,city.lat);
     if (x < 8 || y < 8 || x > view.width - 8 || y > view.height - 8) continue;
-    const marker = {x,y,city,radius:isCapital(city) ? 7 : 5};
+    const compact = typeof atlasHandheld!=='undefined' && atlasHandheld.matches;
+    const marker = {x,y,city,radius:compact ? (isCapital(city)?4.5:3.2) : (isCapital(city) ? 7 : 5)};
     candidates.push(marker);
   }
   candidates.sort((a,b) => b.radius - a.radius || a.city.priority - b.city.priority);
@@ -1705,31 +1706,48 @@ function drawHistoricalCities(markers, claim, wide) {
   for (const marker of markers) {
     const {x,y,city} = marker;
     const capital = isCapital(city);
+    const compact = typeof atlasHandheld!=='undefined' && atlasHandheld.matches;
     const radius = capital ? 6.5 : 4.4;
-    const color = capital ? '#70490c' : '#5f334d';
-    ctx.beginPath();
-    const vertices = capital ? 10 : 4;
-    for (let i = 0; i < vertices; i++) {
-      const angle = -Math.PI / 2 + i * 2 * Math.PI / vertices;
-      const length = capital && i % 2 ? radius * .46 : radius;
-      const px = x + Math.cos(angle) * length;
-      const py = y + Math.sin(angle) * length;
-      if (i === 0) ctx.moveTo(px,py);
-      else ctx.lineTo(px,py);
+    const color = compact ? '#263f35' : capital ? '#70490c' : '#5f334d';
+    if (compact) {
+      ctx.fillStyle='#fffcf0';
+      ctx.strokeStyle=color;
+      ctx.lineWidth=1.25;
+      if (capital) {
+        ctx.fillRect(x-3.5,y-3.5,7,7);
+        ctx.strokeRect(x-3.5,y-3.5,7,7);
+        ctx.fillStyle=color;
+        ctx.fillRect(x-1.5,y-1.5,3,3);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x,y,2.65,0,2*Math.PI);
+        ctx.fill(); ctx.stroke();
+      }
+    } else {
+      ctx.beginPath();
+      const vertices = capital ? 10 : 4;
+      for (let i = 0; i < vertices; i++) {
+        const angle = -Math.PI / 2 + i * 2 * Math.PI / vertices;
+        const length = capital && i % 2 ? radius * .46 : radius;
+        const px = x + Math.cos(angle) * length;
+        const py = y + Math.sin(angle) * length;
+        if (i === 0) ctx.moveTo(px,py);
+        else ctx.lineTo(px,py);
+      }
+      ctx.closePath();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#fff9e8';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = capital ? '#f5d77c' : '#8a5474';
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
-    ctx.closePath();
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#fff9e8';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.fillStyle = capital ? '#f5d77c' : '#8a5474';
-    ctx.fill();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.font = `${capital ? 700 : 600} ${wide ? 12 : 11}px -apple-system, "PingFang SC", sans-serif`;
+    ctx.font = compact ? '500 12px "PingFang SC", "Noto Sans CJK SC", sans-serif' : `${capital ? 700 : 600} ${wide ? 12 : 11}px -apple-system, "PingFang SC", sans-serif`;
     const width = ctx.measureText(city.name).width + 6;
     const gap = marker.radius + 1;
     const options = [[x + gap,y - 8],[x - width - gap,y - 8],[x - width / 2,y + gap],[x - width / 2,y - gap - 15]];
@@ -2040,6 +2058,11 @@ function attachExtras() {
     heritage = layer;
     if ($('heritage-peek')) mapOverlays.push($('heritage-peek'));
   });
+  // Open a clean mobile map with the historical labels. Explicit shared layer states win.
+  if (typeof atlasHandheld!=='undefined' && atlasHandheld.matches && !['map','city','boundaries','modern','history','category'].some(key=>storyLink.has(key))) {
+    if (!state.showHistoricalCities) historicalCityToggle.click();
+    if (state.showModernBoundaries) boundaryToggle.click();
+  }
   refreshCityData();
 
   mapSharing = createMapSharing({

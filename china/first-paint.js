@@ -1,3 +1,10 @@
+const atlasHandheld = matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
+function atlasStartView() {
+  if (!atlasHandheld.matches) return [105.5,35.7,1];
+  const {width,height} = document.getElementById('map-canvas').getBoundingClientRect();
+  const zoom = Math.min(2.66,Math.max(1.25,(height-78)/Math.max(1,width)*1.9));
+  return [112.5,34.5,zoom];
+}
 // Draw straight into the map canvas. No images, fonts, or extra requests.
 function paintOpeningMap(data) {
   const canvas=document.getElementById('map-canvas'), ctx=canvas.getContext('2d');
@@ -14,14 +21,15 @@ function paintOpeningMap(data) {
     const {width:w,height:h}=canvas.getBoundingClientRect();
     if(!w || !h) return;
     const dpr=Math.min(devicePixelRatio||1,2);
-    const scale=Math.min(w/52.4,h/32.8), sx=scale*.82;
+    const [centerX,centerY,zoom]=atlasStartView();
+    const scale=Math.min(w/52.4,h/32.8)*zoom, sx=scale*.82;
     canvas.width=Math.round(w*dpr);
     canvas.height=Math.round(h*dpr);
     ctx.scale(dpr,dpr);
     ctx.fillStyle='#e2ece9';
     ctx.fillRect(0,0,w,h);
     ctx.save();
-    ctx.translate(w/2-105.5*sx,h/2+35.7*scale);
+    ctx.translate(w/2-centerX*sx,h/2+centerY*scale);
     ctx.scale(sx,scale);
     ctx.lineJoin='round';
     ctx.fillStyle='#ebe8d8';
@@ -47,7 +55,7 @@ function paintOpeningMap(data) {
     ctx.lineJoin='round';
     for(const {name,role,anchor:[lon,lat],area} of labels) {
       if(area<(wide?1.4:role?4.5:32)) continue;
-      const x=w/2+(lon-105.5)*sx, y=h/2-(lat-35.7)*scale;
+      const x=w/2+(lon-centerX)*sx, y=h/2-(lat-centerY)*scale;
       const size=!role?(wide?14:11):area<20?(wide?15:12):(wide?21:15);
       ctx.font='700 '+size+'px "Songti SC","Noto Serif CJK SC",SimSun,serif';
       const r=ctx.measureText(name).width/2+5;

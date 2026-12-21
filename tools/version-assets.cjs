@@ -82,6 +82,9 @@ const dialogStart = eventStyles.indexOf('#event-list,#story-notes');
 const adaptive = eventStyles.indexOf('@media(max-width:680px)');
 if (layoutStart<0 || dialogStart<layoutStart || adaptive<dialogStart) throw new Error('Missing directory styles');
 const sections = {
+  'mobile-style':css(read('mobile.css'),read('ruler.css'),read('lookup.css')),
+  'mobile-runtime':script(sources(['ruler.js','lookup.js','mobile.js'])),
+  'mobile-relief':script(sources(['relief.js'])),
   navigation:css(read('../navigation.css'),read('header.css')),
   layout:css(read('map-layout.css')),
   'card-styles':css(read('story-card.css')),

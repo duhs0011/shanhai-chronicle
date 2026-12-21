@@ -5,7 +5,7 @@
   const panel=$('legend').parentElement;
   const params=storyLink;
   const eventLayer=eventMapLayer(params);
-  if(storyPinsDefault) eventLayer.toggle();
+  if(storyPinsDefault || (typeof atlasHandheld!=='undefined' && atlasHandheld.matches && !params.has('events') && !params.has('map') && params.get('story')!=='0')) eventLayer.toggle();
   let folded=params.get('story')==='0';
   let current, following, progress, detailTicket=0, details;
   const svg=d=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -166,10 +166,11 @@
     canvas.setAttribute('aria-label',event ?
       shortYear(state.year)+'，'+event.title+'，'+event.mapPlace+'。'+originalLabel : originalLabel);
     if(!event) { pin.hidden=true; return; }
-    callout.querySelector('b').textContent=event.title;
+    callout.querySelector('b').textContent=atlasHandheld.matches ? event.place[0] : event.title;
     callout.querySelector('small').textContent=event.mapPlace;
     callout.setAttribute('aria-label','查看事件，'+event.title+'，'+event.mapPlace);
   }
+  if(typeof atlasHandheld!=='undefined') atlasHandheld.addEventListener('change',updateLayer);
   function markPlace(claim,buildings) {
     const event=eventLayer.annotation(state.year,current);
     if(!event) return;
@@ -196,7 +197,7 @@
     ];
     // Prefer spare space over the names of the contemporary regimes. The
     // point is fixed, so fall back to the usual label priority in tight areas.
-    const size=view.width>570 ? 21 : 15;
+    const size=atlasHandheld.matches ? 22 : view.width>570 ? 21 : 15;
     const names=state.activeFeatures.filter(f=>f.role>0 && f.anchor).map(f=>{
       const [cx,cy]=project(...labelAnchor(f));
       const width=f.title.length*size+10;
@@ -208,6 +209,7 @@
     pin.classList.toggle('point-only',!fit);
     if(!fit) return;
     const [l,t]=fit;
+    pin.classList.toggle('above',t<y-h && Math.abs(l+w/2-x)<2);
     callout.style.setProperty('--dx',(l-x)+'px');
     callout.style.setProperty('--dy',(t-y)+'px');
     leader.setAttribute('x2',clamp(x,l+7,l+w-7)-x);
@@ -273,6 +275,7 @@
   }
   $('retry-story').onclick=()=>fillDetails(current);
   function render() {
+    globalThis.mobileSummary?.();
     ++detailTicket;
     renderNearby();
     card.hidden=!current || folded;
@@ -313,6 +316,7 @@
     wasExact=exact();
     lastSlice=state.sliceIndex;
     render();
+    if(atlasHandheld.matches && eventLayer.enabled && exact() && !state.selectedCity && !heritage?.enabled && !params.has('map') && !view.manual && view.zoom>1) position();
     if(current!==before && !heritage?.enabled) panel.scrollTop=0;
     scheduleMap();
   }
@@ -370,7 +374,9 @@
   };
   $('open-sources').addEventListener('click',stopPlaying);
   window.chronicle={
-    onYear,markPlace,labelAnchor,legendTitle,
+    onYear,markPlace,labelAnchor,legendTitle,visit,search:calendar.search,
+    summary:()=>({event:current?.event,count:calendar.sameYear(state.year).length}),
+    expand:()=>{if(folded)setFolded(false);},
     adjacent:(year,dir,slice,start)=>folded && !eventLayer.enabled ? undefined : calendar.adjacent(year,dir,current,slice,start),
     showProgress(ms) {
       progress?.cancel();

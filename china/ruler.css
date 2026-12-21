@@ -1,0 +1,12 @@
+#m-ruler {
+  position: relative; width: 100%; height: 44px; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; cursor: ew-resize;
+}
+#m-ruler:focus-visible { outline: 2px solid #347765; outline-offset: -2px; }
+#m-ruler canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+#m-ruler::before, #m-ruler::after {
+  content: ''; position: absolute; left: 50%; background: #ae4029; pointer-events: none;
+}
+#m-ruler::before { top: 6px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; }
+#m-ruler::after { top: 3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); }

@@ -39,7 +39,7 @@ function createMapSharing(startup = {}) {
       if (heritage.selected) params.set('site',heritage.selected.nationalId);
     }
     const coords = [view.lon,view.lat,view.zoom].map(number => +number.toFixed(5)).join(',');
-    if (coords !== '105.5,35.7,1' || state.selectedCity) params.set('map',coords);
+    if ((typeof atlasHandheld!=='undefined' && atlasHandheld.matches) || coords !== '105.5,35.7,1' || state.selectedCity) params.set('map',coords);
     return params.toString();
   }
 
