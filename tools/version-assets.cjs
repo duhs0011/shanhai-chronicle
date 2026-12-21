@@ -67,18 +67,38 @@ const opening = entries.filter(e=>e.event.year<=selected.to).map(({event,chapter
   return {...event,cause,outcome,sources,note,chapter:chapter.title,index,total:chapter.events.length,
     next:next && [next.year,next.title]};
 });
-const eventStyles = read('chronicle.css');
+const preview = require('./opening-map.cjs')(initial,selected,page);
+// The interactive layer reuses the early coast and lakes until the exact
+// outlines arrive. Keep all opening polity geometry available for picking.
+const polityRings = new Set(Object.values(initial.features).flatMap(f=>f[3]));
+for (const id of new Set([...initial.land,...initial.lakes])) {
+  if (polityRings.has(id)) continue;
+  remaining.rings[id] = initial.rings[id];
+  delete initial.rings[id];
+}
+const eventStyles = read('event-layout.css');
 const layoutStart = eventStyles.indexOf('/* One map, one year control.');
 const dialogStart = eventStyles.indexOf('#event-list,#story-notes');
 const adaptive = eventStyles.indexOf('@media(max-width:680px)');
 if (layoutStart<0 || dialogStart<layoutStart || adaptive<dialogStart) throw new Error('Missing directory styles');
 const sections = {
   navigation:css(read('../navigation.css'),read('header.css')),
+  layout:css(read('map-layout.css')),
+  'card-styles':css(read('story-card.css')),
+  'first-paint':script(read('map-codec.js')+read('first-paint.js')+
+    '\nconst openingMap = paintOpeningMap('+JSON.stringify(preview)+');'),
+  'story-loader':script("const storyIndexURL = 'chronicles.js?v="+hash('chronicles.js')+"';\n"+
+    "const storyIndexDigest = 'sha256-"+createHash('sha256').update(stories).digest('base64')+"';\n"+read('story-loader.js')),
   'event-styles':css(eventStyles.slice(layoutStart,dialogStart),eventStyles.slice(adaptive)),
   'event-secondary':css(eventStyles.slice(0,layoutStart),eventStyles.slice(dialogStart,adaptive)),
-  'opening-story':script(constant('openingStories',opening).replaceAll('<','\\u003c')+'\n'+read('opening-story.js')),
-  // Keep chronicle.js available for cached pre-inline pages during upgrades.
-  events:script(stories.replace(/<\/script/gi,'<\\/script'))+'\n'+script(read('event-panel.js')),
+  'opening-story':script(constant('openingStories',opening.slice(0,1)).replaceAll('<','\\u003c')+'\n'+read('opening-story.js')),
+  'opening-rest':script(constant('nextStories',opening.slice(1)).replaceAll('<','\\u003c')+
+    '\nopeningStories.push(...nextStories);\nif(openingYear!==openingStories[0].year) showOpeningStory(openingYear);'+
+    '\nif(pendingStoryButton && useOpeningControl(pendingStoryButton)) {\n'+
+    "  pendingStoryButton.removeAttribute('aria-busy'); pendingStoryButton=null; document.getElementById('tools-status').textContent='';\n}"),
+  // Neither script order nor connection speed should decide whether the
+  // directory appears. Start it when both the index and the map are ready.
+  events:script('installDirectory = () => {\n'+read('event-panel.js')+'\n};\nif (indexReadyForPanel) installDirectory();'),
   styles:css(heritage.slice(0,cutoff),read('modern-cities.css'),read('explore.css')),
   'secondary-styles':css(heritage.slice(cutoff)),
   initial:script([constant('ATLAS',initial),constant('openingDates',dates),constant('overviewCities',cities)].join('\n')),
@@ -87,6 +107,8 @@ const sections = {
     constant('additionalAtlas',remaining),
     'Object.assign(ATLAS.features, additionalAtlas.features);',
     'Object.assign(ATLAS.rings, additionalAtlas.rings);',
+    'landPath = makePath(ATLAS.land);',
+    'lakePath = makePath(ATLAS.lakes);',
     'ATLAS.rivers = additionalAtlas.rivers;',
     lateTang.slice(lateTang.indexOf('const lateTangRegionNotes'),lateTang.indexOf('// The source also uses one name')).trim(),
   ].join('\n')),

@@ -25,6 +25,8 @@ const boundary=page.match(/id="boundary-data" data-src="([^"]+)"/)[1];
 const panel='data:text/javascript;base64,'+Buffer.from(read('heritage.js')
   .replaceAll("'heritage-photos/","'china/heritage-photos/")).toString('base64');
 page=page.replace('<title>山河纪 · 中国历史地图</title>','<title>山河纪 · 政权更替</title>')
+  .replace(/<!-- generate story-loader -->[\s\S]*?<!-- end story-loader -->/,
+    ()=>wrap('let installDirectory, indexReadyForPanel=true;\n'+read('chronicles.js')))
   .replace('href="../" aria-label="山河纪首页"','href="./山河纪-政权更替.html" aria-label="回到专题开头"')
   .replace('data-src="'+boundary+'"','data-src="'+dataURL(boundary,'text/javascript')+'"')
   .replace(/data-src="heritage\.js[^"]*"/, 'data-src="'+panel+'"')

@@ -1,0 +1,168 @@
+/* The event label and its point share a click target. The rest of the map still pans. */
+#event-toggle[aria-pressed=true] {background:var(--soft-accent);border-color:#bf897c;color:var(--accent-dark)}
+#pin {position:absolute;top:0;left:0;pointer-events:none;color:var(--accent)}
+#pin::after {content:'';position:absolute;left:-6px;top:-6px;width:8px;height:8px;background:currentColor;border:2px solid #fffcf0;border-radius:50%;box-shadow:0 0 0 1.5px #923622,0 1px 5px #6a31264a}
+#pin .event-leader {position:absolute;width:1px;height:1px;overflow:visible}
+#event-callout {position:absolute;left:var(--dx);top:var(--dy);pointer-events:auto;display:grid;grid-template-columns:auto 12px;align-items:center;gap:2px 4px;white-space:nowrap;
+  padding:5px 6px 5px 10px;min-height:44px;background:#fffdf5;border:1px solid #b87765;border-radius:7px;box-shadow:0 2px 6px #4a2e1e26;text-align:left;color:var(--accent-dark)}
+#pin:not(.point-only) #event-callout::after {content:'';position:absolute;left:calc(-11px - var(--dx));top:calc(-11px - var(--dy));width:20px;height:20px}
+#event-callout b {font:700 15px/1.25 var(--serif);letter-spacing:.03em}
+#event-callout small {font:11px/1.25 var(--sans);color:#5e5b4f}
+#event-callout svg {grid-column:2;grid-row:1/3;width:13px;height:13px}
+#event-callout:hover {background:#fff6e8;border-color:var(--accent)}
+#pin.point-only .event-leader {display:none}
+#pin.point-only #event-callout {left:-12px;top:-12px;width:24px;height:24px;min-height:0;display:block;overflow:hidden;background:transparent;border:0;box-shadow:none;padding:0}
+#pin.point-only #event-callout > * {visibility:hidden}
+#event-card:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+#event-notice {pointer-events:none;position:absolute;bottom:calc(var(--toolbar-height,0px) + 30px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 112px);
+  padding:7px 12px;background:#263c34f2;color:#fffef5;border-radius:7px;box-shadow:0 2px 6px #243c3226;font-size:13px;text-align:center}
+
+#event-notice button {pointer-events:auto;color:#fff9da;background:transparent;font-weight:600;border:none;border-left:1px solid #ffffff52;padding:3px 0 3px 10px;margin-left:10px}
+#event-notice button:focus-visible {outline-color:white}
+
+/* One map, one year control. All dates keep the same panel width. */
+@media (min-width:681px) and (min-height:481px), (min-width:951px) {
+  .map-controls,.map-layers {gap:6px}
+  .map-layers .city-toggle {width:64px;height:46px;padding-inline:2px;white-space:nowrap}
+  .map-group button {height:36px}
+  @media (max-height:820px) {
+    .map-layers {gap:4px}
+    .map-layers .city-toggle {height:44px}
+    .compass {top:9px}
+    .compass svg {height:22px}
+  }
+}
+#event-list,#story-notes {width:min(94vw,680px);max-height:87svh;border:1px solid var(--line);padding:0 20px 16px;background:var(--paper);overscroll-behavior:contain}
+#event-list .dialog-title,#story-notes .dialog-title {position:sticky;top:0;background:var(--paper);z-index:1;padding:10px 0 6px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+#event-list h2,#story-notes h2 {font:700 21px var(--serif);letter-spacing:.06em}
+/* Keep the search field and period strip reachable as the reader moves through the catalogue. */
+#event-list[open] {width:min(94vw,630px);height:min(84svh,710px);display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#event-list .dialog-title {flex:none;margin-bottom:8px;padding-bottom:0;border:0;gap:12px}
+#event-list .dialog-title small {color:var(--muted);font-size:13px}
+#event-list form {margin-left:auto}
+.directory-search {display:flex;align-items:center;gap:9px;border-radius:8px;border:1px solid #d6dace;min-height:44px;background:#fcfbf6;padding:0 12px;color:#456459}
+.directory-search:focus-within {border-color:#3d7362;box-shadow:0 0 0 2px #3d73621a}
+#event-query {flex:1;min-width:0;width:100%;outline:0;border:0;border-radius:0;padding:0;color:var(--ink);background:transparent;font:16px/1.65 var(--sans)}
+#event-query::placeholder {font-size:14px;color:#6e766d}
+#event-eras {display:flex;gap:4px;flex:none;overflow-x:auto;padding:3px 0 0;scrollbar-width:thin;scrollbar-color:#cccbbf transparent}
+#event-eras button {border:none;border-bottom:2px solid transparent;white-space:nowrap;padding:0 9px;min-height:44px;background:transparent;font-size:14px;color:#575f56}
+#event-eras button[aria-pressed=true] {color:var(--accent-dark);border-color:var(--accent);font-weight:650}
+#event-eras button:focus-visible,#chapter-list summary:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+#match-count {margin:10px 0;color:#506759;font-size:13px}
+#chapter-list {border-top:1px solid var(--line);overflow:auto;overscroll-behavior:contain;flex:1;scrollbar-width:thin;padding-bottom:14px}
+.chapter-section {border-bottom:1px solid var(--line);padding:3px 0}
+.chapter-section summary {cursor:pointer;display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 3px;list-style:none}
+.chapter-section summary::-webkit-details-marker {display:none}
+.chapter-section summary::after {content:'';width:7px;height:7px;flex:none;border:solid #677369;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 1px}
+.chapter-section[open] summary::after {transform:rotate(45deg)}
+.chapter-section strong {font:700 17px/1.48 var(--serif);color:#324b41}
+.chapter-section summary span {margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chapter-section[open] summary strong {color:var(--accent-dark)}
+.chapter-section p {font-size:13px;line-height:1.6;color:#5b645c;margin:-2px 3px 11px}
+.chapter-row {display:grid;align-items:center;grid-template-columns:67px 1fr minmax(0,max-content);gap:6px;padding:7px 8px;width:100%;min-height:44px;background:none;text-align:left;border:none;border-top:1px solid var(--rule);color:#39463c;font-size:14px;overflow-wrap:anywhere}
+.chapter-row span {font-size:13px;font-variant-numeric:tabular-nums;color:#7a6350}
+.chapter-row strong {font:550 14px/1.45 var(--sans);color:inherit}
+.chapter-row small {display:block;max-width:9em;font-size:12px;color:var(--muted);font-weight:400}
+.chapter-row>small {text-align:right}
+.chapter-row:hover,.chapter-section summary:hover,#event-eras button:hover {background:#f4f5ee}
+.chapter-row[aria-current] {background:var(--soft-accent);color:var(--accent-dark);box-shadow:inset 3px 0 var(--accent)}
+#note-links .book-citation {display:block;padding:6px 0;overflow-wrap:anywhere}
+#event-menu,#event-fold {min-width:0}
+#chapter-name,#event-fold span,#event-next span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#chapter-count,#event-sources {flex:none}
+#chronicle.has-event:not(.open) #event-fold {max-width:44%}
+#event-next {min-width:0}
+#event-time {font-size:12px;line-height:1.4}
+#event-year {white-space:nowrap}
+#chronicle #other-events {margin-left:auto;white-space:nowrap;min-height:28px;font-weight:550;font-size:12px;padding:0 5px;background:#fbf9f1e8;border-radius:4px}
+#chronicle #other-events:hover {text-decoration:underline}
+#chronicle #retry-story {text-decoration:underline}
+#event-title {text-wrap:balance;text-shadow:0 0 6px #fffdf5,0 0 3px #fffdf5}
+#event-card.long-title #event-title {font-size:22px;letter-spacing:.02em}
+#event-card.long-title .event-banner {background-image:linear-gradient(90deg,#f9f7ed 48%,#f9f7ed92),url("chronicle-art.svg")}
+#near-events {padding:3px var(--gutter) 6px}
+#near-events button {width:100%;border-bottom:1px solid var(--rule);min-height:41px;gap:9px;text-align:left}
+#near-events button:last-child {border:0}
+#near-events span {font-size:12px;color:#646d63}
+#near-events time {color:#845a40;min-width:55px;font-variant-numeric:tabular-nums}
+#near-events b {flex:1;font-weight:500}
+#near-events span,#near-events time {white-space:nowrap}
+#near-events svg {width:13px}
+#story-notes {width:min(470px,94%);font-size:15px;line-height:1.75}
+#story-notes p{margin:10px 0;color:#50594f}
+#note-links {margin:14px 0;padding-block:8px;border-block:1px solid var(--line)}
+#note-links a{display:block; color:#225c4e; padding:7px 0;text-underline-offset:4px}
+#period-note,#story-notes p:last-child{font-size:13px}
+@media(max-width:680px), (max-width:950px) and (max-height:480px) {
+  .panel {--side-x:12px;--side-y:10px;--gutter:15px}
+  #chronicle button{min-height:44px}
+  #chronicle #event-place{min-height:34px}
+  #event-title{font-size:26px}
+  #event-callout {padding-inline:7px 4px;column-gap:1px}
+  #event-callout b {font-size:14px}
+  #event-callout small {font-size:10.5px}
+  .map-controls {padding-inline:6px}
+  .map-layers {flex:1 1 auto;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0}
+  @container (max-width:456px) {
+    .map-group {position:absolute;right:7px;bottom:calc(var(--toolbar-height) + 32px);display:grid;box-shadow:0 1px 4px #243a2926}
+    .map-group button {min-height:36px;height:36px;width:36px}
+    .map-group button + button {border-left:0;border-top:1px solid var(--rule)}
+    .map-layers .city-toggle {font-size:clamp(10px,3.1cqw,12px);padding-inline:0}
+  }
+  #event-list{padding-inline:15px}
+  .chapter-row{min-height:45px}
+  .chapter-section summary strong {font-size:16px}
+  .chapter-row {grid-template-columns:57px 1fr minmax(0,max-content);padding-inline:5px}
+  .chapter-row>small {max-width:6em}
+  #event-eras {scrollbar-width:none}
+  #event-list[open] {height:88dvh}
+  #event-list .dialog-title small {font-size:12px}
+  #chronicle #other-events {min-height:31px}
+  #event-eras button {padding-inline:8px}
+  .event-meta {gap:5px}
+}
+@media (max-width:680px) and (min-height:481px) {
+  .event-copy p{font-size:15px}
+  .event-banner{padding-top:0;padding-bottom:4px}
+}
+@media (max-width:950px) and (max-height:480px) {
+  .panel {--side-x:9px;--side-y:4px}
+}
+@media (max-width:355px) {
+  .panel {--gutter:11px}
+  #event-list {padding-inline:10px}
+  #event-list .dialog-title {gap:6px}
+  #event-list h2 {font-size:18px}
+  #event-list .dialog-title small {font-size:11px}
+  #event-query::placeholder {font-size:13px}
+  .chapter-section summary {flex-wrap:wrap;gap:5px}
+  .chapter-section summary strong {flex:1}
+  .chapter-section summary span {font-size:11px}
+  #event-time {font-size:11px}
+  #chronicle #event-next{font-size:12px}
+  #event-people{gap:5px 8px}
+  #event-people b{font-size:15px}
+  #chapter-count{margin:0;font-size:11px}
+}
+
+
+/* Keep the main colour key in view even when the detailed legend is below the fold. */
+.map {container-type:inline-size}
+.event-key,.event-slice {display:none}
+.has-key .event-key,.event-key>span {display:flex;align-items:center}
+.has-key .event-key {gap:12px;font-size:12.5px;color:#37483e;font-weight:550;white-space:nowrap;padding-left:10px;border-left:1px solid #d9d5ca}
+.event-key>span {gap:5px}
+.event-key .swatch{width:10px;height:10px}
+@container (max-width:560px) {
+  .map-caption.has-key>:not(.event-key) {display:none}
+  .has-key .event-key {font-size:11px;gap:9px;padding:0;border:0}
+  .event-key>span {gap:4px}
+  .event-key .swatch {width:9px;height:9px}
+  .event-slice:not(:empty){display:inline;padding-left:5px;margin-left:5px;border-left:1px solid #ddd7c8}
+}
+@container (max-width:350px) {
+  .has-key .event-key {gap:6px;font-size:10.5px}
+  .map-disclaimer:has(.event-slice:not(:empty)) {font-size:0}
+  .event-slice:not(:empty){font-size:11px;border:0;margin:0;padding:0}
+}
+#event-progress {position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:#ab503d;transform:scaleX(0);transform-origin:left;pointer-events:none}

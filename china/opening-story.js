@@ -6,6 +6,18 @@ const storyLink = storyParams.has('year') || storyParams.has('chapter') || story
 const storyPinsDefault = !storyLink.has('year') && !storyLink.has('events') &&
   !storyLink.has('chapter') && storyLink.get('story')!=='0';
 const openingYear = Number(storyLink.get('year')) || openingStories[0].year;
+let selectedOpeningYear, openingJump, activeOpeningStory;
+function useOpeningControl(button) {
+  if(button.id!=='event-next' || !activeOpeningStory) return false;
+  const target=activeOpeningStory.next?.[0];
+  if(!openingStories.some(e=>e.year===target)) return false;
+  if(openingJump) openingJump(target);
+  else {
+    selectedOpeningYear=String(target);
+    showOpeningStory(target);
+  }
+  return true;
+}
 function showStoryHeading(event, chapter, index, total, era, date, next) {
   const el = id => document.getElementById(id);
   const pad = n => String(n).padStart(2,'0');
@@ -28,7 +40,7 @@ function showStoryHeading(event, chapter, index, total, era, date, next) {
 }
 function showOpeningStory(year) {
   const el = id => document.getElementById(id);
-  const event = openingStories.find(e=>e.year===year);
+  const event = activeOpeningStory = openingStories.find(e=>e.year===year);
   el('chronicle').hidden = !event || storyLink.get('story')==='0';
   if(el('chronicle').hidden) return;
   el('chronicle').classList.add('has-event','open');

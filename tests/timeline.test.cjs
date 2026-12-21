@@ -36,7 +36,8 @@ function setup(complete=true,chronicle) {
     addEventListener(type,fn) { this[type]=fn; },
   };
   const api = source.runInNewContext({
-    chronicle, openingStories:JSON.parse(html.match(/^const openingStories = (.*);$/m)[1]),
+    chronicle, makePath:()=>[], openingStories:['openingStories','nextStories'].flatMap(
+      name=>JSON.parse(html.match(new RegExp('^const '+name+' = (.*);$','m'))[1])),
     storyLink:new URLSearchParams(),
     $, heritage:null, mapSharing:null, availableCities:()=>[{name:'福州'}], controlAtCity:()=>null, layerFor:()=>[],
     hideTooltip(){}, scheduleMap(){}, renderLegend(){}, renderPeriodSelection(){}, updateCitySummary(){},

@@ -35,11 +35,13 @@ node --test
 
 运行 `python3 -m http.server` 在本地预览。GitHub Pages 从 `main` 分支根目录部署。
 
-首屏事件由 `china/opening-story.js` 绘制，完整目录、标记和卡片交互在 `china/event-panel.js`。首张地图覆盖的事件正文和完整索引随页面传输，其余正文按时期加载。`china/chronicle.js` 保留给升级前缓存的旧页面
+首屏事件由 `china/opening-story.js` 绘制，首幅图覆盖的事件正文随页面传输。首图和第一条事件出现后，`china/story-loader.js` 并行加载带版本号和完整性校验的 `china/chronicles.js`，其余正文按时期加载。完整目录、标记和卡片交互在 `china/event-panel.js`，`china/chronicle.js` 和 `china/chronicle.css` 保留给升级前缓存的旧页面
 
 首页和 `/china/` 共用中国地图。修改页面时编辑 `china/index.html` 中生成区块以外的内容，工具逻辑在 `china/map-tools.js`。生成区块取自同目录下的样式、脚本和 `tools/atlas.json`。运行 `node tools/version-assets.cjs` 会刷新两个入口和工具脚本的版本号。根目录的 `index.html` 由此生成。
 
-首幅图直接使用当年真实的疆域数据。页面依次记录 `atlas-first-map`、`atlas-timeline-ready` 和 `atlas-tools-ready` 三个性能标记。首图和时间轴均不依赖外部请求。支持 Service Worker 的 HTTPS 浏览器会保存完整入口和校验通过的工具脚本，再次访问时优先显示缓存并在后台检查更新。普通刷新优先联网。带查询参数的页面跳过入口缓存。
+首次访问时，`tools/opening-map.cjs` 从战国图幅生成精简轮廓，`china/first-paint.js` 在同一画布先绘制概览。首图和时间轴均不依赖外部请求。可用 `atlas-opening-map`、`atlas-opening-story`、`atlas-first-map`、`atlas-timeline-ready`、`atlas-events-ready` 和 `atlas-tools-ready` 分别测量概览、首篇、详细疆域、时间轴、目录和工具的就绪时间
+
+支持 Service Worker 的 HTTPS 浏览器会保存页面和校验通过的工具及目录脚本，再次访问时优先显示缓存并在后台检查更新。普通刷新优先联网，网络慢时回退到已验证的缓存。带查询参数的页面跳过入口缓存
 
 改动名录、地名、控制记录或地图数据后，从仓库根目录依次执行以下命令。分类包和沿革索引均为发布文件，需随源数据一并提交。
 

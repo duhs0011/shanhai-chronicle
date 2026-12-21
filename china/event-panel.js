@@ -403,9 +403,13 @@
   }
   performance.mark?.('atlas-events-ready');
   document.removeEventListener('click',queueStoryClick,true);
+  if($('tools-status').textContent==='正在载入事件目录…') $('tools-status').textContent='';
   if(pendingStoryButton) {
     pendingStoryButton.removeAttribute('aria-busy');
-    if($('tools-status').textContent==='正在载入事件目录…') $('tools-status').textContent='';
     pendingStoryButton.click();
+  }
+  if(typeof pendingAdvance==='function') {
+    pendingAdvance();
+    pendingAdvance=null;
   }
 })();
