@@ -38,7 +38,7 @@ function initMobileLookup() {
     row.onclick = () => {
       dialog.close();
       showModernCities(true);
-      Object.assign(view, {lon:city.lon, lat:city.lat, zoom:Math.max(view.zoom, 2.1)});
+      Object.assign(view, {lon:city.lon, lat:city.lat});
       selectModernCity(city);
     };
     return row;

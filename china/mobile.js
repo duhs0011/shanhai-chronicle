@@ -66,7 +66,6 @@ function initMobileAtlas() {
     closeSheet();
     popover();
     body.classList.toggle('m-immersive',enabled);
-    if (enabled) canvas.focus({preventScroll:true});
     resizeMap();
     scheduleMap();
   }
@@ -78,20 +77,7 @@ function initMobileAtlas() {
       else immersive(!body.classList.contains('m-immersive'));
     }
   };
-  function fitLabel() {
-    const full = view.zoom===1 && view.lon===105.5 && view.lat===35.7;
-    const fit = $('m-fit');
-    const label = full ? '复位' : '全图';
-    if (fit.lastElementChild.textContent!==label) {
-      fit.lastElementChild.textContent=label;
-      fit.setAttribute('aria-label',full?'恢复初始视野':'显示全图');
-    }
-  }
-  window.mobileAtlas.fitLabel=fitLabel;
-  $('m-fit').onclick=()=>{
-    if (view.zoom===1 && view.lon===105.5 && view.lat===35.7) resetView();
-    else { Object.assign(view,{lon:105.5,lat:35.7,zoom:1}); hideTooltip(); scheduleMap(); }
-  };
+  $('m-fit').onclick=resetView;
   more.onclick=()=>popover(menu.hidden?more:null);
   layers.onclick=()=>popover(controls.classList.contains('m-open')?null:layers);
   $('m-directory').onclick=()=>$('event-directory').click();
@@ -200,17 +186,11 @@ function initMobileAtlas() {
     body.classList.remove('m-immersive');
     syncMobileDate(yearFor(+slider.value));
     mobileSummary();
-    fitLabel();
     renderLegend();
     resizeMap();
     scheduleMap();
   }
-  atlasHandheld.addEventListener('change',()=>{
-    const untouched=[view.lon,view.lat,view.zoom].every((n,i)=>n===initialView[i]);
-    initialView.splice(0,3,...atlasStartView());
-    if(untouched) resetView();
-    refresh();
-  });
+  atlasHandheld.addEventListener('change',refresh);
   mapOverlays.push($('m-head'),more,$('m-stack'),$('m-directory'),menu,$('city-summary'));
   new ResizeObserver(()=>scheduleMap()).observe($('city-summary'));
   refresh();

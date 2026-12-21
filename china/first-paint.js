@@ -1,10 +1,6 @@
 const atlasHandheld = matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
-function atlasStartView() {
-  if (!atlasHandheld.matches) return [105.5,35.7,1];
-  const {width,height} = document.getElementById('map-canvas').getBoundingClientRect();
-  const zoom = Math.min(2.66,Math.max(1.25,(height-78)/Math.max(1,width)*1.9));
-  return [112.5,34.5,zoom];
-}
+// The opening paint, live map and reset button all use the same overview.
+const atlasOverview = [105.5,35.7,1];
 // Draw straight into the map canvas. No images, fonts, or extra requests.
 function paintOpeningMap(data) {
   const canvas=document.getElementById('map-canvas'), ctx=canvas.getContext('2d');
@@ -21,7 +17,7 @@ function paintOpeningMap(data) {
     const {width:w,height:h}=canvas.getBoundingClientRect();
     if(!w || !h) return;
     const dpr=Math.min(devicePixelRatio||1,2);
-    const [centerX,centerY,zoom]=atlasStartView();
+    const [centerX,centerY,zoom]=atlasOverview;
     const scale=Math.min(w/52.4,h/32.8)*zoom, sx=scale*.82;
     canvas.width=Math.round(w*dpr);
     canvas.height=Math.round(h*dpr);

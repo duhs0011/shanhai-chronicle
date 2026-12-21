@@ -79,7 +79,10 @@ function createMapSharing(startup = {}) {
     else if (city) {
       selectModernCity(city);
       if (params.get('mode') === 'changes' && typeof setCityMode === 'function') modeReady = setCityMode(true);
-      if (!startup.moved) Object.assign(view,{lon:city.lon,lat:city.lat,zoom:2.1});
+      if (!startup.moved) {
+        Object.assign(view,{lon:city.lon,lat:city.lat});
+        if (typeof atlasHandheld==='undefined' || !atlasHandheld.matches) view.zoom=2.1;
+      }
     }
     if (params.get('boundaries') === '0') $('modern-boundary-toggle').click();
     if (params.get('history') === '1') $('historical-city-toggle').click();
@@ -92,7 +95,12 @@ function createMapSharing(startup = {}) {
     if (/^\d{1,3}(?:\.\d{1,6})?(?:,\d{1,3}(?:\.\d{1,6})?){2}$/.test(map)) {
       const [lon,lat,zoom] = map.split(',').map(Number);
       if (lon >= 70 && lon <= 143 && lat >= 13 && lat <= 57 && zoom >= .78 && zoom <= (hasCategory ? 64 : 12)) {
-        Object.assign(view,{lon,lat,zoom});
+        // Older mobile pages automatically put their cropped starting view
+        // into the URL. Migrate that preset and keep deliberately shared views.
+        const oldPreset = typeof atlasHandheld!=='undefined' && atlasHandheld.matches &&
+          lon===112.5 && lat===34.5 && (zoom===2.66 || zoom===1.25 ||
+            zoom===+((view.height-78)/Math.max(1,view.width)*1.9).toFixed(5));
+        if (!oldPreset) Object.assign(view,{lon,lat,zoom});
       }
     }
     scheduleMap();

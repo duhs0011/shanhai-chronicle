@@ -14,7 +14,14 @@
   body main {height:100vh;height:100dvh;max-width:none;position:relative;padding:0;isolation:isolate}
   main .atlas {position:absolute;inset:0;display:block;border:0;border-radius:0;overflow:hidden}
   main #map {--toolbar-height:0px;width:100%;height:calc(100% - var(--dock) - var(--m-base) + 20px);touch-action:none}
+  #map, #map * {
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent; -webkit-user-drag:none;
+  }
   #map #map-canvas {touch-action:none;height:100%}
+  #map #map-canvas:focus:not(:focus-visible) {outline:none}
+  /* Keep form focus from magnifying the entire page on small screens. */
+  body dialog input[type=search], body #event-query, body #heritage-search {font-size:16px}
   .m-only {display:flex}
   .m-only button,button.m-only {border:0;background:transparent;color:var(--m-deep);padding:0;touch-action:manipulation}
   .m-only button:active,button.m-only:active {opacity:.7}

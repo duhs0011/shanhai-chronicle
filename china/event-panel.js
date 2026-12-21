@@ -132,7 +132,8 @@
     const [x,y]=project(lon,lat);
     if(!force && (state.selectedCity || heritage?.enabled ||
       (x>42 && x<view.width-(narrowLayout.matches?42:94) && y>60 && y<view.height-34))) return;
-    Object.assign(view,{lon,lat,zoom:force?Math.max(1.65,view.zoom):view.zoom});
+    Object.assign(view,{lon,lat});
+    if (force && !narrowLayout.matches) view.zoom=Math.max(1.65,view.zoom);
     hideTooltip();
     scheduleMap();
   }
@@ -316,7 +317,6 @@
     wasExact=exact();
     lastSlice=state.sliceIndex;
     render();
-    if(atlasHandheld.matches && eventLayer.enabled && exact() && !state.selectedCity && !heritage?.enabled && !params.has('map') && !view.manual && view.zoom>1) position();
     if(current!==before && !heritage?.enabled) panel.scrollTop=0;
     scheduleMap();
   }

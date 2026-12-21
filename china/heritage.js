@@ -421,7 +421,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       stopPlaying();
       if (center) {
         const [,regionLon,regionLat] = heritageProvinces[site.province];
-        const zoom = site.coordinateSource ? Math.max(view.zoom,4) : 2;
+        const zoom = narrowLayout.matches ? view.zoom : site.coordinateSource ? Math.max(view.zoom,4) : 2;
         Object.assign(view,{lon:site.lon ?? regionLon,lat:site.lat ?? regionLat,zoom});
       }
       renderHistory(site);
@@ -607,7 +607,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     stopPlaying();
     const anchor = marker.sites[0];
     const reachedLimit = view.zoom >= maximumZoom();
-    Object.assign(view,{lon:anchor.lon,lat:anchor.lat,zoom:Math.min(maximumZoom(),view.zoom*2.5)});
+    Object.assign(view,{lon:anchor.lon,lat:anchor.lat});
+    if (!narrowLayout.matches) view.zoom=Math.min(maximumZoom(),view.zoom*2.5);
     nearby.replaceChildren(create('span','','相邻国保点位'));
     for (const site of marker.sites) {
       const button = create('button','',site.name);
