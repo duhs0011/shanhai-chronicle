@@ -5,6 +5,7 @@ function syncMobileDate(year) {
   field.innerHTML = (year < 0 ? '<small>前</small>' : '') + Math.abs(year) + '<small>年</small>';
   field.setAttribute('aria-label',shortYear(year)+'，跳到指定年份');
   $('m-era').firstElementChild.textContent = eraName(year,ranges[sliceIndexFor(year)].dynasty);
+  $('m-legend-date').textContent = shortYear(year)+' · '+$('m-era').firstElementChild.textContent;
   globalThis.syncAtlasRuler?.(year);
 }
 
@@ -26,6 +27,12 @@ function initMobileAtlas() {
   const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers');
   const dialog = $('m-jump'), head = $('m-sheet-head');
   const bar = panel.querySelector('.m-sheet-bar');
+  const tabs = [...$('m-tabs').querySelectorAll('[role=tab]')];
+  // The same sections are displayed together in the desktop sidebar.
+  const sections = tabs.map(tab=>{
+    const content=$(tab.getAttribute('aria-controls'));
+    return {tab,content,label:content.getAttribute('aria-labelledby')};
+  });
   const grip = $('m-grip');
   const expanded = () => panel.classList.contains('m-expanded');
   let returnTo;
@@ -45,21 +52,42 @@ function initMobileAtlas() {
   }
   function showSheet(tab = $('m-read').dataset.panel) {
     if (!atlasHandheld.matches) return;
-    if (tab==='heritage' && $('heritage-panel').hidden) return;
+    const active=tabs.find(item=>item.dataset.show===tab);
+    if (!active || (tab==='heritage' && $('heritage-panel').hidden)) return;
     stopPlaying();
     popover();
     if (tab==='story') {
       if (!window.chronicle && $('chronicle').hidden) { $('event-directory').click(); return; }
       window.chronicle?.expand();
     }
-    if (!expanded()) returnTo = document.activeElement;
+    if (!expanded()) returnTo = menu.contains(document.activeElement) ? more : document.activeElement;
     panel.dataset.tab=tab;
     panel.classList.add('m-expanded');
     grip.setAttribute('aria-expanded','true');
-    for (const item of bar.querySelectorAll('[data-show]')) item.setAttribute('aria-pressed',String(item.dataset.show===tab));
+    for (const item of tabs) {
+      item.setAttribute('aria-selected',String(item===active));
+      item.tabIndex=item===active?0:-1;
+    }
     panel.scrollTop=0;
-    $('m-close').focus({preventScroll:true});
+    active.focus({preventScroll:true});
+    fitKeyboard();
   }
+  $('m-tabs').addEventListener('keydown',e=>{
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const visible=tabs.filter(item=>!item.hidden);
+    const index=visible.indexOf(e.target);
+    if (index<0) return;
+    let next;
+    switch (e.key) {
+      case 'ArrowLeft': next=(index+visible.length-1)%visible.length; break;
+      case 'ArrowRight': next=(index+1)%visible.length; break;
+      case 'Home': next=0; break;
+      case 'End': next=visible.length-1; break;
+      default: return;
+    }
+    e.preventDefault();
+    showSheet(visible[next].dataset.show);
+  });
   function immersive(enabled) {
     closeSheet();
     popover();
@@ -108,7 +136,7 @@ function initMobileAtlas() {
   const heritagePanel=$('heritage-panel');
   const heritageState=()=>{
     for(const b of document.querySelectorAll('[data-show="heritage"]')) b.hidden=heritagePanel.hidden;
-    if(heritagePanel.hidden && panel.dataset.tab==='heritage') closeSheet();
+    if(heritagePanel.hidden && expanded() && panel.dataset.tab==='heritage') showSheet('legend');
   };
   new MutationObserver(heritageState).observe(heritagePanel,{attributes:true,attributeFilter:['hidden']});
   for (const id of ['heritage-detail','heritage-nearby']) {
@@ -159,13 +187,16 @@ function initMobileAtlas() {
       categories.replaceChildren(...options.map(option=>{
         const button=create('button','',option.dataset.heritageCategory==='' ? '不显示国保文物' : option.textContent);
         button.type='button';
-        button.onclick=()=>option.click();
+        button.onclick=()=>{
+          option.click();
+          syncCategories();
+        };
         return button;
       }));
     }
     let current='未显示';
     options.forEach((option,i)=>{
-      const checked=option.getAttribute('aria-checked')==='true';
+      const checked=option.dataset.heritageCategory===String(heritage?.category ?? '');
       categories.children[i].setAttribute('aria-pressed',String(checked));
       if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
     });
@@ -223,18 +254,23 @@ function initMobileAtlas() {
   const viewport=window.visualViewport;
   function fitKeyboard() {
     if (!viewport || !atlasHandheld.matches) return;
-    const active=dialog.open && dialog.dataset.mode==='year' ? dialog : $('event-list');
-    if(!active?.open) return;
+    const active=dialog.open && dialog.dataset.mode==='year' ? dialog :
+      $('event-list')?.open ? $('event-list') :
+      expanded() && panel.dataset.tab==='heritage' ? panel : null;
+    if(!active) return;
     const overlap=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop);
     active.classList.toggle('m-short',viewport.height<230 && window.innerHeight-viewport.height>80);
     active.style.setProperty('--viewport-top',viewport.offsetTop+'px');
     active.style.setProperty('--keyboard',overlap+'px');
     active.style.setProperty('--available',viewport.height+'px');
+    if(active===panel && document.activeElement===$('heritage-search') && overlap>0) {
+      $('heritage-search').scrollIntoView({block:'nearest'});
+    }
   }
   viewport?.addEventListener('resize',fitKeyboard);
   viewport?.addEventListener('scroll',fitKeyboard);
   document.addEventListener('focusin',e=>{
-    if (e.target===number || e.target.closest('#event-list')) fitKeyboard();
+    if (e.target===number || e.target.id==='heritage-search' || e.target.closest('#event-list')) fitKeyboard();
   });
   function resetPicker() {
     if (dialog.open) return;
@@ -300,6 +336,16 @@ function initMobileAtlas() {
     popover();
     closeSheet();
     body.classList.remove('m-immersive');
+    for(const {tab,content,label} of sections) {
+      if (atlasHandheld.matches) {
+        content.setAttribute('role','tabpanel');
+        content.setAttribute('aria-labelledby',tab.id);
+      } else {
+        content.removeAttribute('role');
+        if(label) content.setAttribute('aria-labelledby',label);
+        else content.removeAttribute('aria-labelledby');
+      }
+    }
     fitKeyboard();
     syncMobileDate(yearFor(+slider.value));
     mobileSummary();

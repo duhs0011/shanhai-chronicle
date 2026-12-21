@@ -44,6 +44,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   let exact = [];
   let regionCounts = [];
   let regionScope;
+  let listOrigin;
   let page = 0;
   let onlyWithPhotos = false;
   let photoIndex = 0;
@@ -88,6 +89,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   let visible = new Set();
   let listChanged = true;
   function chooseScope(onlyCurrent) {
+    if (regionScope && onlyCurrent && narrowLayout.matches) return;
     currentOnly = onlyCurrent;
     regionScope = undefined;
     refreshMatches();
@@ -168,29 +170,34 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
 
   function renderResults() {
     const scoped = Boolean(regionScope || currentOnly);
+    const results = regionScope ? active.filter(site => !site.coordinateSource) : currentOnly ? active : matched;
     allButton.setAttribute('aria-pressed',String(!scoped));
     currentButton.setAttribute('aria-pressed',String(scoped));
     allButton.textContent = '全部名录 ' + matched.length.toLocaleString('zh-CN');
-    currentButton.textContent = '当年可见 ' + active.length.toLocaleString('zh-CN');
+    currentButton.textContent = regionScope && narrowLayout.matches
+      ? '地区索引 ' + results.length.toLocaleString('zh-CN')
+      : '当年可见 ' + active.length.toLocaleString('zh-CN');
     const locals = scoped ? active.filter(localSite).length : localCount;
     priority.hidden = !locals || !!regionScope;
     if (!priority.hidden) priority.textContent = '优先显示' + state.selectedCity.fullName + '的 ' + locals + ' 条记录';
     renderNotice();
-    const results = regionScope ? active.filter(site => !site.coordinateSource) : currentOnly ? active : matched;
     const totalPages = Math.ceil(results.length / pageSize);
     page = Math.min(page, Math.max(0,totalPages - 1));
     const entries = results.slice(page * pageSize, (page + 1) * pageSize);
     $('heritage-results').textContent = results.length
       ? '找到 ' + results.length.toLocaleString('zh-CN') + ' 条'
       : currentOnly && matched.length ? '本年可见 0 条' : onlyWithPhotos ? '没有符合条件的配图项目' : '没有匹配的国保项目';
-    list.replaceChildren(...entries.map(site => {
+    list.replaceChildren(...entries.map((site,index) => {
       const row = create('li');
       const button = create('button','heritage-result',site.name);
       button.type = 'button';
       const photoNote = photosBySite.has(site.id) ? ' · 有实拍' : '';
       const yearNote = !scoped && !visible.has(site) ? ' · 当年未标注' : '';
       button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + yearNote + photoNote));
-      button.addEventListener('click', () => select(site,true));
+      button.addEventListener('click', () => {
+        if (narrowLayout.matches) listOrigin={site,index,top:$('atlas-panel').scrollTop};
+        select(site,true);
+      });
       row.append(button);
       return row;
     }));
@@ -412,6 +419,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   }
 
   function select(site, center = false, restoring = false) {
+    if (!site || listOrigin?.site!==site) listOrigin=undefined;
     selected = site;
     $('heritage-detail').hidden = !site;
     $('heritage-browse').hidden = Boolean(site);
@@ -723,13 +731,22 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     refreshMatches();
   });
   $('heritage-back').addEventListener('click', () => {
+    const origin=listOrigin;
     select(null);
-    search.focus();
+    if (!narrowLayout.matches) { search.focus(); return; }
+    // Return to the record without bringing up the software keyboard.
+    $('atlas-panel').scrollTop=origin?.top ?? 0;
+    const row=origin && list.children[origin.index]?.querySelector('button');
+    (row || (currentOnly || regionScope ? currentButton : allButton)).focus({preventScroll:true});
   });
   for (const [id,step] of [['heritage-prev',-1],['heritage-next',1]]) {
     $(id).addEventListener('click', () => {
       page += step;
       renderResults();
+      if (narrowLayout.matches) {
+        $('heritage-results').scrollIntoView({block:'start'});
+        list.querySelector('button')?.focus({preventScroll:true});
+      }
     });
   }
   for (const [id,step] of [['heritage-photo-prev',-1],['heritage-photo-next',1]]) {

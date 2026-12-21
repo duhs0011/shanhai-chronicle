@@ -2,7 +2,10 @@
 (() => {
   const calendar=eventCalendar(chronicles);
   const originalLabel=canvas.getAttribute('aria-label');
-  const panel=$('legend').parentElement;
+  const panel=$('atlas-panel');
+  const resetStoryScroll=()=>{
+    if(!heritage?.enabled || (atlasHandheld.matches && panel.dataset.tab==='story')) panel.scrollTop=0;
+  };
   const params=storyLink;
   const eventLayer=eventMapLayer(params);
   if(storyPinsDefault || (typeof atlasHandheld!=='undefined' && atlasHandheld.matches && !params.has('events') && !params.has('map') && params.get('story')!=='0')) eventLayer.toggle();
@@ -101,7 +104,10 @@
     eraButtons.set(era,button);
     eraStrip.append(button);
   }
-  query.oninput=showEntries;
+  query.oninput=()=>{
+    showEntries();
+    if(!eraStrip.hidden) eraButtons.get(selectedEra)?.scrollIntoView({inline:'nearest',block:'nearest'});
+  };
   function showDirectory(keyword='') {
     stopPlaying();
     selectedEra=periodAt(state.year);
@@ -142,7 +148,7 @@
     const ok=await jumpTo(entry.event.year,entry);
     if(!ok || current!==entry) return;
     if(folded) setFolded(false);
-    if(!heritage?.enabled) panel.scrollTop=0;
+    resetStoryScroll();
     if(locate || eventLayer.enabled) position(locate);
     if(narrowLayout.matches && $('map').getBoundingClientRect().bottom<110)
       $('map').scrollIntoView({block:'start'});
@@ -317,7 +323,7 @@
     wasExact=exact();
     lastSlice=state.sliceIndex;
     render();
-    if(current!==before && !heritage?.enabled) panel.scrollTop=0;
+    if(current!==before) resetStoryScroll();
     scheduleMap();
   }
   function setFolded(hide) {
