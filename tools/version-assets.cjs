@@ -9,6 +9,7 @@ const {createHash} = require('node:crypto');
 const root = path.resolve(__dirname, '../china');
 const read = name => fs.readFileSync(path.resolve(root,name),'utf8');
 const hash = name => createHash('sha256').update(read(name)).digest('hex').slice(0,16);
+require('./build-stories.cjs')(root,process.argv.includes('--check'));
 const page = read('index.html');
 function between(a,b) {
   const start = page.indexOf(a), end = page.indexOf(b, start);
@@ -79,6 +80,8 @@ const bundle = read('map-tools.js').replace(/(\/\/ generate tools)[\s\S]*?(\/\/ 
 const bundleHash = createHash('sha256').update(bundle).digest('hex').slice(0,16);
 updated = updated.replace(/'map-tools\.js(?:\?v=[a-f0-9]+)?'/g, "'map-tools.js?v="+bundleHash+"'");
 updated = updated.replace(/data-src="heritage\.js(?:\?v=[a-f0-9]+)?"/g, 'data-src="heritage.js?v='+hash('heritage.js')+'"');
+updated = updated.replace(/<script src="(chronicles?\.js)(?:\?v=[a-f0-9]+)?">/g,
+  (_,name)=>'<script src="'+name+'?v='+hash(name)+'">');
 for (const [name,html] of [
   ['map-tools.js',bundle],
   ['index.html',updated],

@@ -72,7 +72,9 @@ function lateTangCityAt(name,year) {
 // Use the documented names for the selected year, retaining the source rings.
 // https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/e0af1f3883fa4f4b867171f5e5b32bb9.shtml
 // https://www.njyh.gov.cn/zt/wyyh/yhldm/202412/t20241210_5029753.html
-const lateYuanNames = new Map([
+const yuanPeriodNames = new Map([
+  // 《元史·世祖纪》至元八年建国号诏。Keep the period geometry intact.
+  ['大蒙古国', [[1271,'元']]],
   ['周（张士诚）', [[1357,'张士诚（奉元）'],[1363,'吴（张士诚）'],[1367,'吴（朱元璋）']]],
   ['吴（朱元璋）', [[1356,'朱元璋（应天）'],[1364,'吴（朱元璋）']]],
   ['天完 · 陈友谅', [[1351,'天完（徐寿辉）'],[1360,'汉（陈友谅）']]],
@@ -89,19 +91,19 @@ function buildMapRanges(atlas) {
     if (!title || title === original) return id;
     const key = id + ':' + title;
     if (!variants.has(key)) {
-      variants.set(key,atlas.features.push([title,role,anchor,rings,names === lateYuanNames ? title : original])-1);
+      variants.set(key,atlas.features.push([title,role,anchor,rings,names === yuanPeriodNames ? title : original])-1);
     }
     return variants.get(key);
   }
 
   return atlas.slices.flatMap(([from,to,dynasty,ids]) => {
-    const yuan = from >= 1351 && to <= 1367;
+    const yuan = (from <= 1275 && to >= 1271) || (from >= 1351 && to <= 1367);
     if (!yuan && (to < 885 || from >= 909)) return {from,to,dynasty,ids};
-    const cuts = yuan ? [1353,1355,1356,1357,1360,1364,1367] : [...cutYears];
+    const cuts = yuan ? [1271,1353,1355,1356,1357,1360,1364,1367] : [...cutYears];
     const starts = [from,...cuts.filter(year => year > from && year <= to && (yuan || year <= 909)).sort((a,b) => a-b)];
     return starts.map((year,index) => ({
       from:year, to:(starts[index+1] ?? to+1)-1, dynasty,
-      ids:year < 909 || yuan ? ids.map(id => featureAtYear(id,year,yuan ? lateYuanNames : lateTangRegionalNames)) : ids,
+      ids:year < 909 || yuan ? ids.map(id => featureAtYear(id,year,yuan ? yuanPeriodNames : lateTangRegionalNames)) : ids,
     }));
   });
 }

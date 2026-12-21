@@ -14,6 +14,7 @@ function createMapSharing(startup = {}) {
 
   function snapshot() {
     const params = new URLSearchParams({year:String(state.year)});
+    globalThis.chronicle?.appendSelection(params);
     if (state.selectedCity) {
       params.set('city',state.selectedCity.name);
       if (state.cityMode) params.set('mode','changes');

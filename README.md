@@ -10,6 +10,9 @@
 
 ## 读史和访古
 
+- 点击事件卡左上角的章节名打开「政权更替」目录，按时期浏览，或搜索「秦朝灭亡」「王莽篡汉」「清军入关」「辛亥革命」等常用说法。也可以输入人物、古今地名或年份，如「前209年」
+- 打开「历史事件」可在地图上标记当年所选事件。点「同年」查看同年各地的事件，时间轴前后键按全局顺序浏览，卡片底部按本章继续阅读。试读 [1127 年汴京和应天府之间的权力交接](https://duhs0011.github.io/shanhai-chronicle/china/#year=1127&events=1) 或 [1945 年的各地受降](https://duhs0011.github.io/shanhai-chronicle/china/#year=1945&chapter=regional-surrenders&step=1&events=1)
+- 收录范围包括中国王朝、地方和边疆政权的兴亡，影响实际统治的政变、分裂、复国、归附及战争，并交代前因与后续。一般的皇位继承、官员调动和短暂的城池得失不逐项列出。同年跨地区的顺序只供阅读，图幅概括一个时期，具体纪年、地点异说和出处见「史料与注记」
 - 选中现代城市，点城市卡查看古今地名、历次归属及已有的史料出处。开启「只看本城」，前进、后退和播放会跳过归属文字没有变化的年份。拖动滑杆或输入年份仍可自由跳转。可试读 [889 年的福州](https://duhs0011.github.io/shanhai-chronicle/china/#year=889&city=福州&history=1&mode=changes)。
 - 图幅概括一段时间的边界，按图幅推断的起年只供参考。城区有独立控制记录时优先显示当年记录，可能与周边区域的色块不同。列表还会按资料依据分段。称谓或职衔变化不一定意味着城市易手。
 - 快捷栏中的「辽宋夏金」跳到公元 1120 年。点击「同期对照」可查看各政权起止年和已收录的都城、行在及治所。点选政权可聚焦其范围，再按地图左上角的聚焦按钮取消。若图幅所示政权的存续期与所选年份明显不符，该区域淡化，并从同期对照略去。
@@ -17,6 +20,18 @@
 - 点击「分享」保留年份、现代城市、播放模式、地图视野、各图层、聚焦政权以及当前文物。链接不会保存搜索词。
 
 ## 运行和校验
+
+运行 `node tools/story-preview.cjs` 生成 `山河纪-政权更替.html` 后，可双击文件离线浏览地图和全部历史事件。文物实拍沿用相邻目录中的图片，外部史料链接需联网
+
+按时期编辑 `tools/stories/01.json` 至 `06.json`。原有的「两宋之交」「宋元易代」两章保留在 `china/chronicles.js` 的生成区块之前。跨章节的同年顺序在 `sequence.json` 中，搜索别名在 `aliases.json` 中。改标题时同步检查这两处，避免打断旧链接。修改事件后依次运行
+
+```sh
+node tools/version-assets.cjs
+node tools/story-preview.cjs
+node tools/version-assets.cjs --check
+node tools/story-preview.cjs --check
+node --test
+```
 
 运行 `python3 -m http.server` 在本地预览。GitHub Pages 从 `main` 分支根目录部署。
 
@@ -39,6 +54,7 @@ node --test
 
 ## 数据来源与许可
 
+- 政权更替的纪年参照[中国历史纪年简表](https://www.locpg.gov.cn/zggq/2014-01/04/c_125956418.htm)，事件逐条列出史籍、地方志或档案出处。[《资治通鉴》](https://zh.wikisource.org/zh-hans/資治通鑑)的同期卷次供对读，具体史事以卡片所引篇目为准。近代资料包括[广东省档案馆辛亥革命档案](https://da.gd.gov.cn/portal_home/archives?archivesType=4&p=20)和[国家档案局中国受降档案](https://www.saac.gov.cn/zt/2014-08/25/content_63691.htm)
 - 中国篇疆域来自 [江山时序 Jiangshan Atlas](https://github.com/DeanChensj/jiangshan-map)（© 2026 DeanChensj）的 `polities` 数据，按 GPL-3.0 发布。山河纪对矢量数据做了裁剪、简化、名称整理和时间编排。
 - 底图和现代陆地外缘参考使用公共领域的 [Natural Earth](https://www.naturalearthdata.com/) 数据。
 - 现代省级和地级界线采用 Cheng, R.、Xiao, C.、Wang, Y. 与 Hu, Y. 的 [CTAmap v2](https://doi.org/10.5281/zenodo.22179207) 的 2026 年 1 月 1 日快照，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。山河纪提取共用边界并简化折线。

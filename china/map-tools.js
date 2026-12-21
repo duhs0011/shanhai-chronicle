@@ -771,6 +771,7 @@ function createMapSharing(startup = {}) {
 
   function snapshot() {
     const params = new URLSearchParams({year:String(state.year)});
+    globalThis.chronicle?.appendSelection(params);
     if (state.selectedCity) {
       params.set('city',state.selectedCity.name);
       if (state.cityMode) params.set('mode','changes');
@@ -1419,6 +1420,7 @@ const historicalCitiesByPolity = new Map(Object.entries({
     ['都城','中都',116.38,39.95,1264,1270,'今北京元大都一带'],
   ],
   '元': [
+    ['都城','中都',116.38,39.95,1271,1271,'今北京，次年改称大都'],
     ['都城','大都',116.40,39.93,1272,1367,'今北京城区'],
     ['重镇','上都',116.19,42.36,1271,1357,'今内蒙古正蓝旗元上都遗址'],
     ['重镇','杭州路',120.16,30.25,1278,1357,'今浙江杭州'],
@@ -1760,7 +1762,7 @@ function showModernCities(show) {
   scheduleMap();
 }
 let cityHistory, cityHistoryPending;
-const historyURL = 'atlas-data/city-history.json?v=58d3e85acc4a17a2';
+const historyURL = 'atlas-data/city-history.json?v=f3baf16bc5712aa3';
 function cityStops() {
   return cityHistory?.cities[state.selectedCity?.name];
 }

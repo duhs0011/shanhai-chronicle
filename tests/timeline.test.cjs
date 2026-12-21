@@ -29,16 +29,17 @@ const source = new vm.Script([
   'changeYear(state.year); ({state, slider, jumpTo, indexFor, setCityMode, finishIndex})',
 ].join('\n'));
 
-function setup(complete=true) {
+function setup(complete=true,chronicle) {
   const elements = {}, requests = [], timers = new Set();
   const $ = id => elements[id] ??= {
     style:{setProperty(){}}, parentElement:{}, setAttribute(){}, removeAttribute(){},
     addEventListener(type,fn) { this[type]=fn; },
   };
   const api = source.runInNewContext({
+    chronicle,
     $, heritage:null, mapSharing:null, availableCities:()=>[{name:'福州'}], controlAtCity:()=>null, layerFor:()=>[],
     hideTooltip(){}, scheduleMap(){}, renderLegend(){}, renderPeriodSelection(){}, updateCitySummary(){},
-    setTimeout(fn) { timers.add(fn); return fn; }, clearTimeout(fn) {timers.delete(fn);},
+    setTimeout(fn,delay) { fn.delay=delay; timers.add(fn); return fn; }, clearTimeout(fn) {timers.delete(fn);},
     fetch(url) {
       return new Promise(resolve => requests.push({url,resolve}));
     },
@@ -55,6 +56,26 @@ function setup(complete=true) {
   }
   return {...api,$,requests,reply,drag,timers};
 }
+
+test('autoplay keeps the map pace when an event and its text appear',async()=>{
+  const progress=[];
+  const entry={event:{year:1143,title:'示例事件'}};
+  let current;
+  const {state,$}=setup(true,{
+    adjacent:(year,dir)=>year===1142 && dir===1 ? {year:1143,entry} : undefined,
+    onYear:(_,e)=>{current=e;},
+    showProgress:ms=>progress.push(ms),
+    playLabel:()=>'播放疆域与事件',
+  });
+  $('play').click();
+  assert.equal(state.timer.delay,750);
+  await state.timer();
+  assert.equal(current,entry);
+  assert.equal(state.timer.delay,750);
+  $('play').click();
+  assert.equal(state.timer,null);
+  assert.deepEqual(progress,[750,750,0]);
+});
 
 test('three rapid next presses advance three frames on a cold cache and share the same download',async()=>{
   const {state,$,requests,reply,jumpTo}=setup();
@@ -122,6 +143,9 @@ test('Fuzhou mode skips unchanged national frames and returns to the original st
   await reply(1);
   await switching;
   assert.equal(state.cityMode,true);
+  $('play').click();
+  assert.equal(state.timer.delay,1500);
+  $('play').click();
   $('next-slice').click();
   assert.equal(state.year,892);
   $('prev-slice').click();
