@@ -1144,7 +1144,17 @@ dialog a { color: var(--accent-dark); }
   .city-tools #clear-city, .city-tools #city-mode { min-height: 44px; }
   .city-summary-content { font-size: .82rem; }
   .city-summary:not([hidden]) + .city-search-trigger { width: 44px; }
-  #city-mode { border-width: 0 1px; border-radius: 0; align-self: stretch; }
+  /* Reserve room for the checkmark. The transparent rim keeps a 44px tap target around the pill. */
+  .city-tools #city-mode {
+    -webkit-appearance: none; appearance: none;
+    display: inline-flex; align-items: center; justify-content: center; align-self: center;
+    width: calc(5.5em + 24px); height: 44px; padding: 0;
+    border: 6px solid transparent; border-radius: 999px; background-clip: padding-box;
+    font-weight: 600; white-space: nowrap; line-height: 1.25;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  #city-mode[aria-pressed="false"] { background-color: #ebefe7; }
+  #city-mode:active { opacity: .76; }
   #atlas-progress { bottom: calc(100% + var(--progress-gap,62px)); pointer-events: none; }
   #retry-year { pointer-events: auto; min-height: 38px; }
   #clear-focus { left: 9px; top: 40px; min-height: 36px; }
@@ -1197,7 +1207,6 @@ dialog a { color: var(--accent-dark); }
 @media (max-width: 420px) {
   .city-summary-content { padding-inline: 7px 4px; font-size: .78rem; }
   #selected-city-regime { padding-inline-start: 5px; }
-  #city-mode { padding-inline: 4px; }
 }
 @media (max-width: 374px) {
   .city-line { flex-wrap: wrap; gap: 0 5px; }
