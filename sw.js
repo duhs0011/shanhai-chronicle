@@ -4,6 +4,8 @@ const scope = self.registration.scope;
 const cacheName = 'shanhai-map-v1:' + scope;
 const pages = new Set(['', 'index.html', 'china/', 'china/index.html']);
 const tools = /^china\/map-tools\.js\?v=([a-f0-9]{16})$/;
+const eventsHeader = 'X-Shanhai-Inline-Events';
+const reloadBudget = 1200;
 const loading = new Map();
 const updates = new Map();
 
@@ -36,16 +38,38 @@ async function loadTools(cache, path, mode) {
   return loading.get(url);
 }
 
-async function savePage(cache, url, response, mode, update) {
+async function inspectPage(response) {
   if (!valid(response, /^text\/html\b/i)) return;
   const copy = response.clone();
   const text = await copy.clone().text();
   if (!text.includes('atlas-first-map') || !text.includes('atlas-timeline-ready') || !/<\/html>\s*$/i.test(text)) return;
   const script = text.match(/['"](map-tools\.js\?v=[a-f0-9]{16})['"]/);
   if (!script) return;
-  const {saved} = await loadTools(cache, 'china/' + script[1], mode);
+  // Tag only the cached copy. Future navigations can identify pre-upgrade
+  // entries without having to read the entire cached HTML before painting.
+  const page = new Response(copy.body, copy);
+  if (text.includes('atlas-events-ready')) page.headers.set(eventsHeader, '1');
+  else page.headers.delete(eventsHeader);
+  return {page, script:'china/' + script[1]};
+}
+
+async function savePage(cache, url, checked, mode, update) {
+  if (!checked) return;
+  const {saved} = await loadTools(cache, checked.script, mode);
   // An older background fetch must not roll back a newer explicit reload.
-  if (await saved && updates.get(url) === update) await cache.put(url, copy);
+  if (await saved && updates.get(url) === update) await cache.put(url, checked.page);
+}
+
+async function preferFresh(checked, fresh, hit) {
+  // Headers alone do not mean the document has arrived. Limit the wait for
+  // a complete page, without cancelling its background download or validation.
+  let timer;
+  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(hit), reloadBudget); });
+  try {
+    return await Promise.race([checked.then(page => page ? fresh : hit, () => hit), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function serve(request, path, warm = false) {
@@ -56,12 +80,16 @@ async function serve(request, path, warm = false) {
   if (!pages.has(path)) return loadTools(cache, path, mode);
   const url = scope + path;
   const hit = await cache.match(url).catch(() => null);
-  if (warm && (hit || updates.has(url))) return {};
-  const fresh = fetch(request, {cache:mode});
+  const current = hit?.headers.get(eventsHeader) === '1';
+  if (warm && (current || updates.has(url))) return {};
+  const pageMode = warm && hit ? 'no-cache' : mode;
+  const fresh = fetch(request, {cache:pageMode});
   updates.set(url, fresh);
-  const saved = fresh.then(response => savePage(cache, url, response, mode, fresh))
+  const checked = fresh.then(inspectPage).then(result =>
+    current && !result?.page.headers.has(eventsHeader) ? undefined : result);
+  const saved = checked.then(page => savePage(cache, url, page, pageMode, fresh))
     .finally(() => { if (updates.get(url) === fresh) updates.delete(url); });
-  const response = !hit ? fresh : reload ? fresh.catch(() => hit) : hit;
+  const response = !hit || warm ? fresh : current && !reload ? hit : preferFresh(checked, fresh, hit);
   return {response, saved};
 }
 

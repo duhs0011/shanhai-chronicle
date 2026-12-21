@@ -10,8 +10,8 @@
 
 ## 读史和访古
 
-- 点击事件卡左上角的章节名打开「政权更替」目录，按时期浏览，或搜索「秦朝灭亡」「王莽篡汉」「清军入关」「辛亥革命」等常用说法。也可以输入人物、古今地名或年份，如「前209年」
-- 打开「历史事件」可在地图上标记当年所选事件。点「同年」查看同年各地的事件，时间轴前后键按全局顺序浏览，卡片底部按本章继续阅读。试读 [1127 年汴京和应天府之间的权力交接](https://duhs0011.github.io/shanhai-chronicle/china/#year=1127&events=1) 或 [1945 年的各地受降](https://duhs0011.github.io/shanhai-chronicle/china/#year=1945&chapter=regional-surrenders&step=1&events=1)
+- 点击页头「事件目录」或事件卡左上角的章节名，按时期浏览，或搜索「秦朝灭亡」「王莽篡汉」「清军入关」「辛亥革命」等常用说法。也可以输入人物、古今地名或年份，如「前209年」
+- 首页从公元前 403 年开始，默认标记当年事件。用地图上的「历史事件」切换标记。点「同年」查看同年各地的事件，时间轴前后键按全局顺序浏览，卡片底部按本章继续阅读。试读 [1127 年汴京和应天府之间的权力交接](https://duhs0011.github.io/shanhai-chronicle/china/#year=1127&events=1) 或 [1945 年的各地受降](https://duhs0011.github.io/shanhai-chronicle/china/#year=1945&chapter=regional-surrenders&step=1&events=1)
 - 收录范围包括中国王朝、地方和边疆政权的兴亡，影响实际统治的政变、分裂、复国、归附及战争，并交代前因与后续。一般的皇位继承、官员调动和短暂的城池得失不逐项列出。同年跨地区的顺序只供阅读，图幅概括一个时期，具体纪年、地点异说和出处见「史料与注记」
 - 选中现代城市，点城市卡查看古今地名、历次归属及已有的史料出处。开启「只看本城」，前进、后退和播放会跳过归属文字没有变化的年份。拖动滑杆或输入年份仍可自由跳转。可试读 [889 年的福州](https://duhs0011.github.io/shanhai-chronicle/china/#year=889&city=福州&history=1&mode=changes)。
 - 图幅概括一段时间的边界，按图幅推断的起年只供参考。城区有独立控制记录时优先显示当年记录，可能与周边区域的色块不同。列表还会按资料依据分段。称谓或职衔变化不一定意味着城市易手。
@@ -34,6 +34,8 @@ node --test
 ```
 
 运行 `python3 -m http.server` 在本地预览。GitHub Pages 从 `main` 分支根目录部署。
+
+首屏事件由 `china/opening-story.js` 绘制，完整目录、标记和卡片交互在 `china/event-panel.js`。首张地图覆盖的事件正文和完整索引随页面传输，其余正文按时期加载。`china/chronicle.js` 保留给升级前缓存的旧页面
 
 首页和 `/china/` 共用中国地图。修改页面时编辑 `china/index.html` 中生成区块以外的内容，工具逻辑在 `china/map-tools.js`。生成区块取自同目录下的样式、脚本和 `tools/atlas.json`。运行 `node tools/version-assets.cjs` 会刷新两个入口和工具脚本的版本号。根目录的 `index.html` 由此生成。
 

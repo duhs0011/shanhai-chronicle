@@ -8,17 +8,22 @@ const {runInNewContext} = require('node:vm');
 const worker = readFileSync(join(__dirname,'../sw.js'),'utf8');
 const scope = 'https://example.org/shanhai-chronicle/';
 const asset = source => 'map-tools.js?v='+createHash('sha256').update(source).digest('hex').slice(0,16);
-const html = source => '<html>atlas-first-map atlas-timeline-ready "' + asset(source) + '"</html>';
+const html = source => '<html>atlas-first-map atlas-timeline-ready atlas-events-ready "' + asset(source) + '"</html>';
 const file = (text,type='text/html',status=200) => new Response(text,{headers:{'content-type':type}, status});
 
 function browser() {
-  const events = {}, files = new Map(), requests = [];
+  const events = {}, files = new Map(), requests = [], timers = new Map();
   const cache = {
     async match(url){return files.get(url)?.clone();},
     async put(url,response){files.set(url,response);},
   };
   const state = {
-    script:'v1',files,requests,
+    script:'v1',files,requests,timers,
+    async expire() {
+      await new Promise(setImmediate);
+      assert.deepEqual([...timers.values()],[1200]);
+      for (const fire of timers.keys()) fire();
+    },
     page(){return file(html(this.script));},
     visit(path='',opts={}) {
       const request = {url:new URL(path,scope).href,method:'GET',mode:'navigate',headers:new Headers(),...opts};
@@ -37,6 +42,9 @@ function browser() {
   };
   runInNewContext(worker,{
     self:{registration:{scope},addEventListener(type,fn){events[type]=fn;}},
+    Response,
+    setTimeout(fn,ms){timers.set(fn,ms);return fn;},
+    clearTimeout(fn){timers.delete(fn);},
     crypto:webcrypto,caches:{open:async()=>cache},
     async fetch(input,init){
       const url = input.url || input;
@@ -80,6 +88,7 @@ test('first install warms the shell and matching script, then updates in the bac
   b.script='v2';
   const visit=b.visit('china/');
   assert.equal(await (await visit.response).text(),html('v1'));
+  assert.equal(b.timers.size,0);
   assert.equal(await (await b.tools('v1').response).text(),'v1');
   assert.deepEqual(b.requests.slice(2),[[scope+'china/','no-cache']]);
   finish(file(html('v2')));
@@ -98,11 +107,87 @@ test('reload and cache bypass prefer the network with an offline fallback',async
     b.script=mode;
     const visit=b.visit('',{cache:mode});
     assert.equal(await (await visit.response).text(),html(mode));
+    assert.equal(b.timers.size,0);
     await visit.saved;
   }
   b.offline=true;
   const visit=b.visit('',{cache:'reload'});
   assert.equal(await (await visit.response).text(),html('no-cache'));
+  await visit.saved;
+});
+
+test('slow reloads fall back to a verified page while the update finishes in the background',async()=>{
+  for (const cache of ['reload','no-cache']) {
+    const b=browser();
+    await b.warm('china/');
+    let finish;
+    b.script='v2';
+    b.page=()=>new Promise(resolve=>{finish=resolve;});
+    const visit=b.visit('china/',{cache});
+    await b.expire();
+    assert.equal(await (await visit.response).text(),html('v1'));
+    assert.equal(b.timers.size,0);
+    finish(file(html('v2')));
+    await visit.saved;
+    b.offline=true;
+    const again=b.visit('china/');
+    assert.equal(await (await again.response).text(),html('v2'));
+    await again.saved;
+  }
+});
+
+test('the deadline covers a stalled HTML body, even if its headers already arrived',async()=>{
+  const b=browser();
+  await b.warm();
+  let body;
+  b.page=()=>file(new ReadableStream({start(controller){body=controller;}}));
+  b.script='v2';
+  const visit=b.visit('',{cache:'reload'});
+  await b.expire();
+  assert.equal(await (await visit.response).text(),html('v1'));
+  body.enqueue(new TextEncoder().encode(html('v2')));
+  body.close();
+  await visit.saved;
+  assert.equal(await b.files.get(scope).clone().text(),html('v2'));
+});
+
+test('both earlier map shells prefer an immediate upgrade and remain usable on a slow connection',async()=>{
+  for (const events of ['', '<script src="chronicle.js?v=1234"></script>']) {
+    const legacy=html('v1').replace('atlas-events-ready',events);
+    const b=browser();
+    b.files.set(scope,file(legacy));
+    let finish;
+    b.page=()=>new Promise(resolve=>{finish=resolve;});
+    const slow=b.visit();
+    await b.expire();
+    assert.equal(await (await slow.response).text(),legacy);
+    finish(file(legacy));
+    await slow.saved;
+    b.script='v2';
+    b.page=()=>file(html('v2'));
+    const upgrade=b.visit();
+    assert.equal(await (await upgrade.response).text(),html('v2'));
+    assert.equal(b.timers.size,0);
+    await upgrade.saved;
+    b.page=()=>file(legacy);
+    b.script='v1';
+    const stale=b.visit('',{cache:'reload'});
+    assert.equal(await (await stale.response).text(),html('v2'));
+    await stale.saved;
+    assert.equal(await b.files.get(scope).clone().text(),html('v2'));
+  }
+});
+
+test('a cold navigation streams immediately and does not create a fallback timer',async()=>{
+  const b=browser();
+  let body;
+  b.page=()=>file(new ReadableStream({start(controller){body=controller;}}));
+  const visit=b.visit('china/',{cache:'reload'});
+  const response=await visit.response;
+  assert.equal(b.timers.size,0);
+  body.enqueue(new TextEncoder().encode(html('v1')));
+  body.close();
+  assert.equal(await response.text(),html('v1'));
   await visit.saved;
 });
 

@@ -160,6 +160,20 @@ test('a shared view arriving after an early zoom and year change preserves both'
   assert.match(mock.writes[0],/^#year=1142&city=/);
 });
 
+test('a share made before the directory arrives retains only the matching year selection',async()=>{
+  const hash='year=1127&chapter=song&step=6&events=1&story=0';
+  const mock=setup('#'+hash,{storyLink:new URLSearchParams(hash),storyPinsDefault:false});
+  await mock.api.ready;
+  await mock.share();
+  const selection = i => new URLSearchParams(new URL(mock.clips[i]).hash.slice(1));
+  assert.deepEqual([...selection(0)].sort(),[...new URLSearchParams(hash)].sort());
+  mock.state.year=1128;
+  await mock.share();
+  assert.equal(selection(1).has('chapter'),false);
+  assert.equal(selection(1).has('step'),false);
+  assert.equal(selection(1).get('events'),'1');
+});
+
 test('a same-year event preserves city tracking, overlays and map coordinates in a single link',async()=>{
   const mock=setup('#year=1127&city=杭州&map=120.5,30.5,2&mode=changes&history=1',
     {chronicle:{appendSelection(p){p.set('chapter','song');p.set('step','6');}}});

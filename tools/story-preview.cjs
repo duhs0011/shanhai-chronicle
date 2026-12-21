@@ -20,7 +20,6 @@ const embedded=`const previewData=${JSON.stringify(packs).replaceAll('<','\\u003
     if(!Object.hasOwn(previewData,name)) return Promise.reject(new Error('Missing '+name));
     return Promise.resolve({ok:true,json:async()=>previewData[name]});
   }`;
-const style=read('chronicle.css').replaceAll('chronicle-art.svg',dataURL('chronicle-art.svg','image/svg+xml'));
 const tools=read('map-tools.js').replace('fetch(heritagePacks','previewJSON(heritagePacks');
 const boundary=page.match(/id="boundary-data" data-src="([^"]+)"/)[1];
 const panel='data:text/javascript;base64,'+Buffer.from(read('heritage.js')
@@ -34,8 +33,8 @@ page=page.replace('<title>山河纪 · 中国历史地图</title>','<title>山�
   .replace('fetch(url, {cache,signal})','previewJSON(url)')
   .replace(/const toolsURL = [\s\S]*?document\.head\.append\(hint\);/,'')
   .replace(/<script>\s*function loadMapTools\(\) \{[\s\S]*?<\/script>/,()=>wrap(tools))
-  .replace('<link rel="stylesheet" href="chronicle.css">',()=>'<style>'+style+'#share-map{display:none}</style>')
-  .replace(/<script src="(chronicles?\.js)(?:\?v=[a-f0-9]+)?"><\/script>/g,(_,name)=>wrap(read(name)));
+  .replaceAll('chronicle-art.svg',dataURL('chronicle-art.svg','image/svg+xml'))
+  .replace('</head>','<style>#share-map{display:none}</style></head>');
 if(page.includes('src="chronicle') || page.includes('fetch(url,') || page.includes('document.head.append(hint)')) throw Error('Unresolved dependencies');
 if(!page.includes(embedded) || page.indexOf(embedded)>page.indexOf('const linkedYear =')) {
   throw Error('Embedded data must be available before opening a linked year');

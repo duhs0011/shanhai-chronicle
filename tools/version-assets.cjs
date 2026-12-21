@@ -23,7 +23,7 @@ const constant = (name,data) => 'const '+name+' = '+JSON.stringify(data)+';';
 const data = JSON.parse(read('../tools/atlas.json'));
 const lateTang = read('late-tang.js');
 const ranges = runInNewContext(lateTang+'\nbuildMapRanges(data)',{data});
-const year = Number(between('const state = {','const view =').match(/year: (\d+)/)[1]);
+const year = Number(between('const state = {','const view =').match(/year: (-?\d+)/)[1]);
 const selected = ranges.find(range => range.from <= year && range.to >= year);
 const initial = {
   dynasties:data.dynasties,
@@ -40,7 +40,14 @@ data.features.forEach((feature,id) => {
 for (const [id,ring] of Object.entries(data.rings)) {
   (firstRings.has(+id) ? initial : remaining).rings[id] = ring;
 }
-for (const id of firstRings) if (!initial.rings[id]) throw new Error('Missing opening ring '+id);
+// A dynasty pack can also supply the opening slice. Inline just its visible
+// outlines, leaving the rest of the pack available for later dates.
+const chunk = JSON.parse(page.match(/^const atlasRingChunks = (.*);$/m)[1])[selected.dynasty];
+const outlines = chunk ? JSON.parse(read(chunk.url)) : {};
+for (const id of firstRings) {
+  initial.rings[id] ??= outlines[id];
+  if (!initial.rings[id]) throw new Error('Missing opening ring '+id);
+}
 const chronology = runInNewContext(lateTang+'\nlet legendChronology;\n'+
   between('const polityYears =','// Control at the city center')+'\nlegendChronology');
 const dates = Object.fromEntries(Object.values(initial.features).map(([title])=>[title,chronology(title,year)]));
@@ -49,8 +56,29 @@ const cities = runInNewContext(read('modern-cities.js')+'\ncities')
 const heritage = read('heritage.css');
 const cutoff = heritage.indexOf('.heritage-category-menu {');
 if (cutoff < 0) throw new Error('Missing heritage menu styles');
+const stories = read('chronicles.js');
+const {entries} = runInNewContext(stories+'\neventCalendar(chronicles)');
+if (entries[0].event.year !== year) throw new Error('Opening event and map must agree');
+const packs = new Map();
+const opening = entries.filter(e=>e.event.year<=selected.to).map(({event,chapter,index})=>{
+  if (!packs.has(chapter.pack)) packs.set(chapter.pack,JSON.parse(read(chapter.pack.split('?')[0])));
+  const [cause,outcome,sources,note] = packs.get(chapter.pack)[chapter.id][index];
+  const next = chapter.events[index+1];
+  return {...event,cause,outcome,sources,note,chapter:chapter.title,index,total:chapter.events.length,
+    next:next && [next.year,next.title]};
+});
+const eventStyles = read('chronicle.css');
+const layoutStart = eventStyles.indexOf('/* One map, one year control.');
+const dialogStart = eventStyles.indexOf('#event-list,#story-notes');
+const adaptive = eventStyles.indexOf('@media(max-width:680px)');
+if (layoutStart<0 || dialogStart<layoutStart || adaptive<dialogStart) throw new Error('Missing directory styles');
 const sections = {
-  navigation:css(read('../navigation.css')),
+  navigation:css(read('../navigation.css'),read('header.css')),
+  'event-styles':css(eventStyles.slice(layoutStart,dialogStart),eventStyles.slice(adaptive)),
+  'event-secondary':css(eventStyles.slice(0,layoutStart),eventStyles.slice(dialogStart,adaptive)),
+  'opening-story':script(constant('openingStories',opening).replaceAll('<','\\u003c')+'\n'+read('opening-story.js')),
+  // Keep chronicle.js available for cached pre-inline pages during upgrades.
+  events:script(stories.replace(/<\/script/gi,'<\\/script'))+'\n'+script(read('event-panel.js')),
   styles:css(heritage.slice(0,cutoff),read('modern-cities.css'),read('explore.css')),
   'secondary-styles':css(heritage.slice(cutoff)),
   initial:script([constant('ATLAS',initial),constant('openingDates',dates),constant('overviewCities',cities)].join('\n')),
@@ -73,15 +101,14 @@ for (const [name,value] of Object.entries(sections)) {
 const firstYear = ranges[0].from;
 const lastYear = ranges.at(-1).to;
 updated = updated.replace(/id="year-slider" type="range" min="0"(?: max="\d+" value="\d+")?/,
-  'id="year-slider" type="range" min="0" max="'+(lastYear-firstYear-1)+'" value="'+(year-firstYear-1)+'"');
+  'id="year-slider" type="range" min="0" max="'+(lastYear-firstYear-1)+'" value="'+(year-firstYear-(year>0?1:0))+'"');
+updated = updated.replace(/id="event-total">[\d,]*</, 'id="event-total">'+entries.length.toLocaleString('en-US')+'<');
 const bundle = read('map-tools.js').replace(/(\/\/ generate tools)[\s\S]*?(\/\/ end tools)/,(_,start,end) =>
   start+'\n'+sources(['modern-cities.js','city-control-early.js','city-control-late.js','heritage-menu.js','share-view.js'])+'\n'+end)
   .replace(/atlas-data\/city-history\.json(?:\?v=[a-f0-9]+)?/g, () => 'atlas-data/city-history.json?v='+hash('atlas-data/city-history.json'));
 const bundleHash = createHash('sha256').update(bundle).digest('hex').slice(0,16);
 updated = updated.replace(/'map-tools\.js(?:\?v=[a-f0-9]+)?'/g, "'map-tools.js?v="+bundleHash+"'");
 updated = updated.replace(/data-src="heritage\.js(?:\?v=[a-f0-9]+)?"/g, 'data-src="heritage.js?v='+hash('heritage.js')+'"');
-updated = updated.replace(/<script src="(chronicles?\.js)(?:\?v=[a-f0-9]+)?">/g,
-  (_,name)=>'<script src="'+name+'?v='+hash(name)+'">');
 for (const [name,html] of [
   ['map-tools.js',bundle],
   ['index.html',updated],

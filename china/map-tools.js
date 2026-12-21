@@ -771,7 +771,18 @@ function createMapSharing(startup = {}) {
 
   function snapshot() {
     const params = new URLSearchParams({year:String(state.year)});
-    globalThis.chronicle?.appendSelection(params);
+    if (globalThis.chronicle) globalThis.chronicle.appendSelection(params);
+    else if (typeof storyLink !== 'undefined') {
+      // The map tools can finish before the streamed event index. Keep a shared
+      // same-year selection intact, unless the visitor already moved elsewhere.
+      if (storyLink.get('story')==='0') params.set('story','0');
+      if (storyLink.get('events')==='1' || storyPinsDefault) params.set('events','1');
+      if (Number(storyLink.get('year'))===state.year && /^[\w-]+$/.test(storyLink.get('chapter') || '') &&
+          /^[1-9]\d*$/.test(storyLink.get('step'))) {
+        params.set('chapter',storyLink.get('chapter'));
+        params.set('step',storyLink.get('step'));
+      }
+    }
     if (state.selectedCity) {
       params.set('city',state.selectedCity.name);
       if (state.cityMode) params.set('mode','changes');

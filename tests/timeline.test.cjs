@@ -36,7 +36,8 @@ function setup(complete=true,chronicle) {
     addEventListener(type,fn) { this[type]=fn; },
   };
   const api = source.runInNewContext({
-    chronicle,
+    chronicle, openingStories:JSON.parse(html.match(/^const openingStories = (.*);$/m)[1]),
+    storyLink:new URLSearchParams(),
     $, heritage:null, mapSharing:null, availableCities:()=>[{name:'福州'}], controlAtCity:()=>null, layerFor:()=>[],
     hideTooltip(){}, scheduleMap(){}, renderLegend(){}, renderPeriodSelection(){}, updateCitySummary(){},
     setTimeout(fn,delay) { fn.delay=delay; timers.add(fn); return fn; }, clearTimeout(fn) {timers.delete(fn);},
@@ -57,12 +58,26 @@ function setup(complete=true,chronicle) {
   return {...api,$,requests,reply,drag,timers};
 }
 
+test('playing while the index is streaming advances through the opening stories offline',async()=>{
+  const {state,$,requests}=setup(false);
+  $('play').click();
+  for (const year of [-386,-379,-378]) {
+    assert.equal(state.timer.delay,750);
+    await state.timer();
+    assert.equal(state.year,year);
+  }
+  $('prev-slice').click();
+  assert.equal(state.year,-379);
+  assert.equal(state.timer,null);
+  assert.equal(requests.length,0);
+});
+
 test('autoplay keeps the map pace when an event and its text appear',async()=>{
   const progress=[];
-  const entry={event:{year:1143,title:'示例事件'}};
+  const entry={event:{year:-386,title:'田氏列侯'}};
   let current;
   const {state,$}=setup(true,{
-    adjacent:(year,dir)=>year===1142 && dir===1 ? {year:1143,entry} : undefined,
+    adjacent:(year,dir)=>year===-403 && dir===1 ? {year:-386,entry} : undefined,
     onYear:(_,e)=>{current=e;},
     showProgress:ms=>progress.push(ms),
     playLabel:()=>'播放疆域与事件',
@@ -120,11 +135,11 @@ test('failed or malformed chunks restore the original year and retry without a p
   const pending = jumpTo(889);
   await reply(0,503);
   assert.equal(await pending,false);
-  assert.equal(slider.value,indexFor(1142));
+  assert.equal(slider.value,indexFor(-403));
   assert.equal($('retry-year').hidden,false);
   $('retry-year').click();
   await reply(1,200,{});
-  assert.equal(state.year,1142);
+  assert.equal(state.year,-403);
   assert.equal($('retry-year').hidden,false);
   $('retry-year').click();
   await reply(2);
@@ -173,12 +188,12 @@ test('late history data cannot reactivate a canceled city mode and is reused on 
 
 test('an early click waits for the metadata, while zoom and the opening slice stay usable',async()=>{
   const page=setup(false);
-  await page.jumpTo(1143);
-  assert.equal(page.state.year,1143);
+  await page.jumpTo(-386);
+  assert.equal(page.state.year,-386);
   const first=page.jumpTo(889);
   assert.match(page.requests[0].url,/tang\./);
   await page.reply(0);
-  assert.equal(page.state.year,1143);
+  assert.equal(page.state.year,-386);
   const last=page.jumpTo(1276);
   page.finishIndex();
   assert.equal(await first,false);
