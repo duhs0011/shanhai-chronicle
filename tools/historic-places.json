@@ -1,0 +1,1584 @@
+{
+  "洛阳": {
+    "window": [-403,1945],
+    "spans": [
+      [-256,-203,"洛阳",112.69,34.73],
+      [24,24,"雒阳",112.69,34.73],
+      [189,219,"雒阳",112.69,34.73],
+      [311,364,"洛阳",112.69,34.73],
+      [384,493,"洛阳",112.69,34.73],
+      [534,576,"洛阳",112.69,34.73],
+      [581,604,"洛阳",112.69,34.73],
+      [885,903,"洛阳",112.46,34.65],
+      [937,959,"洛阳",112.46,34.65],
+      [1127,1945,"洛阳",112.46,34.65]
+    ],
+    "sources": [
+      "https://www.ndrc.gov.cn/xwdt/ztzl/dyhgjwhgy/202209/t20220921_1335876.html",
+      "https://m.ly.gov.cn/2013/06-24/74500.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82840",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82837",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82839"
+    ],
+    "note": "汉魏故城在今洛阳东，605年转用隋唐洛阳城址，金元以后以洛阳县城名标示。"
+  },
+  "*112.98,34.76": {
+    "window": [-256,-250],
+    "spans": []
+  },
+  "*107.39,34.5": {
+    "window": [-403,-384],
+    "spans": []
+  },
+  "*109.24,34.6": {
+    "window": [-383,-351],
+    "spans": []
+  },
+  "*108.83,34.42": {
+    "window": [-350,-207],
+    "spans": []
+  },
+  "天水": {
+    "window": [-403,1945],
+    "spans": [
+      [-206,435,"上邽"],
+      [436,556,"上封"],
+      [557,848,"上邽"],
+      [849,929,"上邽镇"],
+      [930,1040,"上邽"],
+      [1041,1912,"秦州"],
+      [1913,1945,"天水"]
+    ],
+    "sources": [
+      "https://www.gsdfszw.org.cn/gsxz/tss_270/qzq/201708/P020171013629234842863.pdf#page=99",
+      "https://www.gsdfszw.org.cn/gsxz/tss_270/bdqz/201708/P020170814623688526710.pdf#page=7",
+      "https://www.gsdfszw.org.cn/gsxz/tss_270/qzq/201912/P020191223593271978604.pdf#page=162",
+      "https://www.gsdfszw.org.cn/gsxz/tss_270/qzq/201708/P020171013629234842863.pdf#page=71",
+      "https://www.gsdfszw.org.cn/gsxz/tss_270/qzq/201708/P020171013629234842863.pdf#page=72",
+      "https://g-city.sass.org.cn/_upload/article/files/ad/f1/eb3c409f4e2babdcef1757be2c30/fe91018d-2d51-4069-9442-ff1c9e681108.pdf#page=2",
+      "https://www.xzqh.org/html/show/gs/28824.html",
+      "https://story.gscn.com.cn/system/2023/03/08/012920833.shtml"
+    ],
+    "note": "上邽与成纪旧治分辨。唐时秦州一度迁出，仍取上邽地名。宋初州治迁回确年有异说，以1041年韩琦扩城为确证。1913年废州设天水县，区别于早年异址天水县。"
+  },
+  "广州": {
+    "window": [-214,1945],
+    "spans": [
+      [-214,279,"番禺"],
+      [280,600,"广州"],
+      [601,605,"番州"],
+      [606,606,"广州"],
+      [607,620,"南海郡"],
+      [621,741,"广州"],
+      [742,757,"南海郡"],
+      [758,916,"广州"],
+      [917,970,"兴王府"],
+      [971,1277,"广州"],
+      [1278,1367,"广州路"],
+      [1368,1911,"广州府"],
+      [1912,1945,"广州"]
+    ],
+    "sources": [
+      "https://lyylj.gz.gov.cn/attachment/0/117/117911/3038321.pdf#page=18",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_42232",
+      "https://www.by.gov.cn/attachment/7/7927/7927622/10530406.pdf#page=58",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_33384"
+    ],
+    "note": "早期番禺指今广州老城，民国用通行城名。"
+  },
+  "成都": {
+    "window": [-403,1945],
+    "spans": [
+      [-403,756,"成都"],
+      [757,980,"成都府"],
+      [981,987,"益州"],
+      [988,993,"成都府"],
+      [994,1058,"益州"],
+      [1059,1235,"成都府"],
+      [1236,1275,"成都"],
+      [1276,1370,"成都路"],
+      [1371,1643,"成都府"],
+      [1644,1646,"西京"],
+      [1647,1911,"成都府"],
+      [1912,1945,"成都"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44394",
+      "https://www.thepaper.cn/newsDetail_forward_22668002",
+      "https://www.guoxuedashi.com/diming/20055fffu/",
+      "https://www.sqlzw.gov.cn/sitesources/nysjwjw/page_pc/xcjd/s/articleab3f6ed07da54d169cc01b459f1b498c.html",
+      "https://dfz.cq.gov.cn/fzyd/qk/202311/P020230705825686427818.pdf#page=32"
+    ],
+    "note": "成都县长期同城。蒙古入蜀初建制异说，先用城名成都。"
+  },
+  "太原": {
+    "window": [-403,1945],
+    "spans": [
+      [-209,950,"晋阳",112.47,37.72],
+      [979,981,"唐明镇",112.55,37.88],
+      [982,1058,"并州",112.55,37.88],
+      [1126,1217,"太原府",112.55,37.88],
+      [1218,1304,"太原路",112.55,37.88],
+      [1305,1367,"冀宁路",112.55,37.88],
+      [1644,1911,"太原府",112.55,37.88],
+      [1912,1945,"太原",112.55,37.88]
+    ],
+    "sources": [
+      "https://lzhbwg.mofcom.gov.cn/edi_ecms_web_front/thb/detail/7a0e147c865e4a388ae223ed9c7305a0",
+      "https://www.jcgov.gov.cn/dtxx/sxyw/202211/t20221126_1706303.shtml",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95637",
+      "https://shishuguan.com/books/xinyuanshi-baihuawen-full/volume-3/chapter-46",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_94241",
+      "https://www.xr.gov.cn/xrqrmzfz/sxyw/202506/5931acfb66e94acc9c53216ec87cb034.shtml",
+      "https://m.fx361.com/news/2008/0101/27821164.html"
+    ],
+    "note": "979年晋阳毁，并州曾迁榆次。新城址标唐明镇，982年移并州至此。"
+  },
+  "汉中": {
+    "window": [-312,1945],
+    "spans": [
+      [-312,553,"南郑"],
+      [554,580,"梁州"],
+      [581,617,"南郑"],
+      [618,741,"梁州"],
+      [742,757,"汉中郡"],
+      [758,783,"梁州"],
+      [784,1235,"兴元府"],
+      [1236,1264,"南郑"],
+      [1265,1369,"兴元路"],
+      [1370,1912,"汉中府"],
+      [1913,1945,"南郑"]
+    ],
+    "sources": [
+      "https://hzdqw.hanzhong.gov.cn/hzdfz/xzlsh/202601/b64b71d896534479a483ef02bd5a6631.shtml",
+      "https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/hzs_16205/201405/P020240923623093011396.pdf#page=59",
+      "https://www.nanzheng.gov.cn/nzqrmzf/zqyg/202501/e3210143276d450688b10334fb9ace1d.shtml",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_70985",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_71033"
+    ],
+    "note": "按汉中老城定位。西魏改光义县并移县治时用梁州，宋蒙交替期间用南郑，未将早期汉中郡治从安康移来。"
+  },
+  "南阳": {
+    "window": [-272,1945],
+    "spans": [
+      [-206,13,"宛"],
+      [14,22,"南阳"],
+      [23,576,"宛"],
+      [577,582,"上宛"],
+      [583,697,"南阳"],
+      [698,704,"武台"],
+      [705,1945,"南阳"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82610",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82611",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82614",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82615",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82616",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82617",
+      "https://lyj.nanyang.gov.cn/2019/06-05/176162.html"
+    ],
+    "note": "新莽及武周改名分别立段。上宛的起年取历史地名库所考约年。"
+  },
+  "*118.35,36.82": {
+    "window": [-403,8],
+    "spans": [
+      [-209,-181,"临淄"]
+    ],
+    "sources": [
+      "https://mzt.shandong.gov.cn/art/2017/1/13/art_92441_7204780.html"
+    ],
+    "note": "秦设郡、县，汉为齐国都城，秦汉之际保留城名。"
+  },
+  "*120.01,36.68": {
+    "window": [-403,-222],
+    "spans": []
+  },
+  "*111.25,35.15": {
+    "window": [-403,-365],
+    "spans": []
+  },
+  "开封": {
+    "window": [-364,1945],
+    "spans": [
+      [-225,620,"浚仪"],
+      [621,741,"汴州"],
+      [742,757,"陈留郡"],
+      [758,884,"汴州"],
+      [923,936,"汴州"],
+      [1127,1127,"汴京"],
+      [1233,1287,"汴京"],
+      [1288,1367,"汴梁路"],
+      [1642,1642,"开封"],
+      [1662,1911,"开封府"],
+      [1912,1945,"开封"]
+    ],
+    "sources": [
+      "https://www.xiangfuqu.gov.cn/kfsxfqwz/c00349/pc/content/content_1878989632186028032.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44323",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44315",
+      "https://zw.china.com.cn/2020-07/10/content_76259213.html",
+      "https://www.kfdsw.com/index/detail/id/2602.html"
+    ],
+    "note": "以大梁故址的浚仪为准，区别于早期启封县治。1642年河决，1662年重修后再标开封府。",
+    "breaks": [
+      [1643,1661,"黄河决口毁城后，至府治回迁前暂不标注。"]
+    ]
+  },
+  "鹤壁": {
+    "window": [-403,-387],
+    "spans": []
+  },
+  "邯郸": {
+    "window": [-386,1945],
+    "spans": [
+      [-228,1945,"邯郸"]
+    ],
+    "sources": [
+      "https://www.xzqh.org/html/show/he/3454.html",
+      "https://www.xzqh.org/html/show/he/3456.html"
+    ],
+    "note": "沿用邯郸城名，非指赵国都城及邯郸郡建制延续。"
+  },
+  "*113.48,34.16": {
+    "window": [-403,-376],
+    "spans": []
+  },
+  "*113.74,34.4": {
+    "window": [-375,-231],
+    "spans": []
+  },
+  "北京": {
+    "window": [-403,1945],
+    "spans": [
+      [-226,617,"蓟",116.34,39.88],
+      [618,741,"幽州",116.34,39.88],
+      [742,757,"范阳郡",116.34,39.88],
+      [758,937,"幽州",116.34,39.88],
+      [1123,1152,"燕京",116.34,39.88],
+      [1214,1214,"中都",116.32,39.88],
+      [1215,1263,"燕京",116.32,39.88],
+      [1368,1402,"北平府",116.4,39.92],
+      [1403,1420,"北京",116.4,39.92],
+      [1926,1926,"北京",116.4,39.92],
+      [1937,1944,"北京",116.4,39.92],
+      [1945,1945,"北平",116.4,39.92]
+    ],
+    "sources": [
+      "https://wwj.beijing.gov.cn/bjww/362760/362767/kycgtg/cbxm/kycgcbxm/368290/index.html",
+      "https://www.beijing.gov.cn/renwen/sy/whkb/201907/t20190715_1866582.html",
+      "https://www.visitbeijing.com.cn/article/4NNk4G7KOQQ?device=amp",
+      "https://www.bjrd.gov.cn/fwhd/bjrdzz/2025n/d4q/202504/P020250430617612170883.pdf#page=65",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/362762/515652/2018052316252975445.pdf#page=77",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_362762/10828734/2020071316573265799.pdf#page=71"
+    ],
+    "note": "古蓟、幽州、燕京取城名，与金中都、元明新城分址标注。日占时期的北京为当时称呼。"
+  },
+  "*115.49,39.34": {
+    "window": [-311,-226],
+    "spans": []
+  },
+  "荆州": {
+    "window": [-403,1945],
+    "spans": [
+      [-278,13,"江陵",112.19,30.36],
+      [14,22,"江陆",112.19,30.36],
+      [23,759,"江陵",112.19,30.36],
+      [760,1173,"江陵府",112.19,30.36],
+      [1174,1176,"荆南府",112.19,30.36],
+      [1177,1275,"江陵府",112.19,30.36],
+      [1276,1328,"江陵路",112.19,30.36],
+      [1329,1363,"中兴路",112.19,30.36],
+      [1364,1911,"荆州府",112.19,30.36],
+      [1912,1945,"江陵",112.19,30.36]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_43674",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_43676",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_34323",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_34315",
+      "https://wlt.hubei.gov.cn/bmdt/ztzl/zshb/201911/t20191121_1363624.shtml"
+    ],
+    "note": "采用秦置江陵县以后的江陵城，先秦郢都另址，分开定位。"
+  },
+  "*114.89,33.74": {
+    "window": [-278,-242],
+    "spans": []
+  },
+  "*116.79,32.58": {
+    "window": [-241,-224],
+    "spans": []
+  },
+  "鄂州": {
+    "window": [-403,1945],
+    "spans": [
+      [-223,-222,"鄂",114.9,30.38],
+      [-221,220,"鄂县",114.9,30.38],
+      [221,266,"武昌",114.9,30.4],
+      [267,1220,"武昌县",114.9,30.4],
+      [1221,1300,"寿昌",114.9,30.4],
+      [1301,1912,"武昌县",114.9,30.4],
+      [1913,1913,"寿昌县",114.9,30.4],
+      [1914,1945,"鄂城县",114.9,30.4]
+    ],
+    "sources": [
+      "https://www.echeng.gov.cn/ecgk/202306/t20230616_555339.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_43425"
+    ],
+    "note": "依鄂城区沿革，古武昌县在今鄂州，区别于今武汉武昌区的江夏县、武昌府。"
+  },
+  "商丘": {
+    "window": [-403,1945],
+    "spans": [
+      [-296,-287,"商丘",115.65,34.41],
+      [-286,597,"睢阳",115.65,34.39],
+      [598,620,"宋城",115.65,34.39],
+      [621,741,"宋州",115.65,34.39],
+      [742,757,"睢阳郡",115.65,34.39],
+      [758,1005,"宋州",115.65,34.39],
+      [1006,1013,"应天府",115.65,34.39],
+      [1014,1126,"南京应天府",115.65,34.39],
+      [1128,1129,"应天府",115.65,34.39],
+      [1130,1367,"归德府",115.65,34.39],
+      [1368,1502,"归德州",115.65,34.39],
+      [1511,1544,"归德州",115.65,34.41],
+      [1545,1912,"归德府",115.65,34.41],
+      [1913,1945,"商丘",115.65,34.41]
+    ],
+    "sources": [
+      "https://www.ecsponline.com/yz/B4EFD084359854B688EBAE8334FF50988000.pdf#page=28",
+      "https://www.xzqh.org/html/show/ha/12400.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82074",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_82075",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_84026",
+      "https://sq.rootinhenan.gov.cn/sitesources/sq/page_pc/gqwh/article7a1a8c6d5a924e2f97b48d4188973e97.html"
+    ],
+    "note": "以宋国故城、睢阳及后世宋州、归德府城为线索，五代沿用宋州地名。",
+    "breaks": [
+      [1503,1510,"黄河决口后旧城被淹，归德新城尚未建成。"]
+    ]
+  },
+  "南京": {
+    "window": [211,1945],
+    "spans": [
+      [211,211,"秣陵",118.8,32.05],
+      [212,279,"建业",118.8,32.05],
+      [280,280,"秣陵",118.8,32.05],
+      [281,281,"建业",118.8,32.05],
+      [282,312,"建邺",118.8,32.05],
+      [313,588,"建康",118.8,32.05],
+      [589,589,"蒋州",118.7347,32.08527],
+      [590,619,"江宁县",118.76899,32.05256],
+      [620,624,"归化县",118.76899,32.05256],
+      [625,625,"金陵县",118.76899,32.05256],
+      [626,632,"白下县",118.76,32.1],
+      [633,634,"白下县",118.76899,32.05256],
+      [635,760,"江宁县",118.76899,32.05256],
+      [761,886,"上元县",118.76899,32.05256],
+      [887,919,"升州",118.8,32.05],
+      [920,936,"金陵府",118.8,32.05],
+      [937,974,"金陵",118.8,32.05],
+      [975,1017,"升州",118.8,32.05],
+      [1018,1128,"江宁府",118.8,32.05],
+      [1129,1276,"建康府",118.8,32.05],
+      [1277,1328,"建康路",118.8,32.05],
+      [1329,1355,"集庆路",118.8,32.05],
+      [1356,1420,"应天府",118.8,32.05],
+      [1421,1644,"南京",118.8,32.05],
+      [1645,1852,"江宁府",118.8,32.05],
+      [1853,1863,"天京",118.8,32.05],
+      [1864,1911,"江宁府",118.8,32.05],
+      [1912,1945,"南京",118.8,32.05]
+    ],
+    "sources": [
+      "https://www.xwzf.gov.cn/zjxw/xwgk/lsyg/",
+      "https://dfz.nanjing.gov.cn/ztzl/njdqs/njszbnk/201411/P020181020771278751920.pdf#page=22",
+      "https://www.njjy.gov.cn/zjjy/lsyg/",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32328",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40539",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40540",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40541",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40545",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40548",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32298",
+      "https://jsnews.jschina.com.cn/kjwt/201811/t20181101_2012566.shtml",
+      "https://www.cidianwang.com/lishi/diming/9/55049wq.htm"
+    ],
+    "note": "建业、建邺、建康据玄武区沿革分列。南唐沿用金陵城名。民国沿用南京城名，辖区和都城身份另计。626至632年白下县按今金川门外象山一带概位标注，633年还治冶城。"
+  },
+  "襄阳": {
+    "window": [208,1945],
+    "spans": [
+      [208,620,"襄阳"],
+      [621,741,"襄州"],
+      [742,757,"襄阳郡"],
+      [758,1118,"襄州"],
+      [1119,1272,"襄阳府"],
+      [1273,1363,"襄阳路"],
+      [1364,1911,"襄阳府"],
+      [1912,1945,"襄阳"]
+    ],
+    "sources": [
+      "https://www.xzqh.org/html/show/hb/21528.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_34356",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_105089",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_34320"
+    ],
+    "note": "取汉水南岸襄阳城，樊城不并入。"
+  },
+  "*116.99,35.61": {
+    "window": [-403,-250],
+    "spans": []
+  },
+  "*114.21,38.33": {
+    "window": [-380,-297],
+    "spans": []
+  },
+  "徐州": {
+    "window": [-223,1945],
+    "spans": [
+      [-223,-1,"彭城"],
+      [1,582,"彭城"],
+      [583,606,"徐州"],
+      [607,620,"彭城郡"],
+      [621,741,"徐州"],
+      [742,757,"彭城郡"],
+      [758,1732,"徐州"],
+      [1733,1911,"徐州府"],
+      [1912,1945,"徐州"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_42777",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_42865",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_33322",
+      "https://m.thepaper.cn/newsDetail_forward_5075394"
+    ],
+    "note": "彭城为县城通名。元至元二年省彭城县入徐州，仍为徐州治。民国以徐州为城名，含铜山县城时期。"
+  },
+  "西安": {
+    "window": [-202,1945],
+    "spans": [
+      [23,581,"长安",108.87,34.3],
+      [904,1278,"京兆府",108.94,34.26],
+      [1279,1311,"安西路",108.94,34.26],
+      [1312,1368,"奉元路",108.94,34.26],
+      [1643,1643,"西安",108.94,34.26],
+      [1645,1911,"西安府",108.94,34.26],
+      [1912,1935,"西安",108.94,34.26]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_70623",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_70622",
+      "https://lianhu.qinfeng.gov.cn/lhgk/lsyg.htm",
+      "https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/xas_16198/201405/P020240923623390886739.pdf#page=103",
+      "https://www.aisixiang.com/data/165293.html",
+      "https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/xas_16198/201405/P020240923625160882829.pdf#page=89"
+    ],
+    "note": "更始元年复名长安。汉魏长安与隋唐新城分址，唐末以后沿用府、路和城名。"
+  },
+  "敦煌": {
+    "window": [-111,1945],
+    "spans": [
+      [9,514,"敦煌",94.66,40.14],
+      [515,606,"瓜州",94.66,40.14],
+      [607,621,"敦煌郡",94.61,40.15],
+      [622,632,"西沙州",94.61,40.15],
+      [633,741,"沙州",94.61,40.15],
+      [758,1279,"沙州",94.61,40.15],
+      [1280,1404,"沙州路",94.61,40.15],
+      [1405,1527,"沙州卫",94.61,40.15],
+      [1723,1759,"沙州",94.61,40.15],
+      [1760,1945,"敦煌县",94.61,40.15]
+    ],
+    "sources": [
+      "https://www.gsdfszw.org.cn/gsxnj/jqs_304/dhnj/202510/P020251023641294333189.pdf#page=70",
+      "https://www.ndrc.gov.cn/fzggw/jgsj/njs/sjdt/201107/W020191101560582496147.pdf#page=9"
+    ],
+    "note": "北魏置瓜州时间有异说，延昌年间以前取城名。明代闭关后，至清复设前留空。",
+    "breaks": [
+      [1528,1722,"闭关后建置中断，至清代复设前暂不标注。"]
+    ]
+  },
+  "长沙": {
+    "window": [-202,1945],
+    "spans": [
+      [-202,13,"临湘"],
+      [14,22,"抚睦"],
+      [23,588,"临湘"],
+      [589,606,"潭州"],
+      [607,620,"长沙郡"],
+      [621,741,"潭州"],
+      [742,757,"长沙郡"],
+      [758,926,"潭州"],
+      [927,950,"长沙府"],
+      [951,1276,"潭州"],
+      [1277,1328,"潭州路"],
+      [1329,1363,"天临路"],
+      [1364,1371,"潭州府"],
+      [1372,1911,"长沙府"],
+      [1912,1945,"长沙"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_41714",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_41716",
+      "https://css.hunan.gov.cn/css/tslm/hxws/wssy/201803/wssw_23m/202011/t20201127_13968337.html",
+      "https://wh.rednet.cn/content/646943/66/15300719.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32821"
+    ],
+    "note": "古临湘县治在今长沙老城，区别于今岳阳临湘。"
+  },
+  "苏州": {
+    "window": [-222,1945],
+    "spans": [
+      [-222,-1,"吴县"],
+      [1,8,"吴县"],
+      [9,22,"泰德县"],
+      [23,588,"吴县"],
+      [589,590,"苏州"],
+      [591,623,"吴县",120.58842,31.27687],
+      [624,741,"苏州"],
+      [742,757,"吴郡"],
+      [758,1112,"苏州",120.62,31.31,"重镇"],
+      [1113,1275,"平江府",120.62,31.31,"重镇"],
+      [1276,1355,"平江路",120.62,31.31,"重镇"],
+      [1356,1356,"隆平府",120.62,31.31,"重镇"],
+      [1357,1366,"平江路",120.62,31.31,"重镇"],
+      [1367,1911,"苏州府",120.62,31.31,"重镇"],
+      [1912,1945,"苏州",120.62,31.31,"重镇"]
+    ],
+    "sources": [
+      "https://dfzb.suzhou.gov.cn/dfzb/jzyg/201604/028ef087e66c4276921745ecb13ba5c5.shtml",
+      "https://dfzb.suzhou.gov.cn/dfzb/jzyg/201604/cb1ed072a1984ea297050ba8d7c4c747.shtml",
+      "https://dfzb.suzhou.gov.cn/dfzb/jzyg/201604/8dccca75f5de461794f6a9d9b90b3099.shtml",
+      "https://dfzb.suzhou.gov.cn/dfzb/szdq/202108/85d2d83575e04fd59a751e25d133dfa6.shtml",
+      "https://dfzb.suzhou.gov.cn/dfzb/jzyg/201604/38543ef18b2e4311b266b1944bb2a9a8.shtml",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40404",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40405",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40380",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32430",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32431",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32052",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32432",
+      "https://www.shidianguji.com/book/HY0272/chapter/1kasp2zhh7p5m",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32073"
+    ],
+    "note": "591至623年标横山吴县治，624年复治故吴城。北宋政和三年（1113年）升苏州为平江府，亦称平江城。至元十二年十二月入元，换算公历为1276年1月，当年改平江路。民国采用通行城名。"
+  },
+  "南昌": {
+    "window": [-202,1945],
+    "spans": [
+      [-202,13,"南昌"],
+      [14,22,"宜善"],
+      [23,588,"南昌"],
+      [589,606,"洪州"],
+      [607,617,"豫章郡"],
+      [618,741,"洪州"],
+      [742,757,"豫章郡"],
+      [758,958,"洪州"],
+      [959,974,"南昌府"],
+      [975,1162,"洪州"],
+      [1163,1276,"隆兴府"],
+      [1277,1283,"隆兴路"],
+      [1284,1361,"龙兴路"],
+      [1362,1362,"洪都府"],
+      [1363,1911,"南昌府"],
+      [1912,1945,"南昌"]
+    ],
+    "sources": [
+      "https://ncx.nc.gov.cn/ncxrmzf/lsyg/list_tt.shtml",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_41092",
+      "https://www.xzqh.org/html/show/jx/9702.html",
+      "https://www.tlcra.org.tw/storage/upload/old_genealogy/82%E5%8D%97%E6%98%8C%E5%8A%89%E6%B0%8F%E6%9D%91%E6%97%8F%E5%BF%97.pdf#page=77",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32588",
+      "https://www.dpm.org.cn/Uploads/pdf/1879/T00188_00.pdf#page=1"
+    ],
+    "note": "新莽宜善改名年份按天凤元年集中更名暂系，复名按更始元年。南唐建南都与正式迁都分开。"
+  },
+  "绍兴": {
+    "window": [-222,1945],
+    "spans": [
+      [-222,-1,"山阴"],
+      [1,588,"山阴"],
+      [589,604,"吴州"],
+      [605,606,"越州"],
+      [607,620,"会稽郡"],
+      [621,741,"越州"],
+      [742,757,"会稽郡"],
+      [758,1130,"越州"],
+      [1131,1275,"绍兴府"],
+      [1276,1366,"绍兴路"],
+      [1367,1911,"绍兴府"],
+      [1912,1945,"绍兴"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40758",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40763",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32186",
+      "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2247/site/attach/0/fa0076b063c04e819454ad3621cf903b.pdf#page=3"
+    ],
+    "note": "1131年升越州为绍兴府。至正二十六年十二月改府按公历1367年计。"
+  },
+  "许昌": {
+    "window": [-230,1945],
+    "spans": [
+      [-230,-1,"许县",114.00971,33.99189],
+      [1,195,"许县",114.00971,33.99189],
+      [196,219,"许都",114.00971,33.99189],
+      [220,220,"许县",114.00971,33.99189],
+      [221,422,"许昌",114.00971,33.99189],
+      [423,445,"颍阴县",113.81975,34.03139],
+      [539,548,"颍阴县",113.81975,34.03139],
+      [549,580,"颍川郡",113.81975,34.03139],
+      [581,606,"许州",113.81975,34.03139],
+      [607,620,"颍川郡",113.81975,34.03139],
+      [621,741,"许州",113.81975,34.03139],
+      [742,757,"颍川郡",113.81975,34.03139],
+      [758,1079,"许州",113.81975,34.03139],
+      [1080,1127,"颍昌府",113.81975,34.03139],
+      [1128,1733,"许州",113.81975,34.03139],
+      [1734,1740,"许州府",113.81975,34.03139],
+      [1741,1912,"许州",113.81975,34.03139],
+      [1913,1945,"许昌县",113.81975,34.03139]
+    ],
+    "sources": [
+      "https://www.xuchang.gov.cn/zjxc/005010/20251205/49e3c6e9-df14-4442-a9d5-10c356cc2676.html",
+      "https://www.weidu.gov.cn/zjwd/006002/20171115/19132320-26d0-4a65-90b8-c6821e893657.html",
+      "https://www.jianan.gov.cn/jagk/002002/subpage.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_83011",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_83012",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_83040",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_83041",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_83043"
+    ],
+    "note": "汉魏许都在张潘镇故城。423年许昌城被毁，后段改列今魏都区颍阴城。446年颍阴并入临颍，539年复置。",
+    "breaks": [
+      [446,538,"颍阴县并入临颍，暂不沿用旧县治。"]
+    ]
+  },
+  "*114.41,36.29": {
+    "window": [191,579],
+    "spans": [
+      [191,579,"邺"]
+    ],
+    "sources": [
+      "https://iqh.ruc.edu.cn/old/zglsdlyj/lsdl_lzjj/xqzmddlyj/de5eff7cf7314912bb785708cceef3ad.htm",
+      "https://www.mct.gov.cn/ggfw/zyjzzt/zhanlan/zhanlanwqhg/201908/t20190822_845846.html"
+    ],
+    "note": "袁绍镇邺至隋初毁城前。分段保留建都记录，580 年起停标。"
+  },
+  "重庆": {
+    "window": [201,1945],
+    "spans": [
+      [201,486,"江州"],
+      [487,560,"垫江"],
+      [561,582,"巴县"],
+      [583,606,"渝州"],
+      [607,617,"巴郡"],
+      [618,741,"渝州"],
+      [742,757,"南平郡"],
+      [758,1101,"渝州"],
+      [1102,1188,"恭州"],
+      [1189,1278,"重庆府"],
+      [1279,1362,"重庆路"],
+      [1363,1370,"重庆"],
+      [1371,1911,"重庆府"],
+      [1912,1945,"重庆"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44662",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44667",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44668",
+      "https://politics.people.com.cn/n1/2016/0618/c1001-28455314.html",
+      "https://www.cqyz.gov.cn/zjyz/yzgk/lsyg/"
+    ],
+    "note": "自江州县治迁入嘉陵江南岸起。南齐迁来的垫江县治在今渝中，与今天的垫江县不同。"
+  },
+  "武汉": {
+    "window": [223,1945],
+    "spans": [
+      [223,453,"夏口",114.31,30.55],
+      [454,588,"郢州",114.31,30.55],
+      [589,606,"鄂州",114.31,30.55],
+      [607,620,"江夏郡",114.31,30.55],
+      [621,741,"鄂州",114.31,30.55],
+      [742,757,"江夏郡",114.31,30.55],
+      [758,1276,"鄂州",114.31,30.55],
+      [1277,1300,"鄂州路",114.31,30.55],
+      [1301,1363,"武昌路",114.31,30.55],
+      [1364,1911,"武昌府",114.31,30.55],
+      [1912,1926,"武昌",114.31,30.55],
+      [1927,1928,"武汉",114.28,30.59],
+      [1929,1945,"汉口",114.28,30.59]
+    ],
+    "sources": [
+      "https://www.wuchang.gov.cn/zjwc/wcgk/",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_30268",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_43425",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_34332",
+      "https://www.guoxuedashi.com/diming/30221sgkm/",
+      "https://zrzyhcxjs.wuhan.gov.cn/wcqzrzyhcxjsj/ztzl_101640/fjys_101633/202509/t20250918_2649236.shtml"
+    ],
+    "note": "至1926年定位长江南岸夏口城、江夏县治，即今武昌区，区别于今鄂州。1927年起沿用原库武汉、汉口江北点，汉口用城名。"
+  },
+  "辽阳": {
+    "window": [189,1945],
+    "spans": [
+      [238,403,"襄平"],
+      [404,668,"辽东城"],
+      [669,697,"辽城"],
+      [919,928,"东平郡"],
+      [929,937,"南京"],
+      [938,946,"东京辽阳府"],
+      [1215,1620,"辽阳"],
+      [1625,1945,"辽阳"]
+    ],
+    "sources": [
+      "https://www.ln.gov.cn/web/sqgk/lsyg/index.shtml",
+      "https://www.ln.gov.cn/web/ywdt/zymtkln/2024062709130815477/index.shtml",
+      "https://tpgj-static.lnrbxmt.com/2023/10-08/09-50-400072928461389.pdf#page=26",
+      "https://www.xzqh.org/html/show/ln/4490.html",
+      "https://epaper.lnd.com.cn/lnrbepaper/pad/con/202112/07/content_135302.html",
+      "https://epaper.lnd.com.cn/lnrbepaper/pc/con/202112/23/content_137516.html",
+      "https://zh.wikipedia.org/wiki/%E4%B8%9C%E5%B9%B3%E9%83%A1_%28%E8%BE%BD%E6%9C%9D%29",
+      "https://www.shidianguji.com/book/SK1003/chapter/1l8zennp179cj",
+      "https://www.shidianguji.com/book/DBFZ0116/chapter/1mnk23r7i2tju"
+    ],
+    "note": "汉代辽阳县异址，今辽阳取襄平城。渤海时期旧城存废及称谓待考，保留空缺。",
+    "breaks": [
+      [698,918,"渤海时期旧城的存续与称谓待考。"]
+    ]
+  },
+  "镇江": {
+    "window": [317,1945],
+    "spans": [
+      [317,588,"京口"],
+      [589,619,"延陵县"],
+      [620,623,"丹徒县"],
+      [624,741,"润州"],
+      [742,757,"丹阳郡"],
+      [758,1112,"润州"],
+      [1113,1275,"镇江府"],
+      [1276,1355,"镇江路"],
+      [1356,1356,"江淮府"],
+      [1357,1911,"镇江府"],
+      [1912,1927,"丹徒县"],
+      [1928,1945,"镇江"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32375",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40569",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40570",
+      "https://www.xzqh.org/html/show/js/5575.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_30061"
+    ],
+    "note": "京口取通行城名。延陵县治仅在隋至唐初这一段位于今镇江市区。"
+  },
+  "临汾": {
+    "window": [-206,1945],
+    "spans": [
+      [-206,-1,"平阳",111.41473,36.05806],
+      [1,13,"平阳",111.41473,36.05806],
+      [14,22,"香平",111.41473,36.05806],
+      [23,444,"平阳",111.41473,36.05806],
+      [487,580,"平阳",111.41473,36.05806],
+      [581,582,"平河县",111.51543,36.07804],
+      [583,606,"临汾县",111.51543,36.07804],
+      [607,617,"临汾郡",111.51543,36.07804],
+      [618,741,"晋州",111.51543,36.07804],
+      [742,757,"平阳郡",111.51543,36.07804],
+      [758,909,"晋州",111.51543,36.07804],
+      [910,935,"临汾县",111.51543,36.07804],
+      [936,1115,"晋州",111.51543,36.07804],
+      [1116,1233,"平阳府",111.51543,36.07804],
+      [1234,1304,"平阳路",111.51543,36.07804],
+      [1305,1367,"晋宁路",111.51543,36.07804],
+      [1368,1911,"平阳府",111.51543,36.07804],
+      [1912,1945,"临汾县",111.51543,36.07804]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95413",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95415",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95419",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_95421",
+      "https://ygx.sxu.edu.cn/db/%E5%AD%A6%E4%BD%8D/Y769324.pdf#page=93",
+      "https://www.xzqh.org/html/show/sx/3723.html",
+      "https://ygx.sxu.edu.cn/db/%E5%AD%A6%E4%BD%8D/D01362110.pdf#page=5",
+      "https://www.cidianwang.com/lishi/diming/7/73277my.htm"
+    ],
+    "note": "早期平阳县据金殿镇故址。445年省入禽昌，487年复置。五代军号多变时采用临汾县名。",
+    "breaks": [
+      [445,486,"平阳县并入禽昌，暂不沿用旧县治。"]
+    ]
+  },
+  "邢台": {
+    "window": [319,1945],
+    "spans": [
+      [319,351,"襄国"],
+      [496,588,"襄国"],
+      [589,595,"龙冈县"],
+      [596,606,"邢州"],
+      [607,617,"襄国郡"],
+      [618,741,"邢州"],
+      [742,757,"巨鹿郡"],
+      [758,1117,"邢州"],
+      [1118,1128,"信德府"],
+      [1129,1261,"邢州"],
+      [1262,1264,"顺德府"],
+      [1265,1367,"顺德路"],
+      [1368,1911,"顺德府"],
+      [1912,1945,"邢台"]
+    ],
+    "sources": [
+      "https://wenwu.hebei.gov.cn/system/2025/11/07/030364775.shtml",
+      "https://m.thepaper.cn/newsDetail_forward_4712204",
+      "https://zh.wikisource.org/zh-hans/%E8%AE%80%E5%8F%B2%E6%96%B9%E8%BC%BF%E7%B4%80%E8%A6%81/%E5%8D%B7%E5%8D%81%E4%BA%94",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_88130",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_88131",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_44896",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_88139",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_88140",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_88141",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_88142",
+      "https://zh.wikisource.org/zh-hans/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E7%B6%93%E6%BF%9F%E5%BD%99%E7%B7%A8/%E6%88%8E%E6%94%BF%E5%85%B8/%E7%AC%AC127%E5%8D%B7",
+      "https://zh.wikipedia.org/wiki/%E5%88%98%E6%98%BE_%28%E5%90%8E%E8%B5%B5%29"
+    ],
+    "note": "352年襄国宫室被焚，居民迁邺。北魏496年复置襄国县，异址存疑，期间不补。民国取通行城名。",
+    "breaks": [
+      [352,495,"襄国被焚、居民迁出，至复置前暂不标注。"]
+    ]
+  },
+  "武威": {
+    "window": [317,1945],
+    "spans": [
+      [376,580,"姑臧"],
+      [581,606,"凉州"],
+      [607,617,"武威郡"],
+      [618,741,"凉州"],
+      [742,757,"武威郡"],
+      [758,1037,"凉州"],
+      [1227,1375,"凉州"],
+      [1376,1723,"凉州卫"],
+      [1724,1912,"凉州府"],
+      [1913,1945,"武威"]
+    ],
+    "sources": [
+      "https://gsdfszw.org.cn/gssz_58/dyl_69/wws_229/wwdqzs/201708/P020171109584628161053.pdf#page=87",
+      "https://www.gswbj.gov.cn/a/2024/04/09/20085.html"
+    ],
+    "note": "按城名和地方治所标注，隋唐两次州郡变更分列，元明之际沿用凉州城名。"
+  },
+  "朝阳": {
+    "window": [342,1945],
+    "spans": [
+      [350,396,"龙城"],
+      [436,580,"营州"],
+      [581,606,"龙城"],
+      [607,617,"柳城"],
+      [618,695,"营州"],
+      [723,741,"营州"],
+      [742,757,"柳城郡"],
+      [758,760,"营州"],
+      [761,915,"柳城"],
+      [916,1040,"霸州"],
+      [1041,1269,"兴中府"],
+      [1270,1371,"兴中州"],
+      [1774,1777,"三座塔厅"],
+      [1778,1903,"朝阳县"],
+      [1904,1912,"朝阳府"],
+      [1913,1945,"朝阳"]
+    ],
+    "sources": [
+      "https://www.cylc.gov.cn/html/LCQZF/202009/0163766962304145.html",
+      "https://www.chaoyang.gov.cn/html/CYSZF/202105/0162104991559956.html",
+      "https://www.cyx.gov.cn/html/CYXZF/202109/0163124017775438.html",
+      "https://www.xzqh.org/html/show/ln/4294.html",
+      "https://epaper.lnd.com.cn/lnrbepaper/pc/con/202010/15/content_88940.html",
+      "https://www.shidianguji.com/book/DSFYJYwGZY/chapter/1m6qtg3zustv7",
+      "https://www.cidianwang.com/lishi/diming/3/18303pk.htm",
+      "https://www.dpm.org.cn/Uploads/File/2022/09/21/u632a799a992db.pdf#page=2"
+    ],
+    "note": "前燕迁都后龙城城址仍存，后燕再迁都于此。以柳城、营州的旧城位置为准。辽初称霸州暂按916年划分，明初废州后暂缺连续城治资料。",
+    "breaks": [
+      [696,722,"营州内迁，复治年份有不同记载，按重新稳定设治的时间恢复标注。"],
+      [1372,1773,"兴中州废，明代诸卫与旧城的对应关系尚不能确定。"]
+    ]
+  },
+  "*114.99,38.52": {
+    "window": [386,396],
+    "spans": []
+  },
+  "张掖": {
+    "window": [401,1945],
+    "spans": [
+      [412,553,"张掖"],
+      [554,606,"甘州"],
+      [607,618,"张掖郡"],
+      [619,741,"甘州"],
+      [742,757,"张掖郡"],
+      [758,1724,"甘州"],
+      [1725,1912,"甘州府"],
+      [1913,1945,"张掖"]
+    ],
+    "sources": [
+      "https://www.zhangye.gov.cn/szb/dzdt/njbz/201509/t20150921_51869_ghb.html",
+      "https://www.zhangye.gov.cn/szb/dzdt/gjzy/202409/t20240930_1298268.html",
+      "https://www.zhangye.gov.cn/szb/dzdt/gjzy/202001/t20200120_374351.html"
+    ],
+    "note": "张掖西凉州改甘州，早期移治时间存疑，图示张掖一带，元明沿用甘州城名。"
+  },
+  "酒泉": {
+    "window": [-121,1945],
+    "spans": [
+      [-121,8,"禄福"],
+      [9,24,"显德"],
+      [25,264,"禄福"],
+      [265,404,"福禄"],
+      [420,438,"福禄"],
+      [439,525,"酒泉"],
+      [526,601,"福禄"],
+      [602,604,"肃州"],
+      [605,617,"福禄"],
+      [618,618,"酒泉"],
+      [619,741,"肃州"],
+      [742,757,"酒泉郡"],
+      [758,1270,"肃州"],
+      [1271,1371,"肃州路"],
+      [1372,1393,"肃州"],
+      [1394,1723,"肃州卫"],
+      [1724,1912,"肃州"],
+      [1913,1945,"酒泉"]
+    ],
+    "sources": [
+      "https://www.gsdfszw.org.cn/gssz_58/dyl_69/jqs_231/201708/P020171123362591662144.pdf#page=92",
+      "https://gsdfszw.org.cn/gssz_58/dyl_69/jqs_231/201708/P020171123362591662144.pdf#page=93",
+      "https://gsdfszw.org.cn/gssz_58/dyl_69/jqs_231/201708/P020171123362591662144.pdf#page=94",
+      "https://gsdfszw.org.cn/gssz_58/dyl_69/jqs_231/201708/P020171123362591662144.pdf#page=1007",
+      "https://gsdfszw.org.cn/gssz_58/dyl_69/jqs_231/201708/P020171123362591662144.pdf#page=692",
+      "https://www.gswbj.gov.cn/a/2022/11/24/15718.html"
+    ],
+    "note": "据《酒泉市志》建置沿革表。唐代析酒泉县后不再以外迁的福禄县标城址。唐末至西夏取肃州城通称，不据此推定州制始终存续。"
+  },
+  "*118.44,36.7": {
+    "window": [400,409],
+    "spans": []
+  },
+  "*108.86,37.99": {
+    "window": [413,426],
+    "spans": []
+  },
+  "*111.85,40.42": {
+    "window": [386,397],
+    "spans": []
+  },
+  "大同": {
+    "window": [398,1945],
+    "spans": [
+      [730,741,"云州"],
+      [742,757,"云中郡"],
+      [758,1043,"云州"],
+      [1210,1287,"大同府"],
+      [1288,1373,"大同路"],
+      [1374,1648,"大同府"],
+      [1649,1651,"大同"],
+      [1652,1911,"大同府"],
+      [1912,1945,"大同"]
+    ],
+    "sources": [
+      "https://www.pingcheng.gov.cn/pcqrmzfz/sqglrkfy/202007/2117d2b35671498eb5d7900024185e0a.shtml",
+      "https://www.dt.gov.cn/dtszf/sqgllssy/202510/fdd071b890bb464c841cd2fb5449fe13.shtml",
+      "https://www.yunzhou.gov.cn/yzqrmzfz/sqglzrhj/202007/219308969a1746d2a965f5fc927b4542.shtml",
+      "https://m.fx361.com/news/2020/0413/8226894.html"
+    ],
+    "note": "平城衰废后所置恒安镇与旧城异址，定襄县旧治又在城西北，故至730年复置前暂不在平城位置标注。",
+    "breaks": [
+      [524,729,"平城衰废，恒安镇、定襄县曾在别处设治，原址暂不标注。"]
+    ]
+  },
+  "*111.15,40.27": {
+    "window": [398,523],
+    "spans": []
+  },
+  "*110.14,41.21": {
+    "window": [450,522],
+    "spans": []
+  },
+  "扬州": {
+    "window": [589,1945],
+    "spans": [
+      [589,617,"江都"],
+      [618,619,"江都郡"],
+      [620,623,"南兖州"],
+      [624,625,"邗州"],
+      [626,741,"扬州"],
+      [742,757,"广陵郡"],
+      [758,919,"扬州"],
+      [920,955,"江都府"],
+      [956,1276,"扬州"],
+      [1277,1356,"扬州路"],
+      [1357,1360,"淮海府"],
+      [1361,1365,"维扬府"],
+      [1366,1911,"扬州府"],
+      [1912,1945,"扬州"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_42683",
+      "https://m.thepaper.cn/baijiahao_7458274",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_42691"
+    ],
+    "note": "唐武德九年（626年）扬州州治移至江都，天宝年间改广陵郡。民国采用通行城名扬州。"
+  },
+  "宁波": {
+    "window": [821,1945],
+    "spans": [
+      [821,1193,"明州"],
+      [1194,1276,"庆元府"],
+      [1277,1366,"庆元路"],
+      [1367,1380,"明州府"],
+      [1381,1911,"宁波府"],
+      [1912,1945,"宁波"]
+    ],
+    "sources": [
+      "https://www.ecsponline.com/yz/B093BB6A31FA0455CA2B1A3FC2A989321000.pdf#page=25",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32168",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32166",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40745",
+      "https://www.clc86.com/regions/330212/",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32169"
+    ],
+    "note": "自821年明州州治迁至三江口起算，早期鄮县故城不接入。民国以宁波为城名，含鄞县县城时期。"
+  },
+  "福州": {
+    "window": [725,1945],
+    "spans": [
+      [725,741,"福州"],
+      [742,757,"长乐郡"],
+      [758,932,"福州"],
+      [933,944,"长乐府"],
+      [945,1275,"福州"],
+      [1276,1276,"福安府"],
+      [1277,1277,"福州"],
+      [1278,1367,"福州路"],
+      [1368,1644,"福州府"],
+      [1645,1645,"福京"],
+      [1646,1911,"福州府"],
+      [1912,1945,"福州"]
+    ],
+    "sources": [
+      "https://www.fuzhou.gov.cn/zgfzzt/zjrc/qhyg/202509/t20250925_5083026.htm"
+    ],
+    "note": "闽亡、宋元交替及民国废府后用通行城名福州。"
+  },
+  "杭州": {
+    "window": [589,1945],
+    "spans": [
+      [589,589,"钱唐县"],
+      [590,606,"杭州"],
+      [607,620,"余杭郡"],
+      [621,741,"杭州"],
+      [742,757,"余杭郡"],
+      [758,1128,"杭州"],
+      [1129,1277,"临安府"],
+      [1278,1365,"杭州路"],
+      [1366,1911,"杭州府"],
+      [1912,1926,"杭县"],
+      [1927,1945,"杭州"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32334",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40078",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40079",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40081",
+      "https://www.xzqh.org/html/show/zj/6264.html"
+    ],
+    "note": "临安府按建炎三年升府起算。都城或行在身份另据原图记录。"
+  },
+  "金华": {
+    "window": [589,1945],
+    "spans": [
+      [589,606,"婺州"],
+      [607,620,"东阳郡"],
+      [621,741,"婺州"],
+      [742,757,"东阳郡"],
+      [758,1275,"婺州"],
+      [1276,1358,"婺州路"],
+      [1359,1359,"宁越府"],
+      [1360,1911,"金华府"],
+      [1912,1945,"金华"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32214",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40706",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32268",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32181",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40727",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40725",
+      "https://minyi.zjzwfw.gov.cn/dczjnewls/upload/attachment/54d9efca9a324c23aca85427221e402b.pdf#page=10",
+      "https://skzx.zjol.com.cn/ch133/system/2023/02/13/034061431.shtml",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32180"
+    ],
+    "note": "至正十八年十二月改宁越府，按公历1359年计。"
+  },
+  "*82.98,41.72": {
+    "window": [658,789],
+    "spans": []
+  },
+  "*89.22,44.08": {
+    "window": [702,763],
+    "spans": []
+  },
+  "*84.18,41.78": {
+    "window": [-60,8],
+    "spans": []
+  },
+  "拉萨": {
+    "window": [633,1945],
+    "spans": [
+      [843,1643,"拉萨"],
+      [1759,1945,"拉萨"]
+    ],
+    "sources": [
+      "https://www.xzqh.org/html/show/xz/20218.html"
+    ],
+    "note": "逻些、惹萨等有多种译写，吐蕃以后用通行城名拉萨。"
+  },
+  "大理": {
+    "window": [739,1945],
+    "spans": [
+      [1253,1269,"羊苴咩城",100.15,25.69],
+      [1270,1381,"大理路",100.15,25.69],
+      [1382,1912,"大理府",100.15,25.69],
+      [1913,1945,"大理县",100.15,25.69]
+    ],
+    "sources": [
+      "https://zh.wikisource.org/zh-hans/%E5%85%83%E5%8F%B2_%28%E7%B6%AD%E5%9F%BA%E6%96%87%E5%BA%AB%E9%BB%9E%E6%A0%A1%E6%9C%AC%29/%E5%8D%B7061",
+      "https://www.ynrd.gov.cn/html/2025/gedirenda_0731/4034364.html",
+      "https://www.xzqh.org/html/show/yn/19537.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_197539"
+    ],
+    "note": "《元史》载羊苴咩城即元大理路治。明清大理府及民国大理县取大理古城一带，不取南诏早期太和城或今下关。"
+  },
+  "温州": {
+    "window": [323,1945],
+    "spans": [
+      [323,588,"永嘉郡"],
+      [589,620,"永嘉"],
+      [621,621,"嘉州"],
+      [622,626,"东嘉州"],
+      [627,674,"永嘉"],
+      [675,741,"温州"],
+      [742,757,"永嘉郡"],
+      [758,1264,"温州"],
+      [1265,1275,"瑞安府"],
+      [1276,1367,"温州路"],
+      [1368,1911,"温州府"],
+      [1912,1945,"温州"]
+    ],
+    "sources": [
+      "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web1825/site/attach/0/f8af24c621ea48eda291d570b8349788.pdf#page=8",
+      "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web2634/site/attach/0/643ec10b2a0940059e896e0aa2f48a45.pdf#page=66",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_40701",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_32234"
+    ],
+    "note": "按《温州年鉴》自瓯江南岸建郡城起，唐置温州取上元二年。南宋瑞安府治永嘉，在今温州鹿城。民国用城名。"
+  },
+  "泉州": {
+    "window": [909,1945],
+    "spans": [
+      [909,948,"泉州"],
+      [949,963,"清源军"],
+      [964,977,"平海军"],
+      [978,1277,"泉州"],
+      [1278,1368,"泉州路"],
+      [1369,1911,"泉州府"],
+      [1912,1945,"泉州"]
+    ],
+    "sources": [
+      "https://www.quanzhou.gov.cn/zfb/zjqz/jzyg/200808/t20080827_91181.htm"
+    ],
+    "note": "1298年一度改泉宁府，旋复泉州路。民国用城名泉州，彼时为晋江县治。"
+  },
+  "*114.57,38.14": {
+    "window": [1048,1945],
+    "spans": [
+      [1127,1233,"真定府"],
+      [1234,1367,"真定"],
+      [1368,1722,"真定府"],
+      [1723,1912,"正定府"],
+      [1913,1945,"正定"]
+    ],
+    "sources": [
+      "https://www.luancheng.gov.cn/columns/3d154206-7df3-4e31-9cb2-2c9a56f767eb/201703/18/0456049c-ad45-48cc-9844-aff96c71576d.html",
+      "https://www.luancheng.gov.cn/columns/3d154206-7df3-4e31-9cb2-2c9a56f767eb/201703/18/8084655d-954f-4dcb-8c7f-7a5dac0e13ce.html"
+    ],
+    "note": "元代取城名，清雍正元年避讳改正定。"
+  },
+  "*119.36,43.96": {
+    "window": [918,1119],
+    "spans": []
+  },
+  "*119.29,41.57": {
+    "window": [1007,1214],
+    "spans": [
+      [1122,1152,"中京大定府",null,null,"重镇","金"]
+    ],
+    "sources": [
+      "https://www.shidianguji.com/book/LS0022/chapter/LS0022_62"
+    ],
+    "note": "金初沿用辽中京名，贞元元年改北京。"
+  },
+  "银川": {
+    "window": [678,1945],
+    "spans": [
+      [678,1019,"怀远"],
+      [1020,1037,"兴州"],
+      [1227,1287,"中兴"],
+      [1288,1369,"宁夏府路"],
+      [1370,1724,"宁夏城"],
+      [1725,1912,"宁夏府"],
+      [1913,1943,"宁夏城"],
+      [1944,1945,"银川"]
+    ],
+    "sources": [
+      "https://www.xzqh.org/html/show/nx/20673.html",
+      "https://www.hxsbs.com/szb/att/202311/20/e0359eee-7bd0-4580-91d5-ed6e31624be8.pdf#page=1",
+      "https://nx.jcy.gov.cn/dwky/djjcfc/201805/t20180504_633523.html",
+      "https://fgw.wuhai.gov.cn/eportal/ui?pageId=2604",
+      "https://www.39017.com/diming/88513ggpg/",
+      "https://www.guoxuedashi.com/diming/8201tyen/",
+      "https://zh.wikipedia.org/wiki/%E5%AE%81%E5%A4%8F%E5%BA%9C"
+    ],
+    "note": "以678年水患后西迁的怀远新城为起点。中兴、宁夏城取城名，不把府治套用于卫所期间。银川取1944年定名，非指正式设市年份。"
+  },
+  "昆明": {
+    "window": [937,1945],
+    "spans": [
+      [937,1275,"鄯阐"],
+      [1276,1380,"中庆路"],
+      [1381,1643,"云南府"],
+      [1644,1681,"昆明"],
+      [1682,1911,"云南府"],
+      [1912,1945,"昆明"]
+    ],
+    "sources": [
+      "https://www.xzqh.org/html/show/yn/18875.html",
+      "https://mzzj.yn.gov.cn/html/2002/yunnanlishiminzurenwu_0101/8378.html"
+    ],
+    "note": "大理国末至蒙古军管时期用鄯阐地名，明清之际用同城昆明县名。"
+  },
+  "*126.96,45.52": {
+    "window": [1115,1152],
+    "spans": []
+  },
+  "*114.36,33.01": {
+    "window": [1233,1233],
+    "spans": []
+  },
+  "济南": {
+    "window": [-153,1945],
+    "spans": [
+      [-153,1115,"历城"],
+      [1116,1264,"济南府"],
+      [1265,1366,"济南路"],
+      [1367,1911,"济南府"],
+      [1912,1945,"济南"]
+    ],
+    "sources": [
+      "https://www.jnzx.gov.cn/folder325/folder329/folder336/2017-10-27/78606.html",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_45022",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_86003"
+    ],
+    "note": "汉以来以历城县城标示，按府、路沿革转换。"
+  },
+  "*110.6,20.91": {
+    "window": [1278,1278],
+    "spans": []
+  },
+  "*102.84,47.2": {
+    "window": [1235,1259],
+    "spans": []
+  },
+  "*116.19,42.36": {
+    "window": [1260,1357],
+    "spans": [
+      [1264,1270,"上都",null,null,"重镇","大蒙古国"]
+    ],
+    "sources": [
+      "https://mw.hebei.gov.cn/system/2024/04/17/030285009.shtml"
+    ],
+    "note": "忽必烈以开平为上都。国号变更不截断城名。"
+  },
+  "*124.85,41.71": {
+    "window": [1616,1620],
+    "spans": []
+  },
+  "沈阳": {
+    "window": [1296,1945],
+    "spans": [
+      [1296,1624,"沈阳"],
+      [1912,1928,"奉天"],
+      [1929,1930,"沈阳"],
+      [1931,1931,"奉天"],
+      [1945,1945,"沈阳"]
+    ],
+    "sources": [
+      "https://culture.people.com.cn/n/2014/0114/c172318-24116278.html",
+      "https://www.xzqh.org/html/show/ln/4054.html"
+    ],
+    "note": "元置沈阳路后取城名，近代按奉天与沈阳改称分段，1931至1944年为日占时期称呼。"
+  },
+  "乌鲁木齐": {
+    "window": [1763,1945],
+    "spans": [
+      [1912,1945,"迪化"]
+    ],
+    "sources": [
+      "https://www.wlmq.gov.cn/wlmqs/c119360/201901/0d8a99a82faf4b5fb2805f8df57e5a83.shtml",
+      "https://www.xjaa.gov.cn/content/21/814.html",
+      "https://zh.wikipedia.org/wiki/%E4%B9%8C%E9%B2%81%E6%9C%A8%E9%BD%90%E5%B8%82"
+    ],
+    "note": "民国沿用迪化城名，1945年设市。与清代巩宁城分开。"
+  },
+  "*120.2,23": {
+    "window": [1684,1894],
+    "spans": []
+  },
+  "台北": {
+    "window": [1879,1945],
+    "spans": [
+      [1879,1894,"台北府"],
+      [1895,1945,"台北"]
+    ],
+    "sources": [
+      "https://www.chr.gov.taipei/News_Content.aspx?n=E0A330A4F72C3F6E&s=23B6C9A49E1B446D&sms=55DE0F8A9A06FCE5",
+      "https://www-ws.gov.taipei/001/Upload/430/relfile/41653/7561488/2b3aef22-8f70-4781-92d1-7e29e1afde93.pdf#page=342",
+      "https://www.gov.taipei/cp.aspx?n=14D2637CBC4AAEC2"
+    ],
+    "note": "府治按1879年开府起列，既有艋舺、大稻埕不作府城前身接续。"
+  },
+  "*80.91,43.93": {
+    "window": [1763,1863],
+    "spans": []
+  },
+  "*80.91,43.98": {
+    "window": [1882,1911],
+    "spans": [
+      [1882,1893,"惠远城"]
+    ],
+    "sources": [
+      "https://www.xjyl.gov.cn/xjylz/c112411/202609/b22b8600c0fc40ad9c80a55dec7a31e0.shtml"
+    ],
+    "note": "1882年营建的新城，坐标有别于旧城。"
+  },
+  "上海": {
+    "window": [1292,1945],
+    "spans": [
+      [1292,1911,"上海县"],
+      [1912,1945,"上海"]
+    ],
+    "sources": [
+      "https://www.shanghai.gov.cn/shanghai/newshanghai/shgl2023.pdf#page=6",
+      "https://english.shanghai.gov.cn/en-Overview/20231209/05cfb15755fe4cea80a0d3a1d69512e2.html"
+    ],
+    "note": "从上海县正式建置起算。民国采用上海城名，未将华亭县治移接至上海老城。"
+  },
+  "天津": {
+    "window": [1316,1945],
+    "spans": [
+      [1316,1403,"海津镇"],
+      [1404,1724,"天津卫"],
+      [1725,1730,"天津州"],
+      [1731,1911,"天津府"],
+      [1912,1945,"天津"]
+    ],
+    "sources": [
+      "https://www.tj.gov.cn/sq/tjgk/tjls/lsyg/",
+      "https://g-city.sass.org.cn/_upload/article/files/f2/67/37acd951484c8581abad94fb636e/72efd993-acf8-43d1-8db6-fece4631a132.pdf#page=2",
+      "https://www.tjupress.com.cn/attachments/old/MyPDF/ec9831ef-c89a-4800-a1f5-259330d32ca9.PDF#page=3"
+    ],
+    "note": "从元延祐三年海津镇起列。民国取通行城名，设县、设市与租界范围另计。"
+  },
+  "肇庆": {
+    "window": [622,1945],
+    "spans": [
+      [622,741,"端州"],
+      [742,757,"高要郡"],
+      [758,1099,"端州"],
+      [1100,1112,"兴庆军"],
+      [1113,1117,"兴庆府"],
+      [1118,1279,"肇庆府"],
+      [1280,1367,"肇庆路"],
+      [1368,1911,"肇庆府"],
+      [1912,1945,"高要"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_34068",
+      "https://gdxk.southcn.com/attachment/0/35/35585/1223606.pdf#page=62",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_42339",
+      "https://www.xzqh.org/html/show/gd/16022.html"
+    ],
+    "note": "依《肇庆年鉴》记兴庆军、兴庆府。民国高要县治在今端州，不套用今高要区驻地。"
+  },
+  "*105.49,25.11": {
+    "window": [1652,1655],
+    "spans": []
+  },
+  "*120.16,23": {
+    "window": [1662,1682],
+    "spans": []
+  },
+  "安庆": {
+    "window": [1260,1945],
+    "spans": [
+      [1260,1276,"安庆府"],
+      [1277,1360,"安庆路"],
+      [1361,1361,"宁江府"],
+      [1362,1911,"安庆府"],
+      [1912,1945,"安庆"]
+    ],
+    "sources": [
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_43003",
+      "https://tgaz.fudan.edu.cn/tgaz/placename/hvd_43008",
+      "https://tzcjj.anqing.gov.cn/zspt/2003708301.html"
+    ],
+    "note": "安庆府早期数度迁治，自景定元年重筑宜城、怀宁迁入府城起连续标注。民国使用城名。"
+  },
+  "长春": {
+    "window": [1825,1945],
+    "spans": [
+      [1825,1888,"长春厅"],
+      [1889,1912,"长春府"],
+      [1913,1931,"长春县"],
+      [1932,1944,"新京"],
+      [1945,1945,"长春"]
+    ],
+    "sources": [
+      "https://dfz.jl.gov.cn/zsjl/201104/t20110413_5216374.html",
+      "https://dfz.jl.gov.cn/zsjl/201605/t20160508_5216542.html",
+      "https://xzqh.org/html/show/jl/4587.html",
+      "https://dfz.jl.gov.cn/jgdg/201701/t20170106_5218987.html",
+      "https://meta.librarydata.cn/metainfo?metaID=070120020220000574"
+    ],
+    "note": "从1825年长春厅迁宽城子起列。此前厅治新立城另址。1945年按年末恢复的城名列示。"
+  },
+  "*126.19,41.12": {
+    "window": [9,426],
+    "spans": []
+  },
+  "*125.75,39.03": {
+    "window": [427,1896],
+    "spans": [
+      [668,675,"平壤",null,null,"治所","唐"],
+      [918,1268,"平壤",null,null,"城邑","高丽"],
+      [1269,1269,"平壤",null,null,"城邑","大蒙古国"],
+      [1270,1270,"东宁府",null,null,"治所","大蒙古国"],
+      [1271,1289,"东宁府",null,null,"治所","元"],
+      [1290,1391,"平壤",null,null,"城邑","高丽"]
+    ],
+    "sources": [
+      "https://dfz.jl.gov.cn/zsjl/201709/t20170904_5216397.html",
+      "https://db.history.go.kr/goryeo/level.do?levelId=kr_058r_0010_0040_0020_0010",
+      "https://db.history.go.kr/goryeo/level.do?levelId=kr_001r_0020_0040_0060&types=r",
+      "https://encykorea.aks.ac.kr/Article/E0016332"
+    ],
+    "note": "唐迁安东都护府后，至高丽太祖招民重建前留空。西京沿用地名平壤，东宁府另列。",
+    "breaks": [
+      [676,917,"安东都护府迁走后，至高丽重建前缺少持续设治的证据。"]
+    ]
+  },
+  "*127.11,37.53": {
+    "window": [25,474],
+    "spans": []
+  },
+  "*127.13,36.46": {
+    "window": [475,537],
+    "spans": []
+  },
+  "*126.92,36.28": {
+    "window": [538,659],
+    "spans": []
+  },
+  "*129.22,35.83": {
+    "window": [9,935],
+    "spans": []
+  },
+  "*126.56,37.97": {
+    "window": [936,1387],
+    "spans": [
+      [1232,1269,"开京",null,null,"城邑","高丽"],
+      [1279,1350,"开京",null,null,"都城","高丽"]
+    ],
+    "sources": [
+      "https://encykorea.aks.ac.kr/Article/E0071052"
+    ],
+    "note": "高丽迁都江都时仅保留开京城名，1270年还都。"
+  },
+  "*126.49,37.75": {
+    "window": [1232,1269],
+    "spans": []
+  },
+  "*126.98,37.57": {
+    "window": [1394,1896],
+    "spans": []
+  },
+  "*129.17,44.12": {
+    "window": [755,924],
+    "spans": [
+      [785,793,"上京龙泉府",null,null,"城邑","渤海"]
+    ],
+    "sources": [
+      "https://dfz.jl.gov.cn/ybjl/201106/t20110607_5217092.html"
+    ],
+    "note": "渤海迁东京期间保留城址，794年复都上京。"
+  },
+  "*105.91,20.28": {
+    "window": [979,1009],
+    "spans": []
+  },
+  "*105.84,21.04": {
+    "window": [1010,1396],
+    "spans": [
+      [1368,1396,"升龙",null,null,"都城","大越（安南）"]
+    ],
+    "sources": [
+      "https://vietnam.vnanet.vn/chinese/long-form/%E5%8D%87%E9%BE%99%E7%9A%87%E5%9F%8E%E6%8F%AD%E7%A7%98-305977.html",
+      "https://special.nhandan.vn/hoang-thanh-Thang-Long-cn/index.html"
+    ],
+    "note": "沿用原都城条目的起止年，补足跨图幅的陈朝后期。"
+  },
+  "*89.53,42.85": {
+    "window": [960,1126],
+    "spans": [
+      [979,1037,"高昌",null,null,"都城","高昌回鹘"]
+    ],
+    "sources": [
+      "https://iidos.cn/SilkRoadHeritage/info.aspx?itemid=8941&lcid=19",
+      "https://gcq.tlf.gov.cn/gcq/c124143/202606/688013deddb84feabfddb29ccec71782.shtml"
+    ],
+    "note": "高昌回鹘时期的国都，跨越合并图幅。"
+  },
+  "喀什": {
+    "window": [675,1945],
+    "spans": [
+      [675,959,"疏勒"],
+      [1127,1270,"喀什噶尔"],
+      [1271,1367,"可失哈耳"],
+      [1368,1643,"哈实哈儿"],
+      [1644,1928,"喀什噶尔"],
+      [1929,1945,"喀什"]
+    ],
+    "sources": [
+      "https://www.cass.cn/xueshuchengguo/xscg_lsyjy/202602/t20260213_5973595.shtml",
+      "https://cssn.cn/kgxc/kgxc_kgsb/202207/t20220728_5431113.shtml",
+      "https://www.xzqh.org/html/show/xj/21334.html",
+      "https://www.xinjiang.gov.cn/xinjiang/dzdt/202402/eae32bb3fbdc479d88340b9de9d090ae.shtml",
+      "https://lwtj.shzu.edu.cn/openfile?dbid=72&flag=free&objid=50_51_52_57_53#page=16",
+      "https://www.kstq.gov.cn/kashi/lyjd/201302/2bb8eff29b494b5f9f4bd9eedad21a52.shtml",
+      "https://www.xjks.gov.cn/kss/c107489/cyks.shtml"
+    ],
+    "note": "唐宋疏勒城依考古调查定位于今喀什城区一带，汉代城址存疑，暂不回推。元明清按典籍分期选用不同译名，非当地同期改名或易主。仅示老城片区，不以清代新筑汉城替代。"
+  },
+  "*106.92,47.92": {
+    "window": [1924,1945],
+    "spans": []
+  }
+}

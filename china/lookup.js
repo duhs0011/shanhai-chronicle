@@ -34,9 +34,11 @@ function initMobileLookup() {
   };
   function cityRow(city) {
     const row = create('button', 'lookup-row', city.fullName);
-    if (city.province !== city.fullName) row.append(create('small', '', city.province));
+    const detail = citySearchDetail(city,input.value);
+    if (detail) row.append(create('small', '', detail));
     row.onclick = () => {
       dialog.close();
+      revealHistoricMatch(city,input.value);
       showModernCities(true);
       Object.assign(view, {lon:city.lon, lat:city.lat});
       selectModernCity(city);

@@ -131,8 +131,14 @@ const lastYear = ranges.at(-1).to;
 updated = updated.replace(/id="year-slider" type="range" min="0"(?: max="\d+" value="\d+")?/,
   'id="year-slider" type="range" min="0" max="'+(lastYear-firstYear-1)+'" value="'+(year-firstYear-(year>0?1:0))+'"');
 updated = updated.replace(/id="event-total">[\d,]*</, 'id="event-total">'+entries.length.toLocaleString('en-US')+'<');
+// Keep references and audit notes in the repository, off the initial render path.
+const catalog = Object.entries(JSON.parse(read('../tools/historic-places.json')));
+const placePeriods = Object.fromEntries(catalog.filter(([,c]) => c.spans.length).map(([id,c]) => [id,c.spans]));
+const placeBreaks = Object.fromEntries(catalog.filter(([,c]) => c.breaks).map(([id,c]) => [id,c.breaks]));
 const bundle = read('map-tools.js').replace(/(\/\/ generate tools)[\s\S]*?(\/\/ end tools)/,(_,start,end) =>
   start+'\n'+sources(['modern-cities.js','city-control-early.js','city-control-late.js','heritage-menu.js','share-view.js'])+'\n'+end)
+  .replace(/(\/\/ generate place periods)[\s\S]*?(\/\/ end place periods)/,(_,start,end) =>
+    start+'\n'+constant('historicPeriods',placePeriods)+'\n'+constant('historicBreaks',placeBreaks)+'\n'+end)
   .replace(/atlas-data\/city-history\.json(?:\?v=[a-f0-9]+)?/g, () => 'atlas-data/city-history.json?v='+hash('atlas-data/city-history.json'));
 const bundleHash = createHash('sha256').update(bundle).digest('hex').slice(0,16);
 updated = updated.replace(/'map-tools\.js(?:\?v=[a-f0-9]+)?'/g, "'map-tools.js?v="+bundleHash+"'");

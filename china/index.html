@@ -2068,22 +2068,24 @@ function drawModernCities(claim, boxes, wide) {
 function selectedCityMarker(claim,boxes) {
   const city = state.selectedCity;
   if (!city) return;
-  const [x,y] = project(city.lon,city.lat);
+  const historic = state.showHistoricalCities && state.historicalCities.find(p => p.linkedCity === city);
+  const point = historic || city;
+  const [x,y] = project(point.lon,point.lat);
   if (x < 9 || y < 9 || x > view.width - 9 || y > view.height - 9 || overlaps(boxes,x-8,y-8,16,16)) return;
   const font = '650 12px -apple-system, "PingFang SC", sans-serif';
   ctx.font = font;
-  const width = Math.ceil(ctx.measureText(city.name).width) + 14;
+  const width = Math.ceil(ctx.measureText(point.name).width) + 14;
   const height = 22;
   const offset = 11;
   const positions = [[x+offset,y-11],[x-offset-width,y-11],[x-width/2,y+offset],[x-width/2,y-offset-height]];
   const position = positions.find(([left,top]) => claim(left,top,width,height));
   boxes.push({x:x-8,y:y-8,width:16,height:16});
   const label = position && {left:position[0],top:position[1],width,height};
-  return {x,y,city,radius:8,label,font};
+  return {x,y,city,radius:8,label,font,displayName:point.name};
 }
 
 function drawSelectedCity(mark) {
-  const {x,y,label,city,font} = mark;
+  const {x,y,label,displayName,font} = mark;
   const accent = '#205f55';
   ctx.beginPath();
   ctx.arc(x,y,6.5,0,Math.PI*2);
@@ -2101,7 +2103,7 @@ function drawSelectedCity(mark) {
   ctx.font = font;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fffdf4';
-  ctx.fillText(city.name,label.left + 7,label.top + 11);
+  ctx.fillText(displayName,label.left + 7,label.top + 11);
   modernCityMarkers.push(mark);
 }
 
@@ -2186,16 +2188,26 @@ function drawLabels() {
   const historicalMarkers = state.showHistoricalCities ? visibleHistoricalMarkers().filter(({x,y,radius}) =>
     !overlaps(boxes,x-radius,y-radius,2*radius,2*radius) &&
     !buildingMarkers.some(b => Math.hypot(b.x - x,b.y - y) < b.radius + radius)) : [];
-  for (const {x,y,radius} of [...historicalMarkers, ...buildingMarkers]) {
-    boxes.push({x:x-radius,y:y-radius,width:2*radius,height:2*radius});
+  // On a crowded overview a newly added town must not crowd out the
+  // capital's name. Only install hit targets for markers we actually draw.
+  const seats = historicalMarkers.filter(m => isCapital(m.city));
+  const towns = historicalMarkers.filter(m => !isCapital(m.city));
+  function reservePoints(markers) {
+    for (const {x,y,radius} of markers) {
+      boxes.push({x:x-radius,y:y-radius,width:2*radius,height:2*radius});
+    }
   }
+  reservePoints(seats);
+  reservePoints(buildingMarkers);
   modernCityMarkers.length = 0;
   historicalCityMarkers.length = 0;
   heritage?.draw(buildingMarkers, claim, wide);
   if (!prioritizeStates && view.zoom < 3) drawPolityLabels(claim,wide,window.chronicle?.labelAnchor);
-
-  if (historicalMarkers.length) drawHistoricalCities(historicalMarkers,claim,wide);
-  historicalCityMarkers.push(...historicalMarkers);
+  if (seats.length) drawHistoricalCities(seats,claim,wide);
+  const availableTowns = towns.filter(({x,y,radius}) => !overlaps(boxes,x-radius,y-radius,2*radius,2*radius));
+  reservePoints(availableTowns);
+  if (availableTowns.length) drawHistoricalCities(availableTowns,claim,wide);
+  historicalCityMarkers.push(...seats,...availableTowns);
   if (state.showCities || state.cityControlMarkers.length) drawModernCities(claim,boxes,wide);
   if (view.zoom >= 3) drawPolityLabels(claim,wide,window.chronicle?.labelAnchor);
   if (selected) drawSelectedCity(selected);
@@ -2454,14 +2466,32 @@ performance.mark?.('atlas-first-map');
 // city-search.js
 'use strict';
 
+function citySearchDetail(city,query) {
+  const q = query.normalize('NFKC').trim();
+  const names = q && typeof historicSearchNames === 'function' ? historicSearchNames().get(city) : null;
+  if (names?.some(name => name.includes(q))) return names[0];
+  return city.province !== city.fullName ? city.province : '';
+}
+function revealHistoricMatch(city,query) {
+  // Only an explicit historical-name match should change the layer preference.
+  if (typeof historicSearchNames !== 'function' || state.showHistoricalCities) return;
+  const q = query.normalize('NFKC').trim();
+  if (q && q!==city.name && q!==city.fullName && historicSearchNames().get(city)?.includes(q)) {
+    $('historical-city-toggle').click();
+  }
+}
 function searchModernCities(records, query) {
   const terms = query.normalize('NFKC').trim().split(/\s+/).filter(Boolean);
   const exact = terms.join('');
+  const historical = exact && typeof historicSearchNames === 'function' ? historicSearchNames() : new Map();
   return records.map(city => {
     if (!exact) return {city, rank: 0};
     const province = city.province.replace(/(?:壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区|省)$/, '');
     const labels = [city.fullName, province + city.fullName, city.province + city.fullName];
     if (city.name === exact || labels.includes(exact)) return {city, rank: 0};
+    const aliases = historical.get(city) ?? [];
+    if (aliases.includes(exact)) return {city, rank: 0.5};
+    labels.push(...aliases);
     if (city.name.startsWith(exact)) return {city, rank: 1};
     return {city, rank: terms.every(term => labels.some(label => label.includes(term))) ? 2 : Infinity};
   }).filter(result => Number.isFinite(result.rank))
@@ -2495,6 +2525,7 @@ function createCitySearch(onSelect) {
 
   function choose(city) {
     dialog.close();
+    revealHistoricMatch(city,input.value);
     onSelect(city);
   }
 
@@ -2505,7 +2536,8 @@ function createCitySearch(onSelect) {
       const row = create('li');
       const button = create('button','',city.fullName);
       button.type = 'button';
-      if (city.province !== city.fullName) button.append(create('small','',city.province));
+      const detail = citySearchDetail(city,input.value);
+      if (detail) button.append(create('small','',detail));
       button.addEventListener('click',() => choose(city));
       row.append(button);
       return row;
@@ -3121,7 +3153,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=5da268d43bd2937b';
+const toolsURL = 'map-tools.js?v=2663bd0e64a210a3';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';
@@ -4142,7 +4174,7 @@ scheduleMap();
   </div>
   <p>覆盖公元前 403 年至公元 1945 年。每张地图对应一段年份，同一图幅内的年份共用一套边界。边界及控制范围经过概化，交界与转折年份的查询仅供概览。</p>
   <p>圆点按现代城市坐标定位。放大地图会显示更多城市。留白表示此图幅未标示归属。浅色表示周边政权或区域，虚线用于区分都护府等辖区。</p>
-  <p>「历史城市」标示选定的首都、行在、地方治所和名城，采用当时名称及约略位置。放大地图会显示更多治所和重镇。城市随所选年份更新，点选政权图例可聚焦该政权的城市。迁都年份通常采用迁入后的都城，频繁迁移时期只标注部分地点。</p>
+  <p>「历史城市」标示选定的首都、行在、地方治所和名城，采用当时名称及约略位置。放大地图会显示更多治所和重镇。城名和都城身份分别按年份更新。可用当年的城名搜索关联的现代城市，查看改名和归属沿革。点选政权图例可聚焦该政权的城市。迁都年份通常采用迁入后的都城。城址迁移、毁弃或存续情况不明的时段会留空。</p>
   <p>选中城市后，可点城市名称查看古今地名与归属沿革。打开「只看本城」，前后按钮和播放会跳到本城归属说明发生变化的年份。个别年份根据城市记录校正，按年末说明，可能与覆盖多个年份的区域色块不同。其余归属由城区参考点所在图幅推断，不代表全市辖域。点「同期对照」可比较同年的政权和都城。跨年图幅中与该年纪年不符的区域会淡化，未核实的城市归属标为待考。</p>
   <p>「国保文物」可选择要显示的类别，可查前八批全国重点文物保护单位及第八批合并项目。实心图钉对应有出处的参考点位，空心圆是省区索引，数字统计当前地图年份的名录记录。名录保留原有年代，地区索引从最早所列时期的末年起计。已核验的营建、大修及毁损可在沿革中查阅。</p>
   <p>民国时期的色块示意主要势力范围。彩色圆点补充部分城市的年末控制或驻军情况。抗战占领区及根据地仅标示部分城市，1945 年采用抗战胜利后的年末视角。</p>
@@ -4320,9 +4352,11 @@ function initMobileLookup() {
   };
   function cityRow(city) {
     const row = create('button', 'lookup-row', city.fullName);
-    if (city.province !== city.fullName) row.append(create('small', '', city.province));
+    const detail = citySearchDetail(city,input.value);
+    if (detail) row.append(create('small', '', detail));
     row.onclick = () => {
       dialog.close();
+      revealHistoricMatch(city,input.value);
       showModernCities(true);
       Object.assign(view, {lon:city.lon, lat:city.lat});
       selectModernCity(city);

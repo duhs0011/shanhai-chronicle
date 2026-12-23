@@ -1,13 +1,31 @@
 'use strict';
 
+function citySearchDetail(city,query) {
+  const q = query.normalize('NFKC').trim();
+  const names = q && typeof historicSearchNames === 'function' ? historicSearchNames().get(city) : null;
+  if (names?.some(name => name.includes(q))) return names[0];
+  return city.province !== city.fullName ? city.province : '';
+}
+function revealHistoricMatch(city,query) {
+  // Only an explicit historical-name match should change the layer preference.
+  if (typeof historicSearchNames !== 'function' || state.showHistoricalCities) return;
+  const q = query.normalize('NFKC').trim();
+  if (q && q!==city.name && q!==city.fullName && historicSearchNames().get(city)?.includes(q)) {
+    $('historical-city-toggle').click();
+  }
+}
 function searchModernCities(records, query) {
   const terms = query.normalize('NFKC').trim().split(/\s+/).filter(Boolean);
   const exact = terms.join('');
+  const historical = exact && typeof historicSearchNames === 'function' ? historicSearchNames() : new Map();
   return records.map(city => {
     if (!exact) return {city, rank: 0};
     const province = city.province.replace(/(?:壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区|省)$/, '');
     const labels = [city.fullName, province + city.fullName, city.province + city.fullName];
     if (city.name === exact || labels.includes(exact)) return {city, rank: 0};
+    const aliases = historical.get(city) ?? [];
+    if (aliases.includes(exact)) return {city, rank: 0.5};
+    labels.push(...aliases);
     if (city.name.startsWith(exact)) return {city, rank: 1};
     return {city, rank: terms.every(term => labels.some(label => label.includes(term))) ? 2 : Infinity};
   }).filter(result => Number.isFinite(result.rank))
@@ -41,6 +59,7 @@ function createCitySearch(onSelect) {
 
   function choose(city) {
     dialog.close();
+    revealHistoricMatch(city,input.value);
     onSelect(city);
   }
 
@@ -51,7 +70,8 @@ function createCitySearch(onSelect) {
       const row = create('li');
       const button = create('button','',city.fullName);
       button.type = 'button';
-      if (city.province !== city.fullName) button.append(create('small','',city.province));
+      const detail = citySearchDetail(city,input.value);
+      if (detail) button.append(create('small','',detail));
       button.addEventListener('click',() => choose(city));
       row.append(button);
       return row;

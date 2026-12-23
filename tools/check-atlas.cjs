@@ -109,3 +109,92 @@ const filename = 'atlas-data/city-history.json';
 const output = JSON.stringify(history)+'\n';
 if (process.argv.includes('--write')) fs.writeFileSync(path.join(dir,filename),output);
 else assert(read(filename).trim()===output.trim(),'Regenerate city history with node tools/check-atlas.cjs --write');
+// Validate the actual marker resolver against independently bounded windows.
+// Stationary seats and moving cities retain their original geographic points.
+// A gap must have an explicit reason. Never fill an interval by interpolation.
+const catalog = JSON.parse(read('../tools/historic-places.json'));
+const source = read('map-tools.js');
+const state = {};
+const places = runInNewContext([
+  part('const historicalCitiesByPolity','function refreshHistoricalCities()',source),
+  part('function regimeAt(','function independentControlAt(',source),
+  part('function matchModernCity(','function showModernCities(',source),
+  'const availableCities = () => cities;',
+  'linkCityRecords();',
+  '({currentHistoricPlaces,historicSites,historicEntry,placeFor,historicSearchNames,isCapital})',
+].join('\n'),{...api,state});
+const {historicSites:sites} = places;
+assert.deepEqual([...sites.keys()].sort(),Object.keys(catalog).sort(),'City index changed');
+for (const [key,{window:[from,to],spans,breaks=[],sources}] of Object.entries(catalog)) {
+  assert(from && to && from<=to && from>=-403 && to<=1945,key);
+  if (spans.length) assert(sources?.length && sources.every(s => s.startsWith('https://') || s.startsWith('http://')),key);
+  for (const list of [spans,breaks]) {
+    let previous = from-1;
+    for (const [a,b,name,lon,lat] of list) {
+      assert(Number.isInteger(a) && Number.isInteger(b) && a && b && a>previous && b>=a && b<=to && name,key+' '+a);
+      assert((lon==null && lat==null) || (lon>=60 && lon<=150 && lat>=10 && lat<=60),key+' '+name);
+      previous=b;
+    }
+  }
+}
+let cityYears=0;
+const errors = new Set(), points = new Map();
+for (const r of ranges) {
+  state.activeFeatures = api.layerFor(r);
+  for(let year=r.from;year<=r.to;year++) {
+    if (!year) continue;
+    state.year=year;
+    const visible=places.currentHistoricPlaces();
+    const seen = new Set();
+    for (const place of visible) {
+      const key=place.linkedCity?.name ?? '*'+place.lon+','+place.lat;
+      assert(!seen.has(key) && sites.has(key),key+' '+year);
+      assert(place.polity && place.kind && place.name && place.from<=year && place.to>=year,key);
+      assert(Number.isFinite(place.lon) && Number.isFinite(place.lat),key);
+      seen.add(key);
+      cityYears++;
+      points.set(key+'@'+year,place);
+    }
+    for (const [key,site] of sites) {
+      const {window:[first,last],breaks=[]}=catalog[key];
+      const expected=year>=first && year<=last && !breaks.some(([a,b])=>a<=year && year<=b);
+      if (expected!==seen.has(key)) errors.add(key+' '+year+' coverage '+expected);
+      if (site.city) {
+        const mark=points.get(key+'@'+year);
+        const name=places.historicEntry(site,year)?.name;
+        if (mark?.name!==name) errors.add(key+' '+year+' '+name+' vs '+mark?.name);
+      }
+    }
+  }
+}
+assert.equal(errors.size,0,[...errors].slice(0,20).join(', '));
+console.log({sites:sites.size,cityYears,documentedBreaks:Object.values(catalog).flatMap(c=>c.breaks??[]).length});
+// Transitions include calendar-year renames with no change of ruler, a new
+// dynasty with no rename, and a change of site with an unchanged name.
+for (const [key,year,name,polity,lon] of [
+  ['苏州',690,'苏州','武周'],['苏州',906,'苏州','两浙（钱镠）'],['苏州',907,'苏州','吴越'],
+  ['苏州',1112,'苏州','北宋'],['苏州',1113,'平江府','北宋'],['苏州',1126,'平江府','北宋'],
+  ['苏州',1127,'平江府','南宋'],['苏州',1275,'平江府','南宋'],['苏州',1276,'平江路','元'],
+  ['苏州',1356,'隆平府','周（张士诚）'],['苏州',1357,'平江路','张士诚（奉元）'],
+  ['杭州',1128,'杭州'],['杭州',1129,'临安府'],['南京',1128,'江宁府'],['南京',1129,'建康府'],
+  ['绍兴',1130,'越州'],['绍兴',1131,'绍兴府'],['扬州',742,'广陵郡'],['镇江',1113,'镇江府'],
+  ['宁波',1194,'庆元府'],['福州',1276,'福安府'],['广州',690,'广州','武周'],
+  ['武汉',1100,'鄂州'],['鄂州',1100,'武昌县'],['上海',1925,'上海'],
+  ['太原',978,'太原府',null,112.47],['太原',979,'唐明镇',null,112.55],
+  ['洛阳',604,'洛阳',null,112.69],['洛阳',605,'东都洛阳',null,112.46],
+  ['许昌',220,'许县',null,114.00971],['许昌',423,'颍阴县',null,113.81975],
+  ['重庆',1188,'恭州'],['重庆',1189,'重庆府'],['成都',1000,'益州'],
+]) {
+  const point=points.get(key+'@'+year);
+  assert.equal(point?.name,name,key+' '+year);
+  if(polity) assert.equal(point.polity,polity,key+' '+year);
+  if(lon) assert.equal(point.lon,lon,key+' '+year);
+}
+assert(!places.isCapital(points.get('*126.56,37.97@1232')));
+assert(places.isCapital(points.get('*126.56,37.97@1270')));
+assert(!places.isCapital(points.get('*129.17,44.12@790')));
+for (const year of [1112,1113,1127,1276]) {
+  state.year = year;
+  const aliases = places.historicSearchNames().get(sites.get('苏州').city) ?? [];
+  assert.equal(aliases.includes('平江城'),year===1113 || year===1127);
+}
