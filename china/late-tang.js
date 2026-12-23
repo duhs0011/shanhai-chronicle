@@ -8,10 +8,10 @@ const lateTangRegionalNames = new Map([
   ['淮南（杨行密）', [[885,'江淮诸镇'],[892,'淮南（杨行密）'],[905,'淮南（杨渥）']]],
   ['镇海（钱镠）', [[885,'两浙诸州'],[896,'两浙（钱镠）']]],
   ['武安（马殷）', [[885,'湖南诸州'],[896,'湖南（马殷）'],[898,'武安军（马殷）']]],
-  ['荆南（成汭）', [[885,'荆南'],[888,'荆南（成汭）'],[903,'荆南']]],
+  ['荆南（成汭）', [[885,'荆南'],[888,'荆南（成汭）'],[903,'荆南'],[906,'荆南（高季昌）']]],
   ['威武（王审知）', [[885,'福建诸州'],[893,'福建（王潮）'],[896,'威武军（王潮）'],[898,'威武军（王审知）']]],
-  ['岭南（刘隐）', [[885,'岭南诸州']]],
-  ['闽', [[907,'威武军（王审知）'],[909,'闽']]],
+  ['岭南（刘隐）', [[885,'岭南诸州'],[905,'清海军（刘隐）']]],
+  ['闽', [[907,'威武军（王审知）'],[909,null]]],
 ]);
 
 const lateTangRegionNotes = new Map([
@@ -22,6 +22,12 @@ const lateTangRegionNotes = new Map([
   ['西川','剑南西川 · 治成都'], ['荆南','唐代方镇 · 治江陵'],
   ['宣武（朱温）','883 年起领宣武军'], ['河东（李克用）','883 年起领河东镇'],
   ['西川（王建）','891 年起据成都'], ['淮南（杨行密）','892 年起复据扬州'],
+  ['淮南（杨隆演）','908 年继掌淮南，910 年嗣吴王'],
+  ['荆南（高季昌）','906 年起主荆南，治江陵'],
+  ['荆南（高季兴）','高季昌改名，924 年封南平王'],
+  ['清海军（刘隐）','905 年任清海军节度使'],
+  ['清海军（刘岩）','911 年接掌清海军'],
+  ['大越（刘岩）','917 年称帝，次年改国号为汉'],
   ['淮南（杨渥）','905 年接掌淮南'], ['两浙（钱镠）','896 年起兼领镇海、镇东'],
   ['湖南（马殷）','896 年起主湖南军府'], ['武安军（马殷）','898 年起为武安军留后，后任节度使'],
   ['荆南（成汭）','888 年起据江陵，903 年战死'],
@@ -72,38 +78,179 @@ function lateTangCityAt(name,year) {
 // Use the documented names for the selected year, retaining the source rings.
 // https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/e0af1f3883fa4f4b867171f5e5b32bb9.shtml
 // https://www.njyh.gov.cn/zt/wyyh/yhldm/202412/t20241210_5029753.html
-const yuanPeriodNames = new Map([
-  // 《元史·世祖纪》至元八年建国号诏。Keep the period geometry intact.
+// Date by the events within each source plate. Only use polygons supplied by
+// that dynasty's pack. "null" is a return to the original name.
+// Late Tang/Five Dynasties: 資治通鑑 265–267, 270, 273; 新五代史 65.
+// https://wglj.gz.gov.cn/mdjl/cjwt/whyww/content/post_9635957.html
+// https://www.fuzhou.gov.cn/zgfzzt/zjrc/mdfc/mdrj/201501/t20150104_129520.htm
+// Dali: 中国通史 vol.7, 大长和、大天兴、大义宁.
+// https://szzy.7lue.cn/read/fae1cf09d14af1ce3943c3c21912fd06/52e8c071302a6cc3bb625ef958b3606d.md
+const plateNames = new Map([
+  ...lateTangRegionalNames,
+  ['吴', [[907,'淮南（杨渥）'],[908,'淮南（杨隆演）'],[910,null]]],
+  ['荆南（南平）', [[907,'荆南（高季昌）'],[923,'荆南（高季兴）'],[924,null]]],
+  ['南汉', [[907,'清海军（刘隐）'],[911,'清海军（刘岩）'],[917,'大越（刘岩）'],[918,null]]],
+  ['南诏', [[705,'洱海诸诏'],[738,null],[902,'大长和']]],
+  ['大长和', [[928,'大天兴'],[929,'大义宁']]],
+  ['大理', [[936,'大义宁'],[937,null]]],
+  ['清源军', [[947,'泉漳（留从效）'],[949,null]]],
+  ['大越（安南）', [[979,'大瞿越'],[1054,null]]],
+  // 秦汉、魏晋。三国志·先主传、吴主传；晋书·载记。
+  // 周王室和东周君不是同一政权。《史记·秦始皇本纪》注释。
+  // https://www.nlc.cn/upload/attachments/2023-12-01/ae70fd1c.pdf#page=57
+  ['周', [[-256,'东周国']]],
+  ['南越（赵佗）', [[-207,'岭南（赵佗）'],[-204,null]]],
+  ['卫氏朝鲜', [[-202,'古朝鲜'],[-194,null]]],
+  ['成家（公孙述）', [[23,'蜀地诸军'],[24,'公孙述'],[25,null]]],
+  ['董卓', [[192,'李傕、郭汜']]],
+  ['曹操', [[189,'兖州诸军'],[192,null]]],
+  ['袁绍', [[189,'冀州诸军'],[191,null]]],
+  ['刘繇 · 孙氏', [[189,'江东诸军'],[194,'刘繇'],[195,'刘繇 · 孙氏']]],
+  ['刘焉', [[194,'刘璋']]],
+  ['陶谦 · 刘备', [[189,'陶谦'],[194,'刘备（徐州）']]],
+  ['蜀汉', [[220,'刘备'],[221,null]]],
+  ['孙吴', [[220,'孙权'],[222,null]]],
+  ['前燕', [[317,'慕容部'],[337,null]]],
+  ['柔然', [[317,'漠北诸部'],[402,null]]],
+  ['后凉', [[385,'吕光军'],[386,null]]],
+  ['代', [[385,'拓跋部'],[386,null]]],
+  // 晋书卷100，谯纵起兵在义熙元年。
+  ['谯蜀', [[404,'东晋'],[405,null]]],
+  ['西魏', [[534,'北魏（关中）'],[535,null]]],
+  ['西梁', [[554,'萧詧'],[555,null]]],
+  // 隋唐：资治通鉴卷183–188；唐书及洛阳、长安的逐年城址记录。
+  ['唐（李渊）', [[617,'隋（李渊掌权）']]],
+  ['夏（窦建德）', [[617,'窦建德（长乐王）'],[618,null]]],
+  ['吴（杜伏威）', [[617,'江淮（杜伏威）']]],
+  ['郑（王世充）', [[618,'隋（杨侗）'],[619,null]]],
+  ['吐蕃', [[618,'吐蕃诸部'],[633,null],[843,'吐蕃诸部']]],
+  ['百济', [[661,'百济故地']]],
+  ['大燕（安禄山）', [[755,'安禄山军'],[756,null]]],
+  ['大燕（史思明）', [[757,'大燕（安庆绪）'],[759,null],[761,'大燕（史朝义）']]],
+  ['大齐（黄巢）', [[880,'黄巢军'],[881,null]]],
+  // Yuan: 元史·世祖纪, 明史卷1、123, and local histories for Suzhou/Nanjing.
+  // https://www.dpm.org.cn/lemmas/243198.html
+  // https://dfz.cq.gov.cn/zqlswh/rwby_417819/202311/t20231102_12510537.html
   ['大蒙古国', [[1271,'元']]],
-  ['周（张士诚）', [[1357,'张士诚（奉元）'],[1363,'吴（张士诚）'],[1367,'吴（朱元璋）']]],
-  ['吴（朱元璋）', [[1356,'朱元璋（应天）'],[1364,'吴（朱元璋）']]],
+  ['察合台汗国', [[1348,'察合台诸部']]],
+  ['周（张士诚）', [[1351,'元'],[1356,null],[1357,'张士诚（奉元）'],[1363,'吴（张士诚）'],[1367,'吴（朱元璋）']]],
+  ['吴（朱元璋）', [[1351,'元'],[1356,'朱元璋（应天）'],[1364,null]]],
+  ['宋（韩林儿）', [[1351,'红巾军（刘福通）'],[1355,null]]],
   ['天完 · 陈友谅', [[1351,'天完（徐寿辉）'],[1360,'汉（陈友谅）']]],
+  ['夏（明玉珍）', [[1351,'元'],[1357,'天完（明玉珍）'],[1360,'陇蜀（明玉珍）']]],
+  ['明夏（明玉珍）', [[1366,'明夏（明升）']]],
+  ['朝鲜', [[1388,'高丽'],[1392,null]]],
+  ['台湾（荷占）', [[1616,'东番'],[1624,null]]],
+  ['大顺（李自成）', [[1643,'李自成军'],[1644,null]]],
+  ['大西（张献忠）', [[1643,'张献忠军'],[1644,null]]],
+  ['西藏（驻藏大臣）', [[1720,'西藏'],[1727,null]]],
+  ['沙皇俄国', [[1721,'俄罗斯帝国']]],
+  // https://www.dlmodernmuseum.com/exhibition/detail/37.html
+  ['伊犁（沙俄侵占）', [[1864,'伊犁战事'],[1866,'伊犁苏丹政权'],[1871,null]]],
+  ['旅大（俄租）', [[1905,'旅大（日租）']]],
+  ['护法军政府 · 西南各系', [[1916,'西南各系'],[1917,null]]],
+  ['广州国民政府', [[1924,'广州政府（孙中山）'],[1925,null]]],
+  ['五省联军（孙传芳）', [[1924,'孙传芳部'],[1925,null]]],
+  ['安国军政府 · 奉系（张作霖）', [[1926,'北洋政府 · 奉系（张作霖）'],[1927,null]]],
 ]);
+
+// Explicit chains, bounded in time: 晋 in the 3rd century and 晋 in Hedong
+// must never be linked. A reused ring, similar name, or colour is not evidence.
+// Each chain's first name is the palette key. Neighbours can share geometry
+// without being successors (e.g. Zhang Shicheng and Zhu Yuanzhang, 1367).
+const lineages = [
+  [-207,-202,'西楚（项羽）','楚（怀王 · 项羽）'],
+  [-206,8,'汉','汉（刘邦）'],
+  [-207,-112,'南越','南越（赵佗）','岭南（赵佗）'],
+  [-202,-61,'辰国（三韩）','三韩（辰国）'],
+  [23,188,'东汉','刘秀'],
+  [24,35,'成家（公孙述）','公孙述'],
+  [189,213,'刘璋','刘焉'],
+  [192,264,'曹魏','曹操'],
+  [208,262,'蜀汉','刘备'],
+  [196,279,'孙吴','孙策','孙权'],
+  [265,419,'东晋','晋'],
+  [304,328,'前赵','汉赵'],
+  [317,369,'前燕','慕容部'],
+  [385,403,'后凉','吕光军'],
+  [385,533,'北魏','拓跋部'],
+  [534,556,'西魏','北魏（关中）'],
+  [554,586,'西梁','萧詧'],
+  [617,689,'唐','隋（李渊掌权）'],
+  [617,620,'夏（窦建德）','窦建德（长乐王）'],
+  [630,667,'吐谷浑','吐谷浑（唐册封诺曷钵）'],
+  [640,789,'安西都护府','安西都护府（西州）','安西都护府（孤悬坚守）'],
+  [640,675,'安北都护府','燕然（安北）都护府'],
+  [702,789,'北庭都护府','北庭都护府（孤悬坚守）'],
+  [755,762,'大燕（安禄山）','安禄山军','大燕（安庆绪）','大燕（史思明）','大燕（史朝义）'],
+  [848,959,'沙州归义军','归义军（张议潮）'],
+  [880,884,'大齐（黄巢）','黄巢军'],
+  [885,922,'后梁','宣武（朱温）'],
+  [885,935,'后唐','河东（李克用）','晋'],
+  [891,924,'前蜀','西川（王建）'],
+  [892,936,'吴','淮南（杨行密）','淮南（杨渥）','淮南（杨隆演）'],
+  [896,977,'吴越','两浙（钱镠）'],
+  [896,950,'楚（马楚）','湖南（马殷）','武安军（马殷）'],
+  [893,944,'闽','福建（王潮）','威武军（王潮）','威武军（王审知）'],
+  [905,970,'南汉','清海军（刘隐）','清海军（刘岩）','大越（刘岩）'],
+  [906,962,'荆南（南平）','荆南（高季昌）','荆南（高季兴）'],
+  [907,1124,'辽','契丹'],
+  [947,977,'清源军','泉漳（留从效）'],
+  [880,1226,'西夏','党项（定难军）'],
+  [960,1278,'南宋','北宋','南宋（闽广行朝）'],
+  [1206,1387,'元','大蒙古国','北元'],
+  [979,1278,'大越（安南）','大瞿越'],
+  [1351,1362,'宋（韩林儿）','红巾军（刘福通）'],
+  [1356,1366,'周（张士诚）','张士诚（奉元）','吴（张士诚）'],
+  [1356,1661,'明','朱元璋（应天）','吴（朱元璋）','南明'],
+  [1357,1370,'明夏（明玉珍）','天完（明玉珍）','陇蜀（明玉珍）','明夏（明升）'],
+  [1616,1911,'清','后金'],
+  [1616,1911,'俄罗斯帝国','沙皇俄国'],
+  [1643,1644,'大顺（李自成）','李自成军'],
+  [1643,1644,'大西（张献忠）','张献忠军'],
+  [1916,1927,'奉系（张作霖）','北洋政府 · 奉系（张作霖）','安国军政府 · 奉系（张作霖）'],
+  [1916,1925,'直系（吴佩孚）','直系（冯国璋 · 曹锟）','北洋政府 · 直系（曹锟 · 吴佩孚）'],
+  [1924,1925,'五省联军（孙传芳）','孙传芳部'],
+  [1925,1927,'国民政府','广州国民政府'],
+];
 
 function buildMapRanges(atlas) {
   const variants = new Map();
-  const cutYears = new Set([...lateTangRegionalNames.values(), ...lateTangCityControls.values()]
-    .flatMap(periods => periods.map(([year]) => year)));
-
-  function featureAtYear(id,year,names) {
+  // Make the year of a name/control change a real slice boundary. No
+  // interpolation between sparse maps, and no mixing lazy geometry packs.
+  const cityCuts = [...lateTangCityControls.values()].flatMap(list => list.map(([year]) => year));
+  const sui = atlas.slices.find(([from]) => from === 609);
+  function resolve(id,year) {
     const [original,role,anchor,rings] = atlas.features[id];
-    const title = names.get(original)?.findLast(([start]) => start <= year)?.[1];
-    if (!title || title === original) return id;
-    const key = id + ':' + title;
+    const title = plateNames.get(original)?.findLast(([start])=>start<=year)?.[1] ?? original;
+    const chain = lineages.find(([from,to,...aliases])=>year>=from && year<=to && aliases.includes(title));
+    const palette = chain?.[2] ?? title;
+    // These subdivisions still belong to the surrounding state. Fill them
+    // but skip their future internal border until the breakaway.
+    const merged = (title==='元' && original!=='元' && year>=1351) ||
+      (title==='东晋' && original==='谯蜀');
+    if (!chain && title === original) return id;
+    const key = id + ':' + title + ':' + palette;
     if (!variants.has(key)) {
-      variants.set(key,atlas.features.push([title,role,anchor,rings,names === yuanPeriodNames ? title : original])-1);
+      const feature = [title,role,anchor,rings,palette,chain ? chain[0]+'-'+palette : null];
+      if (merged) feature.push(true);
+      variants.set(key,atlas.features.push(feature)-1);
     }
     return variants.get(key);
   }
-
   return atlas.slices.flatMap(([from,to,dynasty,ids]) => {
-    const yuan = (from <= 1275 && to >= 1271) || (from >= 1351 && to <= 1367);
-    if (!yuan && (to < 885 || from >= 909)) return {from,to,dynasty,ids};
-    const cuts = yuan ? [1271,1353,1355,1356,1357,1360,1364,1367] : [...cutYears];
-    const starts = [from,...cuts.filter(year => year > from && year <= to && (yuan || year <= 909)).sort((a,b) => a-b)];
+    const cuts = new Set([from]);
+    const add = year => { if (year > from && year <= to) cuts.add(year); };
+    if (from === 614) add(617);
+    if (from === 885) cityCuts.forEach(add);
+    for (const id of ids) {
+      const title = atlas.features[id][0];
+      for (const [start] of plateNames.get(title) ?? []) add(start);
+    }
+    const starts = [...cuts].sort((a,b)=>a-b);
     return starts.map((year,index) => ({
       from:year, to:(starts[index+1] ?? to+1)-1, dynasty,
-      ids:year < 909 || yuan ? ids.map(id => featureAtYear(id,year,yuan ? yuanPeriodNames : lateTangRegionalNames)) : ids,
+      ids:(from===614 && year<617 ? sui[3] : ids).map(id=>resolve(id,year)),
     }));
   });
 }

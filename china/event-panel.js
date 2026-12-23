@@ -204,15 +204,21 @@
     ];
     // Prefer spare space over the names of the contemporary regimes. The
     // point is fixed, so fall back to the usual label priority in tight areas.
-    const size=atlasHandheld.matches ? 22 : view.width>570 ? 21 : 15;
+    const size=view.width>570 ? 21 : view.zoom>1.25 ? 19 : 15;
     const names=state.activeFeatures.filter(f=>f.role>0 && f.anchor).map(f=>{
       const [cx,cy]=project(...labelAnchor(f));
-      const width=f.title.length*size+10;
-      return {x:cx-width/2,y:cy-size/2-1,width,height:size+3};
+      const width=polityLabel(f,view.width>570).length*size+4;
+      return {x:cx-width/2,y:cy-size/2-1,width,height:size+3,weight:f.lineage || f.role===2 ? 2 : 1};
     });
     const fits=([l,t])=>reserve(l-2,t-2,w+4,h+4);
-    const fit=positions.find(pos=>!overlaps(names,pos[0]-2,pos[1]-2,w+4,h+4) && fits(pos))
-      || positions.find(fits);
+    // A crowded overview can cover several regional names with one callout.
+    // Prefer the least disruptive position, retaining the tappable pin when
+    // the label cannot fit without obscuring multiple states.
+    const cost=([l,t])=>names.reduce((n,box)=>n+(overlaps([box],l-2,t-2,w+4,h+4) ? box.weight : 0),0);
+    const dense=atlasHandheld.matches && view.zoom<1.25 && names.length>=8;
+    const fit=dense ? positions.map(pos=>({pos,n:cost(pos)})).sort((a,b)=>a.n-b.n)
+      .find(({pos,n})=>n<=1 && fits(pos))?.pos :
+      positions.find(pos=>!overlaps(names,pos[0]-2,pos[1]-2,w+4,h+4) && fits(pos)) || positions.find(fits);
     pin.classList.toggle('point-only',!fit);
     if(!fit) return;
     const [l,t]=fit;
@@ -251,7 +257,7 @@
         const short=title==='南宋（闽广行朝）' ? '南宋行朝' : title;
         const label=legendTitle(title);
         const item=create('span','',label===title?short:label);
-        item.prepend(swatch(f.color));
+        item.prepend(swatch(displayPolityColor(f)));
         key.append(item);
       }
     }

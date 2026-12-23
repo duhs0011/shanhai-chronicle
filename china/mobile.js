@@ -125,7 +125,7 @@ function initMobileAtlas() {
     if (target.closest('#event-fold') && $('event-card').hidden) closeSheet();
     if (target.closest('.chapter-row')) closeSheet();
     if (!target.closest('#m-stack,#m-menu,#m-more,#map-controls,#map-canvas')) popover();
-    if (expanded() && target.closest('#map') && !target.closest('#event-callout,#heritage-peek,#map-canvas,#m-menu [data-show]')) closeSheet();
+    if (expanded() && target.closest('#map') && !target.closest('#event-callout,#heritage-peek,#map-canvas,#m-menu [data-show],#m-transition')) closeSheet();
   });
   document.addEventListener('keydown',e=>{
     if (e.key!=='Escape' || !atlasHandheld.matches || document.querySelector('dialog[open]') || !$('heritage-category-menu').hidden) return;

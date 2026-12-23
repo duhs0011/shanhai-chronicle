@@ -49,3 +49,7 @@ h1 { font: 700 clamp(27px, 2.2vw, 36px)/1.14 var(--serif); letter-spacing: .055e
 }
 .map:not(.interactive) canvas {touch-action:pan-y;cursor:default}
 .map:not(.interactive) .map-scale {visibility:hidden}
+
+.legend-transition {grid-column:1 / -1; margin:4px 0 8px; padding:9px 12px; border-left:3px solid #b45a39; border-radius:3px 9px 9px 3px; background:#f5f1e6; color:#3b5147; font-size:13px; line-height:1.65}
+.legend-transition strong {display:block; color:#863d2b; font:700 15px/1.6 var(--serif)}
+.legend-chain {color:#235d50; font-size:12px; line-height:1.5; overflow-wrap:anywhere}

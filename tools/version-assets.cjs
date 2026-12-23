@@ -32,7 +32,10 @@ const initial = {
 };
 const remaining = {features:{},rings:{},rivers:data.rivers};
 const firstRings = new Set([...data.land,...data.lakes]);
+// Keep superseded source labels out of both entry points.
+const usedFeatures = new Set(ranges.flatMap(r=>r.ids));
 data.features.forEach((feature,id) => {
+  if (!usedFeatures.has(id)) return;
   const early = selected.ids.includes(id);
   (early ? initial : remaining).features[id] = feature;
   if (early) for (const ring of feature[3]) firstRings.add(ring);
@@ -143,3 +146,5 @@ for (const [name,html] of [
   if (process.argv.includes('--check')) throw new Error('Rebuild '+name+' with node tools/version-assets.cjs');
   fs.writeFileSync(path.resolve(root,name),html);
 }
+
+if (process.argv.includes('--check')) require('./check-atlas.cjs');
