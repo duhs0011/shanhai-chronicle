@@ -2067,10 +2067,9 @@ function attachExtras() {
     heritage = layer;
     if ($('heritage-peek')) mapOverlays.push($('heritage-peek'));
   });
-  // Open a clean mobile map with the historical labels. Explicit shared layer states win.
+  // Mobile adds historical labels to the default layers. Shared views keep their own settings.
   if (typeof atlasHandheld!=='undefined' && atlasHandheld.matches && !['map','city','boundaries','modern','history','category'].some(key=>storyLink.has(key))) {
     if (!state.showHistoricalCities) historicalCityToggle.click();
-    if (state.showModernBoundaries) boundaryToggle.click();
   }
   refreshCityData();
 
