@@ -62,11 +62,14 @@
   #map #heritage-peek {max-width:calc(100% - 2 * var(--edge));top:auto;bottom:81px;right:var(--edge);min-height:44px;max-height:46px;
     border:0;border-radius:23px;padding-inline:14px;background:var(--m-paper);box-shadow:var(--m-shadow);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #map #pin:not(.point-only) #event-callout {
-    display:block;padding:4px 12px;min-height:29px;max-width:min(180px,56vw);
+    display:grid;width:max-content;grid-template-columns:minmax(0,1fr) 12px;padding:6px 8px 6px 11px;
+    min-height:46px;max-width:min(220px,68vw);text-align:left;gap:2px 4px;white-space:normal;
     background:#a53b25;color:#fff9ec;border:none;border-radius:8px;box-shadow:0 2px 5px #54221025;
   }
-  #map #event-callout b {display:block;overflow:hidden;text-overflow:ellipsis;font-size:15px}
-  #map #event-callout :is(small,svg) {display:none}
+  #map #event-callout b {font-size:14px;line-height:1.3;letter-spacing:.01em;text-wrap:balance}
+  #map #event-callout small {font:500 11.5px/1.35 var(--sans);color:#ffebd2;text-wrap:pretty}
+  #map #event-callout svg {width:13px;height:13px;color:#fff7e8;stroke-width:2.1}
+  #map #pin.point-only #event-callout {left:-22px;top:-22px;width:44px;height:44px}
   #map #pin::after {width:11px;height:11px;left:-8px;top:-8px;border:2.5px solid #fffef6;background:#aa3e24;box-shadow:0 0 0 8px #ad412129,0 0 0 9px #ad412144}
   #map #pin .event-leader {color:#ae452b}
   #map #pin.above:not(.point-only) #event-callout::before {content:'';position:absolute;left:calc(50% - 5px);bottom:-5px;border-top:6px solid #a53b25;border-inline:5px solid transparent}
@@ -98,6 +101,10 @@
   #m-read {flex:1;text-align:left}
   #m-read svg {width:15px;height:15px;color:#61726a;stroke-width:2}
   #m-read b {font:700 16px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #m-read.long-event b {font-size:13px;line-height:1.28;white-space:normal;text-wrap:balance}
+  #m-read.long-event #m-place {display:none}
+  #m-read.replay.long-event b::before {content:'回看 ';color:#6b756a;font:500 11px var(--sans)}
+  #m-read svg {flex:none}
   #m-place {color:#647369;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:4}
   #m-place:not(:empty)::before {content:'·';margin-right:5px}
   #m-same {color:#526c63;flex:none;font-size:12px;padding-inline:4px}

@@ -65,9 +65,9 @@ if (entries[0].event.year !== year) throw new Error('Opening event and map must 
 const packs = new Map();
 const opening = entries.filter(e=>e.event.year<=selected.to).map(({event,chapter,index})=>{
   if (!packs.has(chapter.pack)) packs.set(chapter.pack,JSON.parse(read(chapter.pack.split('?')[0])));
-  const [cause,outcome,sources,note] = packs.get(chapter.pack)[chapter.id][index];
+  const [cause,outcome,sources,note,siteNote] = packs.get(chapter.pack)[chapter.id][index];
   const next = chapter.events[index+1];
-  return {...event,cause,outcome,sources,note,chapter:chapter.title,index,total:chapter.events.length,
+  return {...event,cause,outcome,sources,note,siteNote,chapter:chapter.title,index,total:chapter.events.length,
     next:next && [next.year,next.title]};
 });
 const preview = require('./opening-map.cjs')(initial,selected,page);
@@ -137,6 +137,8 @@ const placePeriods = Object.fromEntries(catalog.filter(([,c]) => c.spans.length)
 const placeBreaks = Object.fromEntries(catalog.filter(([,c]) => c.breaks).map(([id,c]) => [id,c.breaks]));
 const bundle = read('map-tools.js').replace(/(\/\/ generate tools)[\s\S]*?(\/\/ end tools)/,(_,start,end) =>
   start+'\n'+sources(['modern-cities.js','city-control-early.js','city-control-late.js','heritage-menu.js','share-view.js'])+'\n'+end)
+  .replace(/(\/\/ generate dated seats)[\s\S]*?(\/\/ end dated seats)/,(_,start,end) =>
+    start+'\n'+constant('datedSeats',JSON.parse(read('../tools/dated-seats.json')))+'\n'+end)
   .replace(/(\/\/ generate place periods)[\s\S]*?(\/\/ end place periods)/,(_,start,end) =>
     start+'\n'+constant('historicPeriods',placePeriods)+'\n'+constant('historicBreaks',placeBreaks)+'\n'+end)
   .replace(/atlas-data\/city-history\.json(?:\?v=[a-f0-9]+)?/g, () => 'atlas-data/city-history.json?v='+hash('atlas-data/city-history.json'));

@@ -15,6 +15,25 @@ const lateTangRegionalNames = new Map([
 ]);
 
 const lateTangRegionNotes = new Map([
+  ['淮南诸军','袁术死后，原部众和地盘分散'],
+  ['突厥诸部','后突厥复兴前的草原诸部'],
+  ['后突厥','682 年起复兴，745 年汗廷覆亡'],
+  ['漠北诸部（回纥兴起）','744 年回纥立汗，后突厥残部仍在'],
+  ['回纥','744 年立汗，788 年改号回鹘'],
+  ['回鹘诸部','840 年汗国瓦解，部众分散迁徙'],
+  ['李仁达部','945 年据福州，947 年吴越军入城'],
+  ['燕云（金、宋）','金占大同，1123 年宋接收燕京等州，1125 年金再取燕京'],
+  ['台湾（荷、西据点）','荷兰据大员，西班牙据鸡笼等北部据点，分布以点位为准'],
+  ['台湾（荷兰据点）','标示沿海据点，岛内各社仍各有治理范围'],
+  ['齐（徐知诰）','937 年代吴，939 年改国号为唐'],
+  ['伊吾屯田与南道通使','73 年汉军屯田伊吾，班超出使鄯善等国'],
+  ['西域都护（陈睦）','74 年复置都护，次年陈睦遇害'],
+  ['西域诸国（东汉设长史）','123 年起设西域长史，诸国仍各有君长'],
+  ['党项诸部','982 年纳土后仍在活动的党项部众，范围示意'],
+  ['宋与党项争夺','985 年银州遭袭，994 年宋毁夏州城，997 年李继迁获授定难军节度使'],
+  ['瓜沙争夺区','党项已取瓜州，沙州归属仍有反复'],
+  ['凉州（六谷部）','河西吐蕃诸部，曾受宋册封'],
+  ['甘州回鹘','河西回鹘势力，1028 年甘州城失守'],
   ['关中诸镇与唐廷','唐末关中形势示意'], ['江淮诸镇','江淮各地归属随战事变化'],
   ['两浙诸州','浙西与浙东的州镇'], ['湖南诸州','湖南各地归属随战事变化'],
   ['福建诸州','福建观察使治福州，各州实际控制有变化'],
@@ -87,11 +106,16 @@ function lateTangCityAt(name,year) {
 // https://szzy.7lue.cn/read/fae1cf09d14af1ce3943c3c21912fd06/52e8c071302a6cc3bb625ef958b3606d.md
 const plateNames = new Map([
   ...lateTangRegionalNames,
+  // 《后汉书》卷八十八 https://zh.wikisource.org/zh-hans/後漢書/卷88
+  // Military posts, the protectorate and the chief clerk had different remits.
+  ['西域都护（伊吾 · 南道）', [[73,'伊吾屯田与南道通使'],[74,'西域都护（陈睦）'],[75,'西域诸国'],[91,null]]],
+  ['西域都护府', [[107,'西域诸国'],[123,'西域诸国（东汉设长史）'],[189,null]]],
   ['吴', [[907,'淮南（杨渥）'],[908,'淮南（杨隆演）'],[910,null]]],
   ['荆南（南平）', [[907,'荆南（高季昌）'],[923,'荆南（高季兴）'],[924,null]]],
   ['南汉', [[907,'清海军（刘隐）'],[911,'清海军（刘岩）'],[917,'大越（刘岩）'],[918,null]]],
   ['南诏', [[705,'洱海诸诏'],[738,null],[902,'大长和']]],
   ['大长和', [[928,'大天兴'],[929,'大义宁']]],
+  ['南唐', [[937,'齐（徐知诰）'],[939,null]]],
   ['大理', [[936,'大义宁'],[937,null]]],
   ['清源军', [[947,'泉漳（留从效）'],[949,null]]],
   ['大越（安南）', [[979,'大瞿越'],[1054,null]]],
@@ -103,6 +127,9 @@ const plateNames = new Map([
   ['卫氏朝鲜', [[-202,'古朝鲜'],[-194,null]]],
   ['成家（公孙述）', [[23,'蜀地诸军'],[24,'公孙述'],[25,null]]],
   ['董卓', [[192,'李傕、郭汜']]],
+  // 《三国志》武帝纪、先主传；《资治通鉴考异》卷三。
+  ['吕布', [[198,'曹操'],[199,'刘备（徐州）'],[200,null]]],
+  ['袁术', [[199,'淮南诸军'],[200,null]]],
   ['曹操', [[189,'兖州诸军'],[192,null]]],
   ['袁绍', [[189,'冀州诸军'],[191,null]]],
   ['刘繇 · 孙氏', [[189,'江东诸军'],[194,'刘繇'],[195,'刘繇 · 孙氏']]],
@@ -124,6 +151,11 @@ const plateNames = new Map([
   ['吴（杜伏威）', [[617,'江淮（杜伏威）']]],
   ['郑（王世充）', [[618,'隋（杨侗）'],[619,null]]],
   ['吐蕃', [[618,'吐蕃诸部'],[633,null],[843,'吐蕃诸部']]],
+  ['吐谷浑（唐册封诺曷钵）', [[663,'吐蕃'],[668,null]]],
+  // 回纥立汗、后突厥覆亡和改号回鹘是三件事。
+  // https://ba.china-embassy.gov.cn/chn/zt/zgzfbps/201908/t20190822_2382558.htm
+  ['突厥', [[676,'突厥诸部'],[682,'后突厥'],[744,'漠北诸部（回纥兴起）'],[745,'回纥'],[755,null]]],
+  ['回鹘', [[755,'回纥'],[788,null],[840,'回鹘诸部']]],
   ['百济', [[661,'百济故地']]],
   ['大燕（安禄山）', [[755,'安禄山军'],[756,null]]],
   ['大燕（史思明）', [[757,'大燕（安庆绪）'],[759,null],[761,'大燕（史朝义）']]],
@@ -140,7 +172,7 @@ const plateNames = new Map([
   ['夏（明玉珍）', [[1351,'元'],[1357,'天完（明玉珍）'],[1360,'陇蜀（明玉珍）']]],
   ['明夏（明玉珍）', [[1366,'明夏（明升）']]],
   ['朝鲜', [[1388,'高丽'],[1392,null]]],
-  ['台湾（荷占）', [[1616,'东番'],[1624,null]]],
+  ['台湾（荷占）', [[1616,'东番'],[1624,'台湾（荷兰据点）'],[1626,'台湾（荷、西据点）'],[1642,'台湾（荷兰据点）']]],
   ['大顺（李自成）', [[1643,'李自成军'],[1644,null]]],
   ['大西（张献忠）', [[1643,'张献忠军'],[1644,null]]],
   ['西藏（驻藏大臣）', [[1720,'西藏'],[1727,null]]],
@@ -178,12 +210,13 @@ const lineages = [
   [554,586,'西梁','萧詧'],
   [617,689,'唐','隋（李渊掌权）'],
   [617,620,'夏（窦建德）','窦建德（长乐王）'],
-  [630,667,'吐谷浑','吐谷浑（唐册封诺曷钵）'],
+  [745,839,'回鹘','回纥'],
+  [630,662,'吐谷浑','吐谷浑（唐册封诺曷钵）'],
   [640,789,'安西都护府','安西都护府（西州）','安西都护府（孤悬坚守）'],
   [640,675,'安北都护府','燕然（安北）都护府'],
   [702,789,'北庭都护府','北庭都护府（孤悬坚守）'],
   [755,762,'大燕（安禄山）','安禄山军','大燕（安庆绪）','大燕（史思明）','大燕（史朝义）'],
-  [848,959,'沙州归义军','归义军（张议潮）'],
+  [848,1035,'沙州归义军','归义军（张议潮）'],
   [880,884,'大齐（黄巢）','黄巢军'],
   [885,922,'后梁','宣武（朱温）'],
   [885,935,'后唐','河东（李克用）','晋'],
@@ -194,8 +227,10 @@ const lineages = [
   [893,944,'闽','福建（王潮）','威武军（王潮）','威武军（王审知）'],
   [905,970,'南汉','清海军（刘隐）','清海军（刘岩）','大越（刘岩）'],
   [906,962,'荆南（南平）','荆南（高季昌）','荆南（高季兴）'],
+  [937,975,'南唐','齐（徐知诰）'],
   [907,1124,'辽','契丹'],
   [947,977,'清源军','泉漳（留从效）'],
+  [866,1126,'高昌回鹘'],
   [880,1226,'西夏','党项（定难军）'],
   [960,1278,'南宋','北宋','南宋（闽广行朝）'],
   [1206,1387,'元','大蒙古国','北元'],
@@ -214,7 +249,81 @@ const lineages = [
   [1925,1927,'国民政府','广州国民政府'],
 ];
 
+// Reuse the atlas' own boundaries at 0.01° precision. These are schematic
+// subdivisions, not surveyed borders. Source ring numbers and GEOS operations:
+// 727 ∩ 724 = Lingzhou, remainder ∩ 670 = Dingnan seats, rest = northern groups.
+// 716 ∩ 672 = Liangzhou, remainder ∩ 671 = Ganzhou, rest = western corridor.
+// 《宋史》卷485, 中国社会科学网 https://www.cssn.cn/lsx/lsx_zgs/202210/t20221024_5552496.shtml
+// 凉州据《武威历史沿革》 https://manage.gsei.com.cn/index.php/cms/item-view-id-210026-page-1
+// For competing dates in the far west see the notes to tangut-road:4–6.
+function regionalChanges(atlas) {
+  Object.assign(atlas.rings, {
+    "1048": "wsU0jHhBIFEGODeKABLeb",
+    "1049": "mpUyrHXanBMbDLWKaaMdkBcqBwBQqBuBuBaCSVSHeGUNCACuDXkLPqCPuBjBwCzD8BrIQNLBKTLLtCSCgBRKxDAQarB0BrBDpBKZrBzEjCclBTTEdkBlB3BmBrBGbcpCSZJEIFSEANiBC0C",
+    "1050": "u1VwzHECIPPhBPK",
+    "1051": "o3V01HVvBBBACLFRJABDBTlBFYXIhCsCDCIBIOSAQTUBaUMccAKKETHLgBP",
+    "1052": "6wVu1H3BXGMYOaA",
+    "1053": "suVuyHHfgCJSRcAMT7BHJPazBLABNMVXQZHHPdAILhBXCPPJDC3BhBT+BPKvCX1BBFfhBMRUrCBlBgBDMCCaCEUnBMT8CpCsDMIqBlBsCCSTiBLGgB2BCwCYOFWhC0BkBgBPSCMPAUeYaGOO",
+    "1054": "4qUsmHeEGRDHDBAHJA",
+    "1055": "onU0+HuBiEO0CyCQ4BABtByCBSP6DiCwGoCgLyB8FLa3BzBhCURQtBwBFHLMXNLSXJNuBhBNTiBIiDVjB3B2BX+EpBKrBPZSvBPRtBHUNfQIMDUJJbALbZTTCPURAHNHChBUFGCBBAMfZAXNFLFDBCPJRHJXEBNNZFdXATLQRBfQzBjBViCNGvCX1BBFfhBMRUrCBpBmBLHFItBkBpCQjLQtDYABNCT0BrB+D",
+    "1056": "qrVupHrBRvBDCPbNOJHLXMdHIeXyBlBNIPJPRGDLtBHRcbjBbgEmBfsCCSTiBLGgB2BCwCYQJU9B4BiBEB",
+    "1057": "y-UktHoBLDTZBBB",
+    "1058": "wiU8jHHWbaEGQIDGAABCRUbMIWcEHOrBmB3BYGOdsBfXrBkBbITPtBcWUcGUiBTe+BmBOW+CMsEqByBA8BXaxBRFRZDBCBHLejBPHRFCLDLMTADiCXWTRRFbOTXRXxBUdB1BOZHTZPtCeTFlBeLJ",
+    "1059": "8xT+uHBAlDyBZWPeVMtBUIKTS1BKffZUXAJAHddRnEqCiBcTiBKeyBOwBcFMiByC+BRyBK+BFwCjC8BZyBnBUA8BtByBPuBlBAJmCNYRAL6BZcENV9BlBUdThBbFVTvBYEa7BADOzBOTchBMLJenB",
+    "1060": "shUslHcZIVlBuB",
+    "1061": "sgUinHcLSTCBvBgB",
+    "1062": "s+TwnHtBMzCsB5CMXHQiBiBSRkBSSlDmBzDmCQPBLdoBMKiBLUb0BNEN8BADZwBXuBbUQcHsBjBgBYerBFN4BXsBlBINbDDNEQ",
+    "1063": "otTkxHjEiDfbgBgB2BJURHJuBTWLQdaViBR",
+    "1064": "ymT+zHYAaT",
+    "1065": "sgT60HtBIV9CDpCJDlCMdoBvBIjEwC7BYvCIvHLlEQEiBtB4CiByBGuCsBGYHgD6BuG4FoDcmESSUDwBKkCyCIiEeuDFyHpBuISKM6FnBwDBwBzBwCP4BAuE3ByCJNzCtBhEOxCsB9DUzBcDHXKZWRBRtBZpBtBdJZyB7BYxBArEpB9CLbD5BaAMXSlCOAKtBmBxBQ7BuBTAxBoB7BavCkC9BGxBJ9BShBxCGLvBbxBNJdUhBhBboEpC",
+    "1066": "mnU4sHoBLYZoCrBBzCQzBdxBElBJPSNNPjBJBQvCQaQIUNaC2BTeYyBYSNUGcSSVUhCYAEAB"
+});
+  const regions = {"ling": [1048, 1049, 1050], "core": [1051, 1052, 1053], "north": [1054, 1055, 1056, 1057], "liang": [1058], "gan": [1059], "west": [1060, 1061, 1062, 1063, 1064, 1065, 1066]};
+  // Coastal Fuzhou = 686 ∩ 655. Yanyun = 743 ∩ 673, showing the
+  // contested belt, not an invented line between individual prefectures.
+  // Gaochang = ring 717, also needed before its lazy pack becomes available.
+  Object.assign(atlas.rings, {
+    "1067": "0qXo-EFAFELAAHHUTHAMPIAcvBL3BAPLLnBfDzBYjBATLHEAYLIAcUcAUTAAMgBMAQ0BQEQ0BIQHMcDYcQQsBYEYgBsBLgBgBYDAcgBLAMQEH4BcnCgBEEMcDIMYAQDMXcDDVrBNLfXALLQXDXfDDLTDAQYEAQQQTAHbPMjBEHPAHkBAQrBUAAH3BPLPUrBDLPDAjBXDBDBAAHcLAPMAIEAJLBAPDDLAAIPAAIDE",
+    "1068": "o8W0zH-DuB1BBtDX1GHtEgBnDLlEClEa9DwBRwBQaJsB9EqB1BYkB4BhDWhBHOUtBiBKODEkCRErB0FU4CHUQgBA4CvBkCD0BQgCoBsBMsCoB0BIQM4BA4CjBsBD4D4BkFUkBQ4DQ4C0BsBA4BT4BADPbEDTgBbDTQHIXgCDcQMTMA0BMLfnBPEXXDDbQToBLUX0BEYHE3BUAAXSNDFRNRDRBDTBBZJABBAFPLVABBFIPCBFDVJpBlBBBDECEFAAAjCA7BHdSZSDALAzBTDDXXHLABAAAAClBTE",
+    "1069": "8pQwhI2NsNmIsFiPnEsDV6IX+BjBOnCN9FvB-F3B-BzDlC1GhGpEY7GU9JgCtKCpCarB+B7B0E"
+});
+  Object.assign(regions,{"fuzhou": [1067], "yan": [1068], "xizhou": [1069]});
+  const made = new Map();
+  function sector(part,name,anchor) {
+    const key = part + ':' + name;
+    if (!made.has(key)) made.set(key,atlas.features.push([name,3,anchor,regions[part]])-1);
+    return made.get(key);
+  }
+  const tangut = '党项（定难军）';
+  return (id,year) => {
+    if (id===123 && year>=75 && year<=90) return [];  // underlying 西域诸国
+    if (id===457 && year>=945 && year<947)
+      return [id,sector('fuzhou','李仁达部',[119.3,26.08])];
+    if (id===518 && year>=1122 && year<=1124)
+      return [id,sector('yan',year===1122 ? '金' : '燕云（金、宋）',[115.04,40.38])];
+    if (id===500 && year>=979 && year<1002) {
+      // In 982 the Song took over the seats. Li Jiqian's followers stayed
+      // active. Yinzhou changed hands in 985 and Xiazhou was razed in 994.
+      const unsettled = year>=982 && year<997;
+      return [
+        sector('ling','北宋',[106.2,37.99]),
+        sector('north',unsettled ? '党项诸部' : tangut,[107.14,40.48]),
+        sector('core',!unsettled ? tangut : year<985 ? '北宋' : '宋与党项争夺',[108.85,37.99])
+      ];
+    }
+    if (id===489 && year>=960 && year<1038) {
+      return [
+        sector('liang',year<1032 ? '凉州（六谷部）' : tangut,[102.63,37.93]),
+        sector('gan',year<1028 ? '甘州回鹘' : tangut,[100.45,38.93]),
+        sector('west',year<1036 ? '沙州归义军' : '瓜沙争夺区',[95.41,40.25])
+      ];
+    }
+    return [id];
+  };
+}
+
 function buildMapRanges(atlas) {
+  const sectors = regionalChanges(atlas);
   const variants = new Map();
   // Make the year of a name/control change a real slice boundary. No
   // interpolation between sparse maps, and no mixing lazy geometry packs.
@@ -227,21 +336,29 @@ function buildMapRanges(atlas) {
     const palette = chain?.[2] ?? title;
     // These subdivisions still belong to the surrounding state. Fill them
     // but skip their future internal border until the breakaway.
-    const merged = (title==='元' && original!=='元' && year>=1351) ||
+    const merged = (title==='吐蕃' && original.startsWith('吐谷浑')) || (title==='北宋' && role===3) || (title==='元' && original!=='元' && year>=1351) ||
       (title==='东晋' && original==='谯蜀');
     if (!chain && title === original) return id;
     const key = id + ':' + title + ':' + palette;
     if (!variants.has(key)) {
-      const feature = [title,role,anchor,rings,palette,chain ? chain[0]+'-'+palette : null];
+      const feature = [title,title==='西域诸国' ? 0 : title==='高昌回鹘' ? 3 : role,anchor,rings,palette,chain ? chain[0]+'-'+palette : null];
       if (merged) feature.push(true);
       variants.set(key,atlas.features.push(feature)-1);
     }
     return variants.get(key);
   }
+  const sectorGaochang=atlas.features.push(['高昌回鹘',3,[88.9,42.1],[1069]])-1;
   return atlas.slices.flatMap(([from,to,dynasty,ids]) => {
     const cuts = new Set([from]);
+    // Western Uyghur centres are separate from the steppe confederation.
+    // https://www.nopss.gov.cn/n/2013/0422/c362362-21233214.html
+    const withGaochang=year=>year>=866 && year<=1126 && !ids.includes(490)
+      ? [sectorGaochang] : [];
     const add = year => { if (year > from && year <= to) cuts.add(year); };
     if (from === 614) add(617);
+    [866,947,1122,1123].forEach(add);
+    if (ids.includes(500)) [982,985,997,1002].forEach(add);
+    if (ids.includes(489)) [1028,1032,1036].forEach(add);
     if (from === 885) cityCuts.forEach(add);
     for (const id of ids) {
       const title = atlas.features[id][0];
@@ -250,7 +367,7 @@ function buildMapRanges(atlas) {
     const starts = [...cuts].sort((a,b)=>a-b);
     return starts.map((year,index) => ({
       from:year, to:(starts[index+1] ?? to+1)-1, dynasty,
-      ids:(from===614 && year<617 ? sui[3] : ids).map(id=>resolve(id,year)),
+      ids:(from===614 && year<617 ? sui[3] : ids).flatMap(id=>sectors(id,year)).concat(withGaochang(year)).map(id=>resolve(id,year)),
     }));
   });
 }

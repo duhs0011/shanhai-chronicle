@@ -173,9 +173,12 @@
     canvas.setAttribute('aria-label',event ?
       shortYear(state.year)+'，'+event.title+'，'+event.mapPlace+'。'+originalLabel : originalLabel);
     if(!event) { pin.hidden=true; return; }
-    callout.querySelector('b').textContent=atlasHandheld.matches ? event.place[0] : event.title;
-    callout.querySelector('small').textContent=event.mapPlace;
-    callout.setAttribute('aria-label','查看事件，'+event.title+'，'+event.mapPlace);
+    // The red label describes this event, never an inferred owner of the
+    // surrounding territory. A contemporary caption can differ from year-end.
+    const site = event.place[0]+' · '+(event.siteLabel || shortYear(event.year));
+    callout.querySelector('b').textContent=event.title;
+    callout.querySelector('small').textContent=site;
+    callout.setAttribute('aria-label','查看事件，'+event.title+'，'+site+'，'+event.mapPlace);
   }
   if(typeof atlasHandheld!=='undefined') atlasHandheld.addEventListener('change',updateLayer);
   function markPlace(claim,buildings) {
@@ -211,14 +214,11 @@
       return {x:cx-width/2,y:cy-size/2-1,width,height:size+3,weight:f.lineage || f.role===2 ? 2 : 1};
     });
     const fits=([l,t])=>reserve(l-2,t-2,w+4,h+4);
-    // A crowded overview can cover several regional names with one callout.
-    // Prefer the least disruptive position, retaining the tappable pin when
-    // the label cannot fit without obscuring multiple states.
+    // Reserve the label before polity text is painted. The geographic point
+    // stays fixed, including near the edge of a narrow phone.
     const cost=([l,t])=>names.reduce((n,box)=>n+(overlaps([box],l-2,t-2,w+4,h+4) ? box.weight : 0),0);
-    const dense=atlasHandheld.matches && view.zoom<1.25 && names.length>=8;
-    const fit=dense ? positions.map(pos=>({pos,n:cost(pos)})).sort((a,b)=>a.n-b.n)
-      .find(({pos,n})=>n<=1 && fits(pos))?.pos :
-      positions.find(pos=>!overlaps(names,pos[0]-2,pos[1]-2,w+4,h+4) && fits(pos)) || positions.find(fits);
+    const fit=positions.map(pos=>({pos,n:cost(pos)})).sort((a,b)=>a.n-b.n)
+      .find(({pos})=>fits(pos))?.pos;
     pin.classList.toggle('point-only',!fit);
     if(!fit) return;
     const [l,t]=fit;
@@ -269,6 +269,10 @@
   function fillDetails(entry) {
     const ticket=++detailTicket;
     details=undefined;
+    const context=$('event-context');
+    context.hidden=true;
+    context.firstElementChild.textContent='';
+    context.lastElementChild.textContent='';
     $('event-sources').disabled=true;
     $('event-cause').textContent='正在加载事件…';
     $('event-outcome').hidden=$('outcome-label').hidden=$('retry-story').hidden=true;
@@ -276,6 +280,11 @@
     (local ? Promise.resolve(local) : storyDetails(entry,loadAtlasJSON)).then(data=>{
       if(ticket!==detailTicket) return;
       details=data;
+      if(data.siteNote && entry.event.siteLabel) {
+        context.firstElementChild.textContent=entry.event.place[0]+' · '+entry.event.siteLabel;
+        context.lastElementChild.textContent=data.siteNote;
+        context.hidden=false;
+      }
       $('event-cause').textContent=data.cause;
       $('event-outcome').textContent=data.outcome;
       $('event-outcome').hidden=$('outcome-label').hidden=false;
@@ -377,7 +386,7 @@
     $('notes-title').textContent=shortYear(event.year)+' · '+event.title;
     $('note-detail').textContent=details.note;
     $('note-detail').hidden=!details.note;
-    $('period-note').textContent='该事件所在的地图以'+yearRange(range.from,range.to)+'概括疆域，无法精确反映每次战役或同年内的边界变化。';
+    $('period-note').textContent='红标说明事件当时的地点和局势。城市归属按年末记录，底色概括'+yearRange(range.from,range.to)+'的区域形势。同年多次易手时，以事件先后为准。';
     $('note-links').replaceChildren(...details.sources.map(([label,url])=>{
       if(!url) return create('span','book-citation',label);
       const a=create('a','',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;

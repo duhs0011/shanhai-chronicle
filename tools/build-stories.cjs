@@ -28,6 +28,28 @@ function write(file,text,check) {
 function buildStories(root,check) {
   const ids=new Set(['song','yuan']);
   const lines=['// generate story index'];
+  // Labels ship with the calendar. Prose and links stay in lazy era packs.
+  // Check the event identity as well as the ordinal before attaching a note.
+  const sites = require('./event-sites.json');
+  const map = new Map(sites.map(([id,...row])=>[id,row]));
+  assert.equal(sites.length,map.size,'Duplicate site review');
+  const revisions=new Map(require('./site-revisions.json').map(([key,,,,,why])=>[key,why]));
+  // Last column binds the review to [place, lon, lat, plate, year-end seat].
+  // Do not infer an event participant or a city's ruler from the plate.
+  function context(key) {
+    const row=map.get(key);
+    assert(row,'Missing site review '+key);
+    const [,,label,note,,[,,,area,seat]]=row;
+    if (seat && seat!==area && !label.includes(seat)) return note+' 年末记录为“'+seat+'”。';
+    if (!area && !seat) return note+' 此处仅标事件地点，图幅未划出当地疆界。';
+    return note;
+  }
+  const inline={};
+  for(const [key,[year,name,siteLabel,siteNote,url]] of map) {
+    assert(name && siteLabel && siteNote && (!url || new URL(url).protocol==='https:'),key);
+    if (/^(song|yuan):/.test(key)) inline[key]=[year,name,siteLabel,context(key),url];
+  }
+  lines.push('const inlineSites = '+JSON.stringify(inline)+';');
   for(const file of fs.readdirSync(source).filter(f=>/^\d+\.json$/.test(f)).sort()) {
     const chapters=JSON.parse(fs.readFileSync(path.join(source,file),'utf8'));
     const body={};
@@ -49,9 +71,18 @@ function buildStories(root,check) {
         assert(people.every(pair=>pair.length===2 && pair.every(Boolean)),label+' '+who);
         assert(!url || new URL(url).protocol==='https:',label);
         const sources=[[citation,url],...annals(year).filter(([,u])=>u!==url)];
-        body[id].push([cause,outcome,sources,note]);
+        const key=id+':'+(index+1);
+        const review=map.get(key);
+        if(review) {
+          assert(review[0]===year && review[1]===name,'Recheck event location '+key);
+          if(review[4] && !sources.some(s=>s[1]===review[4])) sources.push(['地点与归属考证',review[4]]);
+        }
+        const geo=revisions.get(key)?.match(/https:\/\/\S+/)?.[0];
+        if(geo && !sources.some(s=>s[1]===geo)) sources.push(['地点考证',geo]);
+        body[id].push([cause,outcome,sources,note,context(key)]);
         const record=[year,name,place,now,lon,lat,people];
-        if(mapPlace) record.push(mapPlace);
+        if(mapPlace || review) record.push(mapPlace || null);
+        if(review) record.push(review[2]);
         return record;
       });
       compact.push([id,title,question,records]);

@@ -32,7 +32,7 @@ const api = runInNewContext([
   'let legendChronology;',part('const polityYears =','for (const [rank, encoded]'),
   part('function outsidePeriod(','function formatLegendChronology('),
   part('function independentControlAt(','function matchModernCity(',read('map-tools.js')),
-  '({cities,layerFor,featureAt,outsidePeriod,independentControlAt,relief:window.atlasRelief})'
+  '({cities,layerFor,featureAt,outsidePeriod,independentControlAt,seatAt,datedSeats,relief:window.atlasRelief})'
 ].join('\n'),{ATLAS:data,window:{}});
 const history = {titles:[],cities:{}};
 const titleIDs = new Map();
@@ -198,3 +198,98 @@ for (const year of [1112,1113,1127,1276]) {
   const aliases = places.historicSearchNames().get(sites.get('苏州').city) ?? [];
   assert.equal(aliases.includes('平江城'),year===1113 || year===1127);
 }
+
+// A plate is a regional snapshot, a seat records local control at year-end,
+// and a story describes a moment. Compare each against reviewed expectations,
+// never force all three to agree or silently move a point to the nearest city.
+const reviews=JSON.parse(read('../tools/event-sites.json'));
+const bySite=new Map(reviews.map(([key,...row])=>[key,row]));
+const seats=JSON.parse(read('../tools/dated-seats.json'));
+assert.equal(JSON.stringify(api.datedSeats),JSON.stringify(seats));
+const cityMap=new Map(api.cities.map(c=>[c.name,c]));
+const assigned=new Set();
+let seatYears=0;
+for(const [place,x,y,a,b,title,note,source,city] of seats) {
+  assert(a && b && a>=-403 && b<=1945 && b>=a && Number.isInteger(a) && Number.isInteger(b));
+  assert(place && title && note && source && x>50 && x<155 && y>5 && y<62,place);
+  if(city) assert(cityMap.has(city),place+' → '+city);
+  for(let year=a;year<=b;year++) {
+    if(!year) continue;
+    seatYears++;
+    const key=place+' '+year;
+    for(const target of [[x,y].join(','),city].filter(Boolean)) {
+      const code=year+'@'+target;
+      assert(!assigned.has(code),'Overlapping seat '+key+' '+target);
+      assigned.add(code);
+    }
+    assert.equal(api.seatAt({lon:x,lat:y},year)?.title,title,key);
+    if(city) {
+      assert.equal(api.independentControlAt(cityMap.get(city),year)?.title,title,key);
+      const span=history.cities[city].findLast(([start])=>start<=year);
+      assert.equal(history.titles[span[1]],title,'Stale city display '+key);
+    }
+  }
+}
+const {calendar,pins}=runInNewContext(read('chronicles.js')+
+  '\n({calendar:eventCalendar(chronicles), pins:eventMapLayer(new URLSearchParams("events=1"))})',{URLSearchParams});
+assert.equal(bySite.size,reviews.length);
+assert.equal(calendar.entries.length,bySite.size,'Review every event, including inline chapters');
+const packs=new Map(), eventYears=new Set(), reviewedKeys=new Set();
+let unmapped=0, local=0;
+function plateAt(year,lon,lat) {
+  const r=ranges.find(s=>s.from<=year && year<=s.to);
+  return api.featureAt(lon,lat,api.layerFor(r))?.title ?? null;
+}
+for(const entry of calendar.entries) {
+  const {chapter,index,event}=entry;
+  const key=chapter.id+':'+(index+1);
+  assert(!reviewedKeys.has(key) && bySite.has(key),key);
+  reviewedKeys.add(key);
+  const [year,title,label,reason,,[name,x,y,expected,seat]]=bySite.get(key);
+  const [then,now,lon,lat]=event.place;
+  assert.equal(event.year,year,key);
+  assert.equal(event.title,title,key);
+  assert.equal(event.siteLabel,label,key);
+  assert.equal(then,name,key);
+  assert(now && year && label && reason && Number.isFinite(lon) && Number.isFinite(lat),key);
+  assert.equal(lon,x,key); assert.equal(lat,y,key);
+  const area=plateAt(year,lon,lat);
+  assert.equal(area,expected,'Review plate change at '+key+' '+year+' '+then);
+  const record=api.seatAt({lon,lat},year);
+  assert.equal(record?.title ?? null,seat,'Review local control at '+key);
+  if(!area) unmapped++;
+  if(record) local++;
+  eventYears.add(year);
+  let {siteNote,sources,cause,outcome}=event;
+  if(chapter.pack) {
+    if(!packs.has(chapter.pack)) packs.set(chapter.pack,JSON.parse(read(chapter.pack.split('?')[0])));
+    [cause,outcome,sources,,siteNote]=packs.get(chapter.pack)[chapter.id][index];
+  }
+  assert(cause && outcome && sources?.length && siteNote?.startsWith(reason),key+' missing documentation');
+  if(!area && !seat) assert(siteNote.includes('仅标事件地点'),key);
+  assert.equal(pins.annotation(year,entry),event);
+  assert.equal(pins.annotation(year===-1 ? 1 : year+1,entry),null,'Stale pin '+key);
+  assert.equal(calendar.fromLink(chapter.id,index+1),entry);
+}
+for(const [key,,,x,y,why] of JSON.parse(read('../tools/site-revisions.json'))) {
+  const rest=bySite.get(key);
+  const geo=rest.at(-1);
+  assert(why.includes('https://') && x===geo[1] && y===geo[2],key+' site revision');
+}
+for(const [lon,lat,changes] of [
+  [108.85,37.99,[[981,'党项（定难军）'],[982,'北宋'],[984,'北宋'],[985,'宋与党项争夺'],[997,'党项（定难军）']]],
+  [106.2,37.99,[[979,'北宋'],[1001,'北宋'],[1002,'党项（定难军）']]],
+  [100.45,38.93,[[1027,'甘州回鹘'],[1028,'党项（定难军）']]],
+  [102.63,37.93,[[1003,'凉州（六谷部）'],[1032,'党项（定难军）']]],
+  [119.3,26.08,[[945,'李仁达部'],[946,'李仁达部'],[947,'吴越']]],
+  [118.78,32.06,[[937,'齐（徐知诰）'],[939,'南唐']]],
+  [116.35,39.89,[[1122,'金'],[1123,'燕云（金、宋）'],[1125,'金']]],
+  [89.53,42.85,[[866,'高昌回鹘'],[979,'高昌回鹘'],[1037,'高昌回鹘']]],
+]) for(const [y,name] of changes) assert.equal(plateAt(y,lon,lat),name,lon+' '+lat+' '+y);
+assert.equal(points.get('北京@1123')?.name,'燕山府');
+assert.equal(points.get('北京@1123')?.polity,'北宋');
+assert.equal(points.get('襄阳@1273')?.polity,'元');
+assert.equal(points.get('开封@1127')?.polity,'南宋');
+assert.equal(calendar.sameYear(982).length,2);
+assert.equal(new Set(calendar.sameYear(1127).filter(e=>e.event.place[0]==='汴京').map(e=>e.event.siteLabel)).size,3);
+console.log({events:reviewedKeys.size,eventYears:eventYears.size,periods:seats.length,seatYears,local,unmapped});

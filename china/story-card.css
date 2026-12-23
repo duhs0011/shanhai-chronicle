@@ -23,6 +23,9 @@
 #chronicle #event-place {color:#535e54;gap:4px;font-size:12.5px;text-align:left;min-height:29px;text-shadow:0 0 3px #fffdf1,0 0 4px #fffeef,0 0 5px #fff}
 #chronicle #event-place:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 #event-place svg {width:14px;height:14px}
+#event-context {margin:0 0 12px;padding:8px 11px;background:#eff3eb;border-left:3px solid #66917f;
+  border-radius:2px 8px 8px 2px;color:#3e554b;font:400 13px/1.6 var(--sans)}
+#event-context strong {display:block;color:#194f43;font-size:14px;margin-bottom:1px}
 .event-copy {padding:clamp(11px,1.7vh,20px) var(--gutter) clamp(12px,1.9vh,22px)}
 #event-people {display:flex;flex-wrap:wrap;gap:4px 15px;color:#636960;font:12px/1.6 var(--sans);margin-bottom:7px}
 #event-people b {font:650 16px/1.35 var(--serif);color:#813b2e;margin-right:6px}

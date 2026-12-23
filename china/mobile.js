@@ -15,10 +15,14 @@ function mobileSummary() {
   const title = $('m-read').querySelector('b');
   const same = event && event.year === state.year;
   title.textContent = event ? event.title : '政权图例';
+  $('m-read').classList.toggle('replay',Boolean(event && !same));
+  $('m-read').classList.toggle('long-event',Boolean(event && (event.title.length>7 ||
+    (count>1 && event.title.length+event.place[0].length>8))));
   $('m-place').textContent = event ? (same ? event.place[0] : '回看 ' + shortYear(event.year)) : $('slice-range').textContent;
   $('m-same').hidden = !(count > 1);
   $('m-same').textContent = count > 1 ? '同年 ' + count + ' 件' : '';
   $('m-read').dataset.panel = event ? 'story' : 'legend';
+  $('m-read').setAttribute('aria-label',event ? (same ? '查看' : '回看')+shortYear(event.year)+'，'+event.title+'，'+event.place[0] : '政权图例');
 }
 
 // A drawer overlays the map without changing its scale or geographic centre.
