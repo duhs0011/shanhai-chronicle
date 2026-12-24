@@ -50,7 +50,7 @@
 </style>
 <!-- end navigation -->
 <script type="application/json" id="boundary-data" data-src="atlas-data/modern-boundaries-base.a3cd3ae7fa4b13682390.js"></script>
-<script type="application/json" id="heritage-code" data-src="heritage.js?v=5efdc7ff452ea5d6"></script>
+<script type="application/json" id="heritage-code" data-src="heritage.js?v=b5e133308a778160"></script>
 <style>
 :root {
   color-scheme: light;
@@ -351,9 +351,30 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
     content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:4px;background:currentColor;
   }
   .m-sheet-bar button:focus-visible {outline-offset:-3px}
+  #m-tabs button:focus-visible {outline:none;background:#f4ede3;border-radius:10px}
   #atlas-panel #legend-title {display:none}
   #m-legend-date {font:650 15px/1.4 var(--serif);color:var(--m-deep);padding-left:4px}
-  #atlas-panel #heritage-panel {padding-top:12px;border-bottom:0;margin-bottom:0}
+  #atlas-panel #heritage-panel {padding-top:6px;border-bottom:0;margin-bottom:0}
+  #atlas-panel #heritage-heading,#atlas-panel .heritage-total {display:none}
+  #atlas-panel #heritage-panel .heritage-map-key {display:none}
+  #m-catalogue-tools {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #m-catalogue-tools label {position:relative;display:flex;min-height:44px;align-items:center;gap:6px;
+    color:var(--m-deep);font:650 16px/1.3 var(--sans);padding:0 2px;min-width:0}
+  #m-catalogue-label {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #m-catalogue-tools select {position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+  #m-catalogue-tools label:has(select:focus-visible) {outline:2px solid #347765;border-radius:6px}
+  #m-catalogue-tools svg {flex:none;width:16px;height:16px;pointer-events:none}
+  #heritage-browse .heritage-filters {grid-template-columns:minmax(0,1fr) 110px}
+  #heritage-browse .heritage-filters select {text-overflow:ellipsis}
+  #m-catalogue-map {flex:none;display:flex;align-items:center;position:relative;gap:7px;min-height:44px;
+    padding:0 2px;border:0;background:none;color:#41645b;font:500 13px/1.3 var(--sans)}
+  #m-catalogue-map::after {content:'';width:36px;height:22px;border-radius:12px;background:#c6cec7}
+  #m-catalogue-map::before {content:'';position:absolute;right:18px;width:18px;height:18px;
+    border-radius:50%;background:#fff;box-shadow:0 1px 3px #254f4238}
+  #m-catalogue-map[aria-checked=true]::after {background:#216052}
+  #m-catalogue-map[aria-checked=true]::before {right:4px}
+  #atlas-panel #heritage-count {margin:0 2px 10px}
+  #atlas-panel :is(#heritage-retry,#m-catalogue-retry) {min-height:44px;margin:0}
   #heritage-browse #heritage-photo-filter {
     width:80px;height:44px;padding:0;border:6px solid transparent;background:#ebefe7 padding-box;
     color:#1e5749;border-radius:22px;font-weight:600;white-space:nowrap;
@@ -757,7 +778,7 @@ const openingMap = paintOpeningMap({"land":["qpCoFmBqBGSER","ysCoHOBBDVRCYDE","+
         <button type="button" id="m-zoom-in" data-use="zoom-in" aria-label="放大地图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
       </div>
       <button data-show="legend">政权图例</button><button data-use="compare-regimes">同期对照</button>
-      <button data-show="heritage" hidden>国保名录</button>
+      <button data-show="heritage">国保名录</button>
       <button id="m-immersive">沉浸看图</button><button data-use="share-map">分享当前地图</button><button data-use="open-sources">数据与说明</button>
     </div>
     <aside class="panel" id="atlas-panel" aria-label="地图详情">
@@ -765,7 +786,7 @@ const openingMap = paintOpeningMap({"land":["qpCoFmBqBGSER","ysCoHOBBDVRCYDE","+
         <div id="m-tabs" role="tablist" aria-label="地图详情">
           <button id="m-tab-story" role="tab" data-show="story" aria-controls="chronicle" aria-selected="true" tabindex="0">历史事件</button>
           <button id="m-tab-legend" role="tab" data-show="legend" aria-controls="legend-panel" aria-selected="false" tabindex="-1">政权图例</button>
-          <button id="m-tab-heritage" role="tab" data-show="heritage" aria-controls="heritage-panel" aria-selected="false" tabindex="-1" hidden>国保文物</button>
+          <button id="m-tab-heritage" role="tab" data-show="heritage" aria-controls="heritage-panel" aria-selected="false" tabindex="-1">国保文物</button>
         </div>
         <button type="button" id="m-close" aria-label="收起详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
@@ -1524,10 +1545,19 @@ document.getElementById('map').append(document.getElementById('map-actions').con
       <section class="heritage-panel" id="heritage-panel" aria-labelledby="heritage-heading" hidden>
         <h2 id="heritage-heading">全国重点文物保护单位</h2>
         <p class="heritage-total">5,058 处 · 50 条合并项目</p>
-        <p id="heritage-count"></p>
+        <div class="m-only" id="m-catalogue-tools" hidden>
+          <label>
+            <span id="m-catalogue-label" aria-hidden="true"></span>
+            <select id="m-catalogue-category" aria-label="文物类别"></select>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          </label>
+          <button id="m-catalogue-map" type="button" role="switch" aria-checked="false">地图标注</button>
+        </div>
+        <p id="heritage-count" role="status"></p>
+        <button type="button" class="heritage-secondary" id="m-catalogue-retry" hidden>重新加载</button>
         <p class="heritage-map-key"><span class="heritage-pin-key">参考点位</span><span class="heritage-region-key">地区索引</span></p>
         <div id="heritage-nearby" hidden></div>
-        <div id="heritage-browse">
+        <div id="heritage-browse" hidden>
           <div class="heritage-filters">
             <label class="sr-only" for="heritage-search">按名称或地区查找</label>
             <input id="heritage-search" type="search" placeholder="搜索名称、地区或编号">
@@ -2911,7 +2941,7 @@ function commitYear(year,entry) {
     }
     state.cityControlMarkers = typeof annualMarkers==='function' ? annualMarkers(year) : year < 1912 ? [] : [...new Set(availableCities().map((city) => controlAtCity(city,year)).filter(Boolean))];
     if (!state.activeFeatures.concat(state.cityControlMarkers).some((f) => f.title === state.highlighted)) state.highlighted = null;
-    if (!heritage?.enabled || (atlasHandheld.matches && $('atlas-panel').dataset.tab!=='heritage')) $('atlas-panel').scrollTop = 0;
+    if (atlasHandheld.matches ? $('atlas-panel').dataset.tab!=='heritage' : !heritage?.enabled) $('atlas-panel').scrollTop = 0;
     $('slice-range').textContent = year === 1945 ? '1945年末 · 抗战胜利后' : yearRange(range.from,range.to);
     renderLegend();
     hideTooltip();
@@ -2932,7 +2962,9 @@ function commitYear(year,entry) {
   else { globalThis.showOpeningStory?.(year); globalThis.mobileSummary?.(); }
   updateStepButtons();
   mapSharing?.sync();
-  if (heritage?.enabled) {
+  const drawer = $('atlas-panel');
+  if (heritage?.enabled || (heritage?.catalogueCategory != null &&
+      drawer.classList.contains('m-expanded') && drawer.dataset.tab === 'heritage')) {
     heritage.updateYear();
     hideTooltip();
     scheduleMap();
@@ -3344,7 +3376,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=05880d47ee1e019c';
+const toolsURL = 'map-tools.js?v=27d8bfe657282448';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';
@@ -3463,7 +3495,7 @@ installDirectory = () => {
   const originalLabel=canvas.getAttribute('aria-label');
   const panel=$('atlas-panel');
   const resetStoryScroll=()=>{
-    if(!heritage?.enabled || (atlasHandheld.matches && panel.dataset.tab==='story')) panel.scrollTop=0;
+    if(atlasHandheld.matches ? panel.dataset.tab==='story' : !heritage?.enabled) panel.scrollTop=0;
   };
   const params=storyLink;
   const eventLayer=eventMapLayer(params);
@@ -4421,11 +4453,13 @@ function loadMapTools() {
   toolsLoading = true;
   const script = document.createElement('script');
   script.src = toolsURL;
+  script.onload = () => window.mobileAtlas?.toolsReady?.();
   script.onerror = () => {
     script.remove();
     toolsLoading = false;
     waitingControl?.removeAttribute('aria-busy');
     $('tools-status').textContent = '城市和图层工具加载失败，点相应按钮重试';
+    window.mobileAtlas?.toolsReady?.();
   };
   document.head.append(script);
 }
@@ -4827,7 +4861,7 @@ function initMobileAtlas() {
   function showSheet(tab = $('m-read').dataset.panel) {
     if (!atlasHandheld.matches) return;
     const active=tabs.find(item=>item.dataset.show===tab);
-    if (!active || (tab==='heritage' && $('heritage-panel').hidden)) return;
+    if (!active) return;
     stopPlaying();
     popover();
     if (tab==='story') {
@@ -4842,6 +4876,7 @@ function initMobileAtlas() {
       item.setAttribute('aria-selected',String(item===active));
       item.tabIndex=item===active?0:-1;
     }
+    if (tab==='heritage') openCatalogue();
     panel.scrollTop=0;
     active.focus({preventScroll:true});
     fitKeyboard();
@@ -4908,18 +4943,44 @@ function initMobileAtlas() {
     else if (body.classList.contains('m-immersive')) immersive(false);
   });
   const heritagePanel=$('heritage-panel');
-  const heritageState=()=>{
-    for(const b of document.querySelectorAll('[data-show="heritage"]')) b.hidden=heritagePanel.hidden;
-    if(heritagePanel.hidden && expanded() && panel.dataset.tab==='heritage') showSheet('legend');
+  const catalogueTools=$('m-catalogue-tools'), catalogueRetry=$('m-catalogue-retry');
+  let catalogueTimer, layerTimer, toolsFailed=false;
+  function catalogueUnavailable() {
+    $('heritage-count').textContent='国保名录暂时无法加载，请重试。';
+    catalogueRetry.hidden=false;
+  }
+  function openCatalogue() {
+    clearTimeout(catalogueTimer);
+    catalogueRetry.hidden=true;
+    if (heritage?.openCatalogue) {
+      catalogueTools.hidden=false;
+      heritage.openCatalogue();
+      return;
+    }
+    // The drawer can open before the deferred map tools have finished loading.
+    $('heritage-count').textContent='正在载入国保名录…';
+    catalogueTimer=setTimeout(catalogueUnavailable,12000);
+    loadMapTools();
+  }
+  window.mobileAtlas.toolsReady=()=>{
+    clearTimeout(catalogueTimer);
+    clearTimeout(layerTimer);
+    toolsFailed=!heritage;
+    if (dialog.open && dialog.dataset.mode==='layers') syncCategories();
+    if (!expanded() || panel.dataset.tab!=='heritage') return;
+    if (heritage?.openCatalogue) openCatalogue();
+    else catalogueUnavailable();
   };
-  new MutationObserver(heritageState).observe(heritagePanel,{attributes:true,attributeFilter:['hidden']});
+  catalogueRetry.onclick=()=>{
+    if (toolsLoading && !heritage?.openCatalogue) location.reload();
+    else openCatalogue();
+  };
   for (const id of ['heritage-detail','heritage-nearby']) {
     const section=$(id);
     new MutationObserver(()=>{
       if (!section.hidden) showSheet('heritage');
     }).observe(section,{attributes:true,attributeFilter:['hidden']});
   }
-  heritageState();
 
   // Pull the handle up to read, or pull the sticky title bar down to dismiss.
   for(const el of [grip,$('m-summary'),bar,head]) {
@@ -4975,10 +5036,10 @@ function initMobileAtlas() {
       categories.children[i].setAttribute('aria-pressed',String(checked));
       if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
     });
-    const busy=categoryControl.hasAttribute('aria-busy');
-    const failed=!busy && ($('heritage-category-label').textContent==='重新选择' || $('heritage-retry')?.hidden===false);
+    const busy=categoryControl.hasAttribute('aria-busy') || (!heritage && !toolsFailed && !categories.hidden);
+    const failed=toolsFailed || (!busy && heritage?.enabled && $('heritage-retry')?.hidden===false);
     if (busy) current='加载中…';
-    else if (failed) current='加载失败，点选重试';
+    else if (failed) current='加载失败，点此重试';
     categoryButton.dataset.active=String(heritage?.category!=null && !failed);
     categoryChoice.hidden=categories.hidden && heritage?.category==null && !busy && !failed;
     $('m-heritage-state').textContent=current;
@@ -4988,10 +5049,23 @@ function initMobileAtlas() {
     categories.hidden=!open;
     categoryButton.setAttribute('aria-expanded',String(open));
     categoryChoice.setAttribute('aria-expanded',String(open));
+    if (open && !heritage) {
+      toolsFailed=false;
+      clearTimeout(layerTimer);
+      layerTimer=setTimeout(()=>{
+        if (!heritage) { toolsFailed=true; syncCategories(); }
+      },12000);
+      loadMapTools();
+    }
     syncCategories();
-    if(open && !categoryMenu.children.length) whenToolsReady(categoryControl,syncCategories);
   }
-  categoryButton.onclick=categoryChoice.onclick=()=>expandCategories(categories.hidden);
+  categoryButton.onclick=()=>expandCategories(categories.hidden);
+  categoryChoice.onclick=()=>{
+    if (toolsFailed && toolsLoading) location.reload();
+    else if (toolsFailed) expandCategories(true);
+    else if (heritage?.enabled && $('heritage-retry')?.hidden===false) $('heritage-retry').click();
+    else expandCategories(categories.hidden);
+  };
 
   const yearForm=$('m-year-form'), number=$('m-year-input'), hint=$('m-year-error');
   let bce;
@@ -5121,6 +5195,7 @@ function initMobileAtlas() {
     popover();
     closeSheet();
     body.classList.remove('m-immersive');
+    heritagePanel.hidden=!atlasHandheld.matches && !heritage?.enabled;
     for(const {tab,content,label} of sections) {
       if (atlasHandheld.matches) {
         content.setAttribute('role','tabpanel');

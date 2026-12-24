@@ -36,7 +36,12 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     return latest;
   };
   let catalogue;
-  let activeCategory = null;
+  // The catalogue is readable even with its markers switched off.
+  let activeCategory = null, catalogueYear;
+  let onMap = false;
+  const panel = $('heritage-panel');
+  const chooser = $('m-catalogue-category');
+  const mapSwitch = $('m-catalogue-map');
   let selected = null;
   let matched = [];
   let active = [];
@@ -83,7 +88,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   browse.prepend(mode,note,priority);
   count.after(retry);
   $('heritage-status').after(jump);
-  $('map-prompts').append(peek);
+  // Cached documents from before the shared action row only have #map.
+  ($('map-prompts') || $('map')).append(peek);
   let currentOnly = false;
   let localCount = 0;
   let jumpYear;
@@ -98,7 +104,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   }
   allButton.addEventListener('click', () => chooseScope(false));
   currentButton.addEventListener('click', () => chooseScope(true));
-  retry.addEventListener('click', () => setCategory(activeCategory,savedRestore));
+  retry.addEventListener('click', () => setCategory(activeCategory,savedRestore,undefined,onMap));
   peek.addEventListener('click', () => {
     $('heritage-panel').scrollIntoView({block:'start'});
     $('heritage-heading').tabIndex = -1;
@@ -161,7 +167,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     }
   }
   function updatePeek() {
-    peek.hidden = activeCategory === null || !!selected;
+    peek.hidden = !onMap || !!selected;
     if (peek.hidden) return;
     let msg = active.length ? '当年可见 ' + active.length.toLocaleString('zh-CN') + ' 条' :
       matched.length ? '本年暂无标注' : '无匹配结果';
@@ -241,6 +247,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
 
   function updateYear() {
     if (!catalogue) return;
+    catalogueYear = state.year;
     active = matched.filter(site => availableAt(site,state.year));
     if (active.length !== visible.size || active.some(site => !visible.has(site))) {
       visible = new Set(active);
@@ -426,11 +433,11 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     selected = site;
     $('heritage-detail').hidden = !site;
     $('heritage-browse').hidden = Boolean(site);
-    ticks.hidden = !site?.events.length;
+    ticks.hidden = !onMap || !site?.events.length;
     nearby.hidden = true;
     if (site) {
       stopPlaying();
-      if (center) {
+      if (center && onMap) {
         const [,regionLon,regionLat] = heritageProvinces[site.province];
         const zoom = narrowLayout.matches ? view.zoom : site.coordinateSource ? Math.max(view.zoom,4) : 2;
         Object.assign(view,{lon:site.lon ?? regionLon,lat:site.lat ?? regionLat,zoom});
@@ -448,7 +455,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
 
   function markers() {
     drawn = [];
-    if (!catalogue) return drawn;
+    if (!onMap || !catalogue) return drawn;
     // Only the selected point has precedence when assigning cluster anchors.
     const priority = selected?.coordinateSource && visible.has(selected) ? selected : null;
     const onScreen = (x,y,r) => x >= r && y >= r && x <= view.width-r && y <= view.height-r;
@@ -588,7 +595,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   }
 
   function hit(x,y,radius = 11) {
-    if (activeCategory === null) return;
+    if (!onMap) return;
     let nearest;
     let distance = Infinity;
     for (const marker of drawn) {
@@ -633,24 +640,57 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     scheduleMap();
   }
 
-  async function setCategory(category, restore, preloaded) {
-    if (category !== null && (!Number.isInteger(category) || !heritagePacks[category])) return false;
-    if (activeCategory === category && !restore && retry.hidden) return !loading;
-    const ticket = ++requestId;
-    savedRestore = restore;
-    activeCategory = category;
-    const enabled = category !== null;
-    const live = $('heritage-load-status');
-    if (live) live.textContent = '';
-    const name = enabled ? heritageCategories[category] : '国保文物';
+  function syncLayer() {
+    const category = onMap ? activeCategory : null;
+    const name = onMap ? heritageCategories[category] : '国保文物';
     categoryLabel.textContent = compactCategoryLabels[name] ?? name;
-    categoryControl.setAttribute('aria-label',enabled ? '国保文物类别，当前显示' + name : '国保文物类别');
-    categoryControl.setAttribute('data-active',String(enabled));
+    categoryControl.setAttribute('aria-label',onMap ? '国保文物类别，当前显示' + name : '国保文物类别');
+    categoryControl.setAttribute('data-active',String(onMap));
+    if (onMap && loading) categoryControl.setAttribute('aria-busy','true');
+    else categoryControl.removeAttribute('aria-busy');
     categoryOptions.forEach((option,index) => {
       option.setAttribute('aria-checked',String(index === (category ?? heritageCategories.length)));
     });
-    $('heritage-panel').hidden = !enabled;
-    if (enabled && $('heritage-panel').parentElement) $('heritage-panel').parentElement.scrollTop = 0;
+    panel.hidden = !onMap && !(chooser && atlasHandheld.matches);
+    if (chooser && activeCategory !== null) {
+      chooser.selectedIndex = activeCategory;
+      const label = $('m-catalogue-label');
+      if (label) label.textContent = heritageCategories[activeCategory];
+    }
+    mapSwitch?.setAttribute('aria-checked',String(onMap));
+    ticks.hidden = !onMap || !selected?.events.length;
+    updatePeek();
+  }
+
+  function showOnMap(show) {
+    onMap = show;
+    drawn = [];
+    if (!onMap) view.zoom = Math.min(view.zoom,maximumZoom());
+    else if (catalogueYear !== state.year) updateYear();
+    syncLayer();
+    hideTooltip();
+    scheduleMap();
+  }
+
+  async function setCategory(category, restore, preloaded, show = true) {
+    if (category === null) {
+      showOnMap(false);
+      return true;
+    }
+    if (!Number.isInteger(category) || !heritagePacks[category]) return false;
+    if (activeCategory === category && !restore && retry.hidden) {
+      if (show !== onMap) showOnMap(show);
+      return !loading;
+    }
+    const ticket = ++requestId;
+    savedRestore = restore;
+    activeCategory = category;
+    onMap = show;
+    const live = $('heritage-load-status');
+    const name = heritageCategories[category];
+    if (panel.parentElement && (!atlasHandheld.matches || panel.parentElement.dataset.tab === 'heritage')) {
+      panel.parentElement.scrollTop = 0;
+    }
     regionScope = undefined;
     search.value = province.value = '';
     if (restore) {
@@ -658,7 +698,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       photoFilter.setAttribute('aria-pressed','false');
     }
     catalogue = null;
-    loading = enabled;
+    loading = true;
     matched = [];
     active = [];
     exact = [];
@@ -668,55 +708,59 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     visible.clear();
     photosBySite.clear();
     retry.hidden = true;
-    categoryControl.removeAttribute('aria-busy');
     select(null);
     browse.hidden = true;
-    updatePeek();
-    if (!enabled) {
-      view.zoom = Math.min(view.zoom,maximumZoom());
-      return true;
-    }
+    syncLayer();
     count.textContent = '正在加载' + name + '…';
     if (live) live.textContent = count.textContent;
-    categoryControl.setAttribute('aria-busy','true');
-    let pack;
     try {
-      const result = preloaded ?? load(category);
-      pack = result.then ? await result : result;
+      const pack = await (preloaded ?? load(category));
+      if (ticket !== requestId) return false;
+      if (!heritageProvinces) addOptions(province,pack.provinces.map(([label]) => label));
+      heritageProvinces = pack.provinces;
+      catalogue = pack.sites;
+      for (const photo of pack.photos) {
+        const [id] = photo;
+        if (!photosBySite.has(id)) photosBySite.set(id,[]);
+        photosBySite.get(id).push(photo);
+      }
+      browse.hidden = false;
+      refreshMatches();
+      if (live) live.textContent = name + '已加载，' + count.textContent;
+      if (restore?.nationalId && onMap) {
+        const site = catalogue.find(item => item.nationalId === restore.nationalId);
+        if (!site) return false;
+        select(site,false,true);
+      }
+      return true;
     } catch {
       if (ticket !== requestId) return false;
-      loading = false;
       catalogue = null;
+      exact = regionCounts = drawn = [];
+      browse.hidden = true;
       count.textContent = name + '加载失败，请重试。';
       if (live) live.textContent = count.textContent;
       retry.hidden = false;
-      updatePeek();
       return false;
     } finally {
-      if (ticket === requestId) categoryControl.removeAttribute('aria-busy');
+      if (ticket === requestId) {
+        loading = false;
+        syncLayer();
+        scheduleMap();
+      }
     }
-    if (ticket !== requestId) return false;
-    if (!heritageProvinces) addOptions(province,pack.provinces.map(([label]) => label));
-    heritageProvinces = pack.provinces;
-    catalogue = pack.sites;
-    for (const photo of pack.photos) {
-      const [id] = photo;
-      if (!photosBySite.has(id)) photosBySite.set(id,[]);
-      photosBySite.get(id).push(photo);
-    }
-    loading = false;
-    browse.hidden = false;
-    refreshMatches();
-    if (live) live.textContent = name + '已加载，' + count.textContent;
-    if (restore?.nationalId) {
-      const site = catalogue.find(item => item.nationalId === restore.nationalId);
-      if (!site) return false;
-      select(site,false,true);
-    }
-    return true;
   }
 
-  const {categoryOptions,openMenu} = menu ?? createHeritageMenu(() => activeCategory,setCategory);
+  const {categoryOptions,openMenu} = menu ?? createHeritageMenu(() => onMap ? activeCategory : null,setCategory);
+  if (chooser) {
+    addOptions(chooser,heritageCategories);
+    chooser.addEventListener('change', () => setCategory(chooser.selectedIndex,undefined,undefined,onMap));
+    mapSwitch.addEventListener('click', () => {
+      if (activeCategory !== null) showOnMap(!onMap);
+    });
+    atlasHandheld.addEventListener('change',syncLayer);
+    syncLayer();
+  }
   for (const [control,event] of [[search,'input'],[province,'change']]) {
     control.addEventListener(event, () => {
       regionScope = undefined;
@@ -757,10 +801,16 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   }
 
   return {
-    get enabled(){return activeCategory !== null;},
-    get category(){return activeCategory;},
-    get selected(){return selected;},
-    get pending(){return loading;},
+    get enabled(){return onMap;},
+    get category(){return onMap ? activeCategory : null;},
+    get catalogueCategory(){return activeCategory;},
+    openCatalogue(){
+      if (activeCategory === null) return setCategory(heritageCategories.indexOf('古建筑'),undefined,undefined,false);
+      // Skip per-year list work while both the layer and the drawer are closed.
+      if (catalogueYear !== state.year) updateYear();
+    },
+    get selected(){return onMap ? selected : null;},
+    get pending(){return onMap && loading;},
     restore(category,nationalId){return setCategory(category,{nationalId});},
     setCategory, updateYear, updateCity, markers, draw, hit, openMarker, caption, openMenu,
   };

@@ -26,14 +26,24 @@ const heritageDownloads = new Map();
 const retryHeritageDownload = new Set();
 function loadHeritageCategory(category) {
   if (!heritageDownloads.has(category)) {
-    const signal = globalThis.AbortSignal?.timeout?.(20000);
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const cache = retryHeritageDownload.delete(category) ? 'reload' : 'force-cache';
-    const pending = fetch(heritagePacks[category].file,{signal,cache})
+    // Cover both the request and the response body, including browsers without AbortSignal.timeout.
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Heritage catalogue timed out'));
+        controller?.abort();
+      }, 12000);
+    });
+    const request = fetch(heritagePacks[category].file,{signal:controller?.signal,cache})
       .then(response => {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
-      })
+      });
+    const pending = Promise.race([request,timeout])
       .then(data => decodeHeritagePack(data,category))
+      .finally(() => clearTimeout(timer))
       .catch(error => {
         heritageDownloads.delete(category);
         retryHeritageDownload.add(category);
@@ -46,7 +56,7 @@ function loadHeritageCategory(category) {
 
 const pinColors = ['#855721','#694261','#21645d','#36588b','#8f4033','#4f5e60'];
 
-function createHeritageMenu(getCategory,setCategory,onOpen) {
+function createHeritageMenu(getCategory,setCategory) {
   const heritageCategories = heritagePacks.map(pack => pack.name);
   const categoryControl = $('heritage-layer-control');
   const categoryMenu = $('heritage-category-menu');
@@ -105,7 +115,6 @@ function createHeritageMenu(getCategory,setCategory,onOpen) {
     categoryControl.setAttribute('aria-expanded','true');
     hideTooltip();
     focusCategoryOption(option);
-    onOpen?.();
   }
 
   function closeCategoryMenu(restoreFocus = false) {
@@ -152,70 +161,4 @@ function createHeritageMenu(getCategory,setCategory,onOpen) {
   window.addEventListener('scroll', () => closeCategoryMenu(), {passive:true});
   window.addEventListener('resize', () => closeCategoryMenu());
   return {categoryOptions,openMenu};
-}
-
-// Opening the picker requires no request. While the user chooses, fetch only
-// the code for the panel. The selected data pack can download in parallel.
-function createHeritageLauncher(install) {
-  let layer, pending, ticket = 0, requested = null;
-  const control = $('heritage-layer-control');
-  const label = $('heritage-category-label');
-  const live = $('heritage-load-status');
-  const menu = createHeritageMenu(() => layer ? layer.category : requested,choose,ensurePanel);
-
-  function ensurePanel() {
-    if (pending) return pending;
-    pending = new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = $('heritage-code').dataset.src;
-      script.onload = () => {
-        layer = createHeritageLayer(loadHeritageCategory,menu);
-        install(layer);
-        resolve(true);
-      };
-      script.onerror = () => {
-        pending = null;
-        resolve(false);
-      };
-      document.head.append(script);
-    });
-    return pending;
-  }
-
-  async function choose(category,restore) {
-    const current = ++ticket;
-    requested = category;
-    if (!layer) {
-      if (category === null) {
-        label.textContent = '国保文物';
-        live.textContent = '';
-        control.removeAttribute('aria-busy');
-        scheduleMap();
-        return true;
-      }
-      label.textContent = '加载中…';
-      control.setAttribute('aria-busy','true');
-      // Keep failures for the panel to render, without an unhandled rejection.
-      const pack = loadHeritageCategory(category);
-      pack.catch(() => {});
-      const ok = await ensurePanel();
-      if (ticket !== current) return false;
-      control.removeAttribute('aria-busy');
-      if (!ok) {
-        requested = null;
-        label.textContent = '重新选择';
-        live.textContent = '国保文物加载失败，请重新选择类别';
-        return false;
-      }
-      return layer.setCategory(category,restore,pack);
-    }
-    return layer.setCategory(category,restore);
-  }
-  return {
-    get pending(){return requested !== null;},
-    get category(){return requested;},
-    get enabled(){return requested !== null;},
-    restore(category,nationalId){return choose(category,{nationalId});},
-    markers(){return [];}, draw(){}, updateYear(){}, updateCity(){}, hit(){},
-  };
 }

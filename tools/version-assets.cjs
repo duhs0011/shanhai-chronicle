@@ -136,7 +136,7 @@ const catalog = Object.entries(JSON.parse(read('../tools/historic-places.json'))
 const placePeriods = Object.fromEntries(catalog.filter(([,c]) => c.spans.length).map(([id,c]) => [id,c.spans]));
 const placeBreaks = Object.fromEntries(catalog.filter(([,c]) => c.breaks).map(([id,c]) => [id,c.breaks]));
 const bundle = read('map-tools.js').replace(/(\/\/ generate tools)[\s\S]*?(\/\/ end tools)/,(_,start,end) =>
-  start+'\n'+sources(['modern-cities.js','city-control-early.js','city-control-late.js','heritage-menu.js','share-view.js'])+'\n'+end)
+  start+'\n'+sources(['modern-cities.js','city-control-early.js','city-control-late.js','heritage-menu.js','heritage.js','share-view.js'])+'\n'+end)
   .replace(/(\/\/ generate dated seats)[\s\S]*?(\/\/ end dated seats)/,(_,start,end) =>
     start+'\n'+constant('datedSeats',JSON.parse(read('../tools/dated-seats.json')))+'\n'+end)
   .replace(/(\/\/ generate place periods)[\s\S]*?(\/\/ end place periods)/,(_,start,end) =>

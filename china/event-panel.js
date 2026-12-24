@@ -4,7 +4,7 @@
   const originalLabel=canvas.getAttribute('aria-label');
   const panel=$('atlas-panel');
   const resetStoryScroll=()=>{
-    if(!heritage?.enabled || (atlasHandheld.matches && panel.dataset.tab==='story')) panel.scrollTop=0;
+    if(atlasHandheld.matches ? panel.dataset.tab==='story' : !heritage?.enabled) panel.scrollTop=0;
   };
   const params=storyLink;
   const eventLayer=eventMapLayer(params);

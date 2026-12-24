@@ -57,7 +57,7 @@ function initMobileAtlas() {
   function showSheet(tab = $('m-read').dataset.panel) {
     if (!atlasHandheld.matches) return;
     const active=tabs.find(item=>item.dataset.show===tab);
-    if (!active || (tab==='heritage' && $('heritage-panel').hidden)) return;
+    if (!active) return;
     stopPlaying();
     popover();
     if (tab==='story') {
@@ -72,6 +72,7 @@ function initMobileAtlas() {
       item.setAttribute('aria-selected',String(item===active));
       item.tabIndex=item===active?0:-1;
     }
+    if (tab==='heritage') openCatalogue();
     panel.scrollTop=0;
     active.focus({preventScroll:true});
     fitKeyboard();
@@ -138,18 +139,44 @@ function initMobileAtlas() {
     else if (body.classList.contains('m-immersive')) immersive(false);
   });
   const heritagePanel=$('heritage-panel');
-  const heritageState=()=>{
-    for(const b of document.querySelectorAll('[data-show="heritage"]')) b.hidden=heritagePanel.hidden;
-    if(heritagePanel.hidden && expanded() && panel.dataset.tab==='heritage') showSheet('legend');
+  const catalogueTools=$('m-catalogue-tools'), catalogueRetry=$('m-catalogue-retry');
+  let catalogueTimer, layerTimer, toolsFailed=false;
+  function catalogueUnavailable() {
+    $('heritage-count').textContent='国保名录暂时无法加载，请重试。';
+    catalogueRetry.hidden=false;
+  }
+  function openCatalogue() {
+    clearTimeout(catalogueTimer);
+    catalogueRetry.hidden=true;
+    if (heritage?.openCatalogue) {
+      catalogueTools.hidden=false;
+      heritage.openCatalogue();
+      return;
+    }
+    // The drawer can open before the deferred map tools have finished loading.
+    $('heritage-count').textContent='正在载入国保名录…';
+    catalogueTimer=setTimeout(catalogueUnavailable,12000);
+    loadMapTools();
+  }
+  window.mobileAtlas.toolsReady=()=>{
+    clearTimeout(catalogueTimer);
+    clearTimeout(layerTimer);
+    toolsFailed=!heritage;
+    if (dialog.open && dialog.dataset.mode==='layers') syncCategories();
+    if (!expanded() || panel.dataset.tab!=='heritage') return;
+    if (heritage?.openCatalogue) openCatalogue();
+    else catalogueUnavailable();
   };
-  new MutationObserver(heritageState).observe(heritagePanel,{attributes:true,attributeFilter:['hidden']});
+  catalogueRetry.onclick=()=>{
+    if (toolsLoading && !heritage?.openCatalogue) location.reload();
+    else openCatalogue();
+  };
   for (const id of ['heritage-detail','heritage-nearby']) {
     const section=$(id);
     new MutationObserver(()=>{
       if (!section.hidden) showSheet('heritage');
     }).observe(section,{attributes:true,attributeFilter:['hidden']});
   }
-  heritageState();
 
   // Pull the handle up to read, or pull the sticky title bar down to dismiss.
   for(const el of [grip,$('m-summary'),bar,head]) {
@@ -205,10 +232,10 @@ function initMobileAtlas() {
       categories.children[i].setAttribute('aria-pressed',String(checked));
       if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
     });
-    const busy=categoryControl.hasAttribute('aria-busy');
-    const failed=!busy && ($('heritage-category-label').textContent==='重新选择' || $('heritage-retry')?.hidden===false);
+    const busy=categoryControl.hasAttribute('aria-busy') || (!heritage && !toolsFailed && !categories.hidden);
+    const failed=toolsFailed || (!busy && heritage?.enabled && $('heritage-retry')?.hidden===false);
     if (busy) current='加载中…';
-    else if (failed) current='加载失败，点选重试';
+    else if (failed) current='加载失败，点此重试';
     categoryButton.dataset.active=String(heritage?.category!=null && !failed);
     categoryChoice.hidden=categories.hidden && heritage?.category==null && !busy && !failed;
     $('m-heritage-state').textContent=current;
@@ -218,10 +245,23 @@ function initMobileAtlas() {
     categories.hidden=!open;
     categoryButton.setAttribute('aria-expanded',String(open));
     categoryChoice.setAttribute('aria-expanded',String(open));
+    if (open && !heritage) {
+      toolsFailed=false;
+      clearTimeout(layerTimer);
+      layerTimer=setTimeout(()=>{
+        if (!heritage) { toolsFailed=true; syncCategories(); }
+      },12000);
+      loadMapTools();
+    }
     syncCategories();
-    if(open && !categoryMenu.children.length) whenToolsReady(categoryControl,syncCategories);
   }
-  categoryButton.onclick=categoryChoice.onclick=()=>expandCategories(categories.hidden);
+  categoryButton.onclick=()=>expandCategories(categories.hidden);
+  categoryChoice.onclick=()=>{
+    if (toolsFailed && toolsLoading) location.reload();
+    else if (toolsFailed) expandCategories(true);
+    else if (heritage?.enabled && $('heritage-retry')?.hidden===false) $('heritage-retry').click();
+    else expandCategories(categories.hidden);
+  };
 
   const yearForm=$('m-year-form'), number=$('m-year-input'), hint=$('m-year-error');
   let bce;
@@ -351,6 +391,7 @@ function initMobileAtlas() {
     popover();
     closeSheet();
     body.classList.remove('m-immersive');
+    heritagePanel.hidden=!atlasHandheld.matches && !heritage?.enabled;
     for(const {tab,content,label} of sections) {
       if (atlasHandheld.matches) {
         content.setAttribute('role','tabpanel');
