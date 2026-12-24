@@ -68,6 +68,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   const jump = create('button','heritage-secondary');
   const retry = create('button','heritage-secondary','重新加载');
   const peek = create('button','heritage-peek');
+  const peekStatus = create('span');
+  peek.append(peekStatus,'查看名录 ›');
   mode.setAttribute('role','group');
   mode.setAttribute('aria-label','名录范围');
   for (const button of [allButton,currentButton,retry,jump,peek]) button.type = 'button';
@@ -81,7 +83,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   browse.prepend(mode,note,priority);
   count.after(retry);
   $('heritage-status').after(jump);
-  $('map').append(peek);
+  $('map-prompts').append(peek);
   let currentOnly = false;
   let localCount = 0;
   let jumpYear;
@@ -165,7 +167,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       matched.length ? '本年暂无标注' : '无匹配结果';
     if (loading) msg = '加载中…';
     if (!retry.hidden) msg = '未能加载';
-    peek.textContent = msg + ' · 查看名录 ›';
+    peekStatus.textContent = msg + ' · ';
+    peek.setAttribute('aria-label',msg + '，查看名录');
   }
 
   function renderResults() {

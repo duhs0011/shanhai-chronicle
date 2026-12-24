@@ -20,8 +20,7 @@
       <button id="event-callout" type="button" aria-controls="event-card">
         <b></b><small></small>${right}
       </button>
-    </div>
-    <div id="event-notice" role="status" hidden></div>`);
+    </div>`);
   document.body.insertAdjacentHTML('beforeend',`
     <dialog id="event-list" aria-labelledby="list-heading">
       <div class="dialog-title"><h2 id="list-heading">政权更替</h2><small>${chronicles.length} 章 · ${calendar.entries.length} 个事件</small>${close}</div>
@@ -157,7 +156,8 @@
   function notify(message,action,run) {
     clearTimeout(noticeTimer);
     notice.hidden=!message;
-    notice.textContent=message || '';
+    notice.replaceChildren();
+    if(message) notice.append(create('span','',message));
     if(action) {
       const button=create('button','',action+' ›');
       button.onclick=()=>{notify();run();};

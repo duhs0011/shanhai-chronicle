@@ -185,6 +185,7 @@ function initMobileAtlas() {
   const layerList=$('m-layer-list'), toggles=$('map-controls').querySelector('.map-layers');
   const categoryMenu=$('heritage-category-menu'), categories=$('m-categories');
   const categoryButton=$('m-heritage'), categoryControl=$('heritage-layer-control');
+  const categoryChoice=$('m-category-choice');
   function syncCategories() {
     const options=[...categoryMenu.querySelectorAll('button')];
     if (categories.children.length!==options.length) {
@@ -204,17 +205,23 @@ function initMobileAtlas() {
       categories.children[i].setAttribute('aria-pressed',String(checked));
       if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
     });
-    if (categoryControl.hasAttribute('aria-busy')) current='加载中…';
-    else if ($('heritage-category-label').textContent==='重新选择' || $('heritage-retry')?.hidden===false) current='加载失败，点选重试';
+    const busy=categoryControl.hasAttribute('aria-busy');
+    const failed=!busy && ($('heritage-category-label').textContent==='重新选择' || $('heritage-retry')?.hidden===false);
+    if (busy) current='加载中…';
+    else if (failed) current='加载失败，点选重试';
+    categoryButton.dataset.active=String(heritage?.category!=null && !failed);
+    categoryChoice.hidden=categories.hidden && heritage?.category==null && !busy && !failed;
     $('m-heritage-state').textContent=current;
   }
   const categoryChanges=new MutationObserver(syncCategories);
   function expandCategories(open) {
     categories.hidden=!open;
     categoryButton.setAttribute('aria-expanded',String(open));
+    categoryChoice.setAttribute('aria-expanded',String(open));
+    syncCategories();
     if(open && !categoryMenu.children.length) whenToolsReady(categoryControl,syncCategories);
   }
-  categoryButton.onclick=()=>expandCategories(categories.hidden);
+  categoryButton.onclick=categoryChoice.onclick=()=>expandCategories(categories.hidden);
 
   const yearForm=$('m-year-form'), number=$('m-year-input'), hint=$('m-year-error');
   let bce;
@@ -282,7 +289,10 @@ function initMobileAtlas() {
     dialog.classList.remove('m-short');
     dialog.style.removeProperty('--keyboard');
     dialog.style.removeProperty('--available');
-    if (dialog.contains(toggles)) $('map-controls').append(toggles);
+    if (dialog.contains(toggles)) {
+      layerList.prepend(categoryButton);
+      $('map-controls').append(toggles);
+    }
     if (dialog.contains(periods)) {
       if (narrowLayout.matches) $('city-tools').before(periods);
       else timeline.append(periods);
@@ -307,8 +317,8 @@ function initMobileAtlas() {
     if(type==='layers') {
       layers.setAttribute('aria-expanded','true');
       layerList.prepend(toggles);
+      toggles.append(categoryButton);
       expandCategories(false);
-      syncCategories();
       categoryChanges.observe(categoryMenu,{childList:true,subtree:true,attributeFilter:['aria-checked']});
       categoryChanges.observe(categoryControl,{attributes:true,attributeFilter:['aria-busy','data-active']});
     } else if(type==='era') {
@@ -359,8 +369,9 @@ function initMobileAtlas() {
     scheduleMap();
   }
   atlasHandheld.addEventListener('change',refresh);
-  mapOverlays.push($('m-head'),more,$('m-stack'),menu,$('city-summary'));
-  new ResizeObserver(()=>scheduleMap()).observe($('city-summary'));
+  mapOverlays.push($('m-head'),more,$('m-stack'),menu,$('city-summary'),$('event-notice'));
+  const overlayResize=new ResizeObserver(()=>scheduleMap());
+  for(const id of ['city-summary','event-notice','map-prompts']) overlayResize.observe($(id));
   refresh();
 }
 initMobileAtlas();
