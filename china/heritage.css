@@ -46,6 +46,10 @@
   content: ""; width: 8px; height: 4px; border: solid currentColor;
   border-width: 0 0 1.5px 1.5px; transform: translateY(-1px) rotate(-45deg);
 }
+.heritage-category-option[data-retry] {grid-template-columns:8px minmax(0,1fr) auto}
+.heritage-category-option[data-retry]::after {
+  content:attr(data-retry); width:auto; height:auto; border:0; transform:none; color:var(--accent-dark);
+}
 @media (hover: hover) {
   .heritage-category-option[aria-checked="false"]:hover { background: #eff3eb; }
 }

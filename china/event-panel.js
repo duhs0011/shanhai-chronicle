@@ -4,7 +4,7 @@
   const originalLabel=canvas.getAttribute('aria-label');
   const panel=$('atlas-panel');
   const resetStoryScroll=()=>{
-    if(atlasHandheld.matches ? panel.dataset.tab==='story' : !heritage?.enabled) panel.scrollTop=0;
+    if(panel.dataset.tab==='story') panel.scrollTop=0;
   };
   const params=storyLink;
   const eventLayer=eventMapLayer(params);
@@ -147,6 +147,7 @@
     const ok=await jumpTo(entry.event.year,entry);
     if(!ok || current!==entry) return;
     if(folded) setFolded(false);
+    if(!atlasHandheld.matches && panel.dataset.tab!=='story') globalThis.mobileAtlas?.showSheet('story');
     resetStoryScroll();
     if(locate || eventLayer.enabled) position(locate);
     if(narrowLayout.matches && $('map').getBoundingClientRect().bottom<110)
@@ -367,12 +368,16 @@
   callout.onclick=()=>{
     stopPlaying();
     if(folded) setFolded(false);
+    if(!atlasHandheld.matches) globalThis.mobileAtlas?.showSheet('story',false);
     card.focus({preventScroll:true});
     root.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   };
   $('event-directory').onclick=menu.onclick=()=>showDirectory();
   $('other-events').onclick=()=>showDirectory(shortYear(state.year));
-  fold.onclick=()=>setFolded(!folded);
+  fold.onclick=()=>{
+    setFolded(!folded);
+    if(folded && !atlasHandheld.matches) globalThis.mobileAtlas?.showSheet('legend');
+  };
   $('event-place').onclick=async()=>{
     const target=current;
     await visit(target,true);

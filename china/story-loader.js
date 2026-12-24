@@ -19,8 +19,12 @@ function waitForStories(direction, auto) {
   loadDirectory();
   return true;
 }
+const storyReload = document.getElementById('story-reload');
+storyReload.onclick=loadDirectory;
 function loadDirectory() {
   if(indexRequest || indexReadyForPanel) return;
+  storyReload.hidden=true;
+  storyReload.previousElementSibling.textContent='正在载入历史事件…';
   const script=indexRequest=document.createElement('script');
   script.src=storyIndexURL;
   script.integrity=storyIndexDigest;
@@ -32,6 +36,8 @@ function loadDirectory() {
   script.onerror=()=>{
     script.remove();
     indexRequest=null;
+    storyReload.previousElementSibling.textContent='历史事件加载失败';
+    storyReload.hidden=false;
     pendingStoryButton?.removeAttribute('aria-busy');
     if(pendingAdvance || pendingStoryButton) document.getElementById('tools-status').textContent='事件目录加载失败，点原按钮重试';
     if(pendingAdvance) {

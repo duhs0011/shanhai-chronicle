@@ -50,7 +50,7 @@
 </style>
 <!-- end navigation -->
 <script type="application/json" id="boundary-data" data-src="atlas-data/modern-boundaries-base.a3cd3ae7fa4b13682390.js"></script>
-<script type="application/json" id="heritage-code" data-src="heritage.js?v=b5e133308a778160"></script>
+<script type="application/json" id="heritage-code" data-src="heritage.js?v=457ecdeaf66afba9"></script>
 <style>
 :root {
   color-scheme: light;
@@ -86,6 +86,79 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
 /* Handheld map. Keep the original article, layer buttons, year form and player. */
 .m-only {display:none}
 #map-prompts {display:contents}
+/* The sidebar and the drawer share one tab list, one set of panels and one catalogue. */
+#atlas-panel:not([data-tab=heritage]) #heritage-panel,
+#atlas-panel:not([data-tab=story]) #chronicle,
+#atlas-panel:not([data-tab=legend]) #legend-panel {display:none}
+#atlas-panel #chronicle {margin-block:0;border-bottom:0}
+#story-wait {display:none}
+#atlas-panel[data-tab=story] #chronicle[hidden] + #story-wait {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:14px;color:var(--muted);font-size:14px
+}
+#story-reload {min-height:40px;white-space:nowrap;color:#205e51}
+.m-sheet-bar {display:flex}
+#m-tabs {display:flex;flex:1;min-width:0;gap:4px}
+#m-tabs button:focus-visible {outline:none;background:#f4ede3;border-radius:10px}
+#atlas-panel #legend-title {display:none}
+#m-legend-date {font:650 15px/1.4 var(--serif);color:var(--m-deep,#183f37);padding-left:4px}
+#atlas-panel #heritage-panel {padding-top:6px;border-bottom:0;margin-bottom:0}
+#atlas-panel #heritage-heading,#atlas-panel .heritage-total {display:none}
+#atlas-panel #heritage-panel .heritage-map-key {display:none}
+#m-catalogue-tools {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#m-catalogue-tools label {position:relative;display:flex;min-height:44px;align-items:center;gap:6px;
+  color:var(--m-deep,#183f37);font:650 16px/1.3 var(--sans);padding:0 2px;min-width:0}
+#m-catalogue-label {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#m-catalogue-tools select {position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+#m-catalogue-tools label:has(select:focus-visible) {outline:2px solid #347765;border-radius:6px}
+#m-catalogue-tools svg {flex:none;width:16px;height:16px;pointer-events:none}
+#heritage-browse .heritage-filters {grid-template-columns:minmax(0,1fr) 110px}
+#heritage-browse .heritage-filters select {text-overflow:ellipsis}
+#m-catalogue-map {flex:none;display:flex;align-items:center;position:relative;gap:7px;min-height:44px;
+  padding:0 2px;border:0;background:none;color:#41645b;font:500 13px/1.3 var(--sans)}
+#m-catalogue-map::after {content:'';width:36px;height:22px;border-radius:12px;background:#c6cec7}
+#m-catalogue-map::before {content:'';position:absolute;right:18px;width:18px;height:18px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 3px #254f4238}
+#m-catalogue-map[aria-checked=true]::after {background:#216052}
+#m-catalogue-map[aria-checked=true]::before {right:4px}
+#atlas-panel #heritage-count {margin:0 2px 10px}
+#atlas-panel :is(#heritage-retry,#m-catalogue-retry) {min-height:44px;margin:0}
+#heritage-browse #heritage-photo-filter {
+  width:80px;height:44px;padding:0;border:6px solid transparent;background:#ebefe7 padding-box;
+  color:#1e5749;border-radius:22px;font-weight:600;white-space:nowrap;
+}
+#heritage-browse #heritage-photo-filter[aria-pressed=true] {background-color:#205e51;color:white}
+#heritage-photo-filter[aria-pressed=true]::before {content:'✓ ';font-size:12px}
+/* Two-way choices keep equal widths, including when the counts change. */
+#m-year-sign,#heritage-browse .heritage-mode {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:2px;border-radius:14px;background:#e9eee7;
+}
+#m-year-sign {width:122px}
+#m-jump #m-year-sign button,#heritage-browse .heritage-mode button {
+  min-width:0;min-height:44px;background:transparent;color:#53665e;white-space:nowrap;font:500 13px/1.3 var(--sans);
+  font-variant-numeric:tabular-nums;padding:0 4px;border:0;border-radius:12px;touch-action:manipulation;
+}
+#m-jump #m-year-sign button[aria-pressed=true],#heritage-browse .heritage-mode button[aria-pressed=true] {
+  background:white;color:#155647;box-shadow:inset 0 0 0 1px #a6c7b6,0 1px 3px #153b301a;font-weight:650;
+}
+
+@media (min-width:951px), (min-width:681px) and (min-height:481px) {
+  #atlas-panel {--side-x:clamp(13px,1.45vw,17px);--sheet-head:48px;
+    padding:0 var(--side-x) 12px;scroll-padding-top:var(--sheet-head);overscroll-behavior:contain}
+  .m-sheet-bar {position:sticky;top:0;z-index:5;height:var(--sheet-head);margin-inline:calc(-1 * var(--side-x));
+    padding-inline:6px;background:var(--paper);box-shadow:inset 0 -1px var(--line)}
+  #m-tabs button {position:relative;flex:1 1 0;min-width:0;white-space:nowrap;border:0;padding:0;
+    background:transparent;color:#52665d;font:500 15px/1.3 var(--sans)}
+  #m-tabs button:hover {color:var(--accent-dark)}
+  #m-tabs button[aria-selected=true] {font-weight:700;color:var(--accent)}
+  #m-tabs button[aria-selected=true]::after {content:'';position:absolute;bottom:0;left:50%;
+    transform:translateX(-50%);width:28px;height:3px;background:currentColor;border-radius:3px}
+  #atlas-panel .legend-heading {min-height:44px;margin:3px 0 0}
+  #heritage-browse .heritage-mode button {min-height:36px}
+  #heritage-browse .heritage-filters {grid-template-columns:minmax(0,1fr) 102px}
+  #m-catalogue-map:hover,#m-catalogue-tools label:hover {color:#12674e}
+  #heritage-browse #heritage-photo-filter {border-width:4px;height:36px}
+}
+
 @media (max-width:680px), (max-width:950px) and (max-height:480px) {
   :root {
     --dock:158px; --edge:14px; --m-top:calc(env(safe-area-inset-top,0px) + 13px);
@@ -274,18 +347,6 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
   #m-jump #periods button::after {content:attr(data-year);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums;opacity:.86}
   #m-jump #periods button[aria-current=true],#m-jump #m-year-form button[type=submit] {color:white;background:#195345}
   #m-year-form {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}
-  /* Two-way choices keep equal widths, including when the counts change. */
-  #m-year-sign,#heritage-browse .heritage-mode {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:2px;border-radius:14px;background:#e9eee7;
-  }
-  #m-year-sign {width:122px}
-  #m-jump #m-year-sign button,#heritage-browse .heritage-mode button {
-    min-width:0;min-height:44px;background:transparent;color:#53665e;white-space:nowrap;font:500 13px/1.3 var(--sans);
-    font-variant-numeric:tabular-nums;padding:0 4px;border:0;border-radius:12px;touch-action:manipulation;
-  }
-  #m-jump #m-year-sign button[aria-pressed=true],#heritage-browse .heritage-mode button[aria-pressed=true] {
-    background:white;color:#155647;box-shadow:inset 0 0 0 1px #a6c7b6,0 1px 3px #153b301a;font-weight:650;
-  }
   #m-year-form label {display:flex;align-items:center;gap:4px;padding:0 11px;border-radius:12px;background:white;
     border:1px solid #a8bbb0;font-size:14px;height:48px}
   #m-year-form label:focus-within {border-color:#286654;box-shadow:0 0 0 1px #286654}
@@ -322,19 +383,15 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
     padding:0 var(--side-x) calc(12px + var(--m-base));border-radius:22px 22px 0 0;
     height:min(65%,520px);min-height:0;box-shadow:0 -5px 32px #1c393b26;
   }
-  #atlas-panel.m-expanded #chronicle {margin-bottom:0;border-bottom:0}
   #atlas-panel.m-expanded[data-tab=heritage] {bottom:var(--keyboard,0px);max-height:var(--available,100dvh)}
   #atlas-panel.m-short[data-tab=heritage] {--sheet-head:44px}
   #atlas-panel.m-short[data-tab=heritage] .m-sheet-bar::before {display:none}
-  main .m-expanded:not([data-tab=heritage]) #heritage-panel, main .m-expanded:not([data-tab=story]) #chronicle,
-  main .m-expanded:not([data-tab=legend]) #legend-panel {display:none}
   .m-sheet-bar {
     position:sticky;top:0;z-index:5;align-items:flex-end;height:var(--sheet-head);
     margin-inline:calc(-1 * var(--side-x));padding:0 8px 0 5px;background:var(--m-paper);
     box-shadow:inset 0 -1px #e4e4da;touch-action:none;-webkit-user-select:none;user-select:none;
   }
   .m-sheet-bar::before {position:absolute;top:7px;left:calc(50% - 19px)}
-  #m-tabs {display:flex;flex:1;min-width:0;gap:4px}
   .m-sheet-bar #m-close {flex:none;width:44px;height:44px;display:grid;place-items:center;margin-left:5px}
   #m-close svg {width:30px;height:30px;padding:6px;border-radius:50%;stroke-width:2;background:#eef0e9}
   /* The detail tabs and scrollable period strip share an active marker and tap area. */
@@ -351,36 +408,6 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
     content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:4px;background:currentColor;
   }
   .m-sheet-bar button:focus-visible {outline-offset:-3px}
-  #m-tabs button:focus-visible {outline:none;background:#f4ede3;border-radius:10px}
-  #atlas-panel #legend-title {display:none}
-  #m-legend-date {font:650 15px/1.4 var(--serif);color:var(--m-deep);padding-left:4px}
-  #atlas-panel #heritage-panel {padding-top:6px;border-bottom:0;margin-bottom:0}
-  #atlas-panel #heritage-heading,#atlas-panel .heritage-total {display:none}
-  #atlas-panel #heritage-panel .heritage-map-key {display:none}
-  #m-catalogue-tools {display:flex;align-items:center;justify-content:space-between;gap:8px}
-  #m-catalogue-tools label {position:relative;display:flex;min-height:44px;align-items:center;gap:6px;
-    color:var(--m-deep);font:650 16px/1.3 var(--sans);padding:0 2px;min-width:0}
-  #m-catalogue-label {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-  #m-catalogue-tools select {position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
-  #m-catalogue-tools label:has(select:focus-visible) {outline:2px solid #347765;border-radius:6px}
-  #m-catalogue-tools svg {flex:none;width:16px;height:16px;pointer-events:none}
-  #heritage-browse .heritage-filters {grid-template-columns:minmax(0,1fr) 110px}
-  #heritage-browse .heritage-filters select {text-overflow:ellipsis}
-  #m-catalogue-map {flex:none;display:flex;align-items:center;position:relative;gap:7px;min-height:44px;
-    padding:0 2px;border:0;background:none;color:#41645b;font:500 13px/1.3 var(--sans)}
-  #m-catalogue-map::after {content:'';width:36px;height:22px;border-radius:12px;background:#c6cec7}
-  #m-catalogue-map::before {content:'';position:absolute;right:18px;width:18px;height:18px;
-    border-radius:50%;background:#fff;box-shadow:0 1px 3px #254f4238}
-  #m-catalogue-map[aria-checked=true]::after {background:#216052}
-  #m-catalogue-map[aria-checked=true]::before {right:4px}
-  #atlas-panel #heritage-count {margin:0 2px 10px}
-  #atlas-panel :is(#heritage-retry,#m-catalogue-retry) {min-height:44px;margin:0}
-  #heritage-browse #heritage-photo-filter {
-    width:80px;height:44px;padding:0;border:6px solid transparent;background:#ebefe7 padding-box;
-    color:#1e5749;border-radius:22px;font-weight:600;white-space:nowrap;
-  }
-  #heritage-browse #heritage-photo-filter[aria-pressed=true] {background-color:#205e51;color:white}
-  #heritage-photo-filter[aria-pressed=true]::before {content:'✓ ';font-size:12px}
   #atlas-panel .legend-button[aria-pressed=true],#city-stops .history-row[aria-current],#period-comparison .compare-row[aria-pressed=true] {
     background:var(--soft-accent);box-shadow:inset 3px 0 var(--accent);color:var(--accent-dark);
   }
@@ -781,14 +808,14 @@ const openingMap = paintOpeningMap({"land":["qpCoFmBqBGSER","ysCoHOBBDVRCYDE","+
       <button data-show="heritage">国保名录</button>
       <button id="m-immersive">沉浸看图</button><button data-use="share-map">分享当前地图</button><button data-use="open-sources">数据与说明</button>
     </div>
-    <aside class="panel" id="atlas-panel" aria-label="地图详情">
-      <div class="m-sheet-bar m-only">
+    <aside class="panel" id="atlas-panel" data-tab="story" aria-label="地图详情">
+      <div class="m-sheet-bar">
         <div id="m-tabs" role="tablist" aria-label="地图详情">
           <button id="m-tab-story" role="tab" data-show="story" aria-controls="chronicle" aria-selected="true" tabindex="0">历史事件</button>
           <button id="m-tab-legend" role="tab" data-show="legend" aria-controls="legend-panel" aria-selected="false" tabindex="-1">政权图例</button>
           <button id="m-tab-heritage" role="tab" data-show="heritage" aria-controls="heritage-panel" aria-selected="false" tabindex="-1">国保文物</button>
         </div>
-        <button type="button" id="m-close" aria-label="收起详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="m-only" id="m-close" aria-label="收起详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
 <!-- generate card-styles -->
 <style>
@@ -864,6 +891,10 @@ const openingMap = paintOpeningMap({"land":["qpCoFmBqBGSER","ysCoHOBBDVRCYDE","+
       </article>
       <span id="event-live" class="sr-only" aria-live="polite"></span>
     </section>
+    <div id="story-wait" role="status">
+      <span>正在载入历史事件…</span>
+      <button id="story-reload" type="button" hidden>重新加载</button>
+    </div>
 <!-- generate opening-story -->
 <script>
 const openingStories = [{"year":-403,"title":"三家列为诸侯","people":[["周威烈王","周天子"],["魏斯","魏文侯"]],"place":["成周","今河南洛阳以东的汉魏故城一带",112.64,34.74],"mapPlace":"今河南洛阳以东的汉魏故城一带","siteLabel":"周","cause":"韩、赵、魏三家早已合力攻灭智氏，瓜分其地。这一年，周威烈王正式承认三家首领的诸侯身份。","outcome":"晋国的卿大夫从此能以诸侯名义与列国交往，晋君仍保有少量领地。","sources":[["《资治通鉴》卷一《周纪一》",""],["同期编年 · 《资治通鉴》卷1","https://zh.wikisource.org/zh-hans/資治通鑑/卷001"],["地点与归属考证","https://www.nopss.gov.cn/n1/2021/1026/c373410-32264810.html"]],"note":"这里标出周王室所在地。三家分晋历经数十年，前403年是取得名分的节点。","siteNote":"东周成周在今汉魏洛阳故城一带，周赧王后来寄居的王城在其西面。","chapter":"三家分晋与田氏代齐","index":0,"total":11,"next":[-386,"田氏列侯"]}];
@@ -948,8 +979,12 @@ function waitForStories(direction, auto) {
   loadDirectory();
   return true;
 }
+const storyReload = document.getElementById('story-reload');
+storyReload.onclick=loadDirectory;
 function loadDirectory() {
   if(indexRequest || indexReadyForPanel) return;
+  storyReload.hidden=true;
+  storyReload.previousElementSibling.textContent='正在载入历史事件…';
   const script=indexRequest=document.createElement('script');
   script.src=storyIndexURL;
   script.integrity=storyIndexDigest;
@@ -961,6 +996,8 @@ function loadDirectory() {
   script.onerror=()=>{
     script.remove();
     indexRequest=null;
+    storyReload.previousElementSibling.textContent='历史事件加载失败';
+    storyReload.hidden=false;
     pendingStoryButton?.removeAttribute('aria-busy');
     if(pendingAdvance || pendingStoryButton) document.getElementById('tools-status').textContent='事件目录加载失败，点原按钮重试';
     if(pendingAdvance) {
@@ -1545,7 +1582,7 @@ document.getElementById('map').append(document.getElementById('map-actions').con
       <section class="heritage-panel" id="heritage-panel" aria-labelledby="heritage-heading" hidden>
         <h2 id="heritage-heading">全国重点文物保护单位</h2>
         <p class="heritage-total">5,058 处 · 50 条合并项目</p>
-        <div class="m-only" id="m-catalogue-tools" hidden>
+        <div id="m-catalogue-tools" hidden>
           <label>
             <span id="m-catalogue-label" aria-hidden="true"></span>
             <select id="m-catalogue-category" aria-label="文物类别"></select>
@@ -1596,7 +1633,7 @@ document.getElementById('chronicle').before(document.getElementById('heritage-pa
       <div id="legend-panel">
         <div class="legend-heading">
           <h2 id="legend-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>政权图例</h2>
-          <span class="m-only" id="m-legend-date"></span>
+          <span id="m-legend-date"></span>
           <button type="button" id="compare-regimes" aria-haspopup="dialog">同期对照 <span aria-hidden="true">↗</span></button>
         </div>
         <div id="legend" class="legend"></div>
@@ -2941,7 +2978,7 @@ function commitYear(year,entry) {
     }
     state.cityControlMarkers = typeof annualMarkers==='function' ? annualMarkers(year) : year < 1912 ? [] : [...new Set(availableCities().map((city) => controlAtCity(city,year)).filter(Boolean))];
     if (!state.activeFeatures.concat(state.cityControlMarkers).some((f) => f.title === state.highlighted)) state.highlighted = null;
-    if (atlasHandheld.matches ? $('atlas-panel').dataset.tab!=='heritage' : !heritage?.enabled) $('atlas-panel').scrollTop = 0;
+    if ($('atlas-panel').dataset.tab!=='heritage') $('atlas-panel').scrollTop = 0;
     $('slice-range').textContent = year === 1945 ? '1945年末 · 抗战胜利后' : yearRange(range.from,range.to);
     renderLegend();
     hideTooltip();
@@ -2962,9 +2999,7 @@ function commitYear(year,entry) {
   else { globalThis.showOpeningStory?.(year); globalThis.mobileSummary?.(); }
   updateStepButtons();
   mapSharing?.sync();
-  const drawer = $('atlas-panel');
-  if (heritage?.enabled || (heritage?.catalogueCategory != null &&
-      drawer.classList.contains('m-expanded') && drawer.dataset.tab === 'heritage')) {
+  if (heritage?.enabled || (heritage?.catalogueCategory != null && globalThis.mobileAtlas?.catalogueVisible())) {
     heritage.updateYear();
     hideTooltip();
     scheduleMap();
@@ -3282,7 +3317,7 @@ function activateMapPoint(origin,position,type) {
     if (ancient && ancient === origin.ancient) showAncientPlace(ancient);
     else if (building && !ancient && !origin.ancient) {
       heritage.openMarker(building);
-      if (building.provinces) globalThis.mobileAtlas?.showSheet('heritage');
+      globalThis.mobileAtlas?.showSheet('heritage',atlasHandheld.matches);
     } else if (!ancient && !origin.ancient && atlasHandheld.matches) globalThis.mobileAtlas?.blank();
   }
 }
@@ -3376,7 +3411,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=27d8bfe657282448';
+const toolsURL = 'map-tools.js?v=cda0e05b6f4ac67f';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';
@@ -3495,7 +3530,7 @@ installDirectory = () => {
   const originalLabel=canvas.getAttribute('aria-label');
   const panel=$('atlas-panel');
   const resetStoryScroll=()=>{
-    if(atlasHandheld.matches ? panel.dataset.tab==='story' : !heritage?.enabled) panel.scrollTop=0;
+    if(panel.dataset.tab==='story') panel.scrollTop=0;
   };
   const params=storyLink;
   const eventLayer=eventMapLayer(params);
@@ -3638,6 +3673,7 @@ installDirectory = () => {
     const ok=await jumpTo(entry.event.year,entry);
     if(!ok || current!==entry) return;
     if(folded) setFolded(false);
+    if(!atlasHandheld.matches && panel.dataset.tab!=='story') globalThis.mobileAtlas?.showSheet('story');
     resetStoryScroll();
     if(locate || eventLayer.enabled) position(locate);
     if(narrowLayout.matches && $('map').getBoundingClientRect().bottom<110)
@@ -3858,12 +3894,16 @@ installDirectory = () => {
   callout.onclick=()=>{
     stopPlaying();
     if(folded) setFolded(false);
+    if(!atlasHandheld.matches) globalThis.mobileAtlas?.showSheet('story',false);
     card.focus({preventScroll:true});
     root.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   };
   $('event-directory').onclick=menu.onclick=()=>showDirectory();
   $('other-events').onclick=()=>showDirectory(shortYear(state.year));
-  fold.onclick=()=>setFolded(!folded);
+  fold.onclick=()=>{
+    setFolded(!folded);
+    if(folded && !atlasHandheld.matches) globalThis.mobileAtlas?.showSheet('legend');
+  };
   $('event-place').onclick=async()=>{
     const target=current;
     await visit(target,true);
@@ -4223,6 +4263,10 @@ scheduleMap();
 .heritage-category-option[aria-checked="true"]::after {
   content: ""; width: 8px; height: 4px; border: solid currentColor;
   border-width: 0 0 1.5px 1.5px; transform: translateY(-1px) rotate(-45deg);
+}
+.heritage-category-option[data-retry] {grid-template-columns:8px minmax(0,1fr) auto}
+.heritage-category-option[data-retry]::after {
+  content:attr(data-retry); width:auto; height:auto; border:0; transform:none; color:var(--accent-dark);
 }
 @media (hover: hover) {
   .heritage-category-option[aria-checked="false"]:hover { background: #eff3eb; }
@@ -4804,12 +4848,13 @@ function initMobileLookup() {
 // mobile.js
 // The mobile surface shares the desktop timeline, map and story controllers.
 function syncMobileDate(year) {
+  const era=eraName(year,ranges[sliceIndexFor(year)].dynasty);
+  $('m-legend-date').textContent = shortYear(year)+' · '+era;
   if (!atlasHandheld.matches) return;
   const field = $('m-year');
   field.innerHTML = (year < 0 ? '<small>前</small>' : '') + Math.abs(year) + '<small>年</small>';
   field.setAttribute('aria-label',shortYear(year)+'，跳到指定年份');
-  $('m-era').firstElementChild.textContent = eraName(year,ranges[sliceIndexFor(year)].dynasty);
-  $('m-legend-date').textContent = shortYear(year)+' · '+$('m-era').firstElementChild.textContent;
+  $('m-era').firstElementChild.textContent = era;
   globalThis.syncAtlasRuler?.(year);
 }
 
@@ -4829,20 +4874,22 @@ function mobileSummary() {
   $('m-read').setAttribute('aria-label',event ? (same ? '查看' : '回看')+shortYear(event.year)+'，'+event.title+'，'+event.place[0] : '政权图例');
 }
 
-// A drawer overlays the map without changing its scale or geographic centre.
+// The same tabs occupy the desktop sidebar and the mobile drawer.
 function initMobileAtlas() {
   const body = document.body, panel = $('atlas-panel');
   const more = $('m-more'), menu = $('m-menu'), layers = $('m-layers');
   const dialog = $('m-jump'), head = $('m-sheet-head');
   const bar = panel.querySelector('.m-sheet-bar');
   const tabs = [...$('m-tabs').querySelectorAll('[role=tab]')];
-  // The same sections are displayed together in the desktop sidebar.
-  const sections = tabs.map(tab=>{
+  for (const tab of tabs) {
     const content=$(tab.getAttribute('aria-controls'));
-    return {tab,content,label:content.getAttribute('aria-labelledby')};
-  });
+    content.setAttribute('role','tabpanel');
+    content.setAttribute('aria-labelledby',tab.id);
+  }
+  $('heritage-panel').hidden=false;
   const grip = $('m-grip');
   const expanded = () => panel.classList.contains('m-expanded');
+  const catalogueVisible = () => panel.dataset.tab==='heritage' && (!atlasHandheld.matches || expanded());
   let returnTo;
   function closeSheet() {
     if (!expanded()) return;
@@ -4858,27 +4905,32 @@ function initMobileAtlas() {
     if (which || before) scheduleMap();
     return before;
   }
-  function showSheet(tab = $('m-read').dataset.panel) {
-    if (!atlasHandheld.matches) return;
+  function selectTab(tab) {
+    panel.dataset.tab=tab;
+    for (const item of tabs) {
+      const selected=item.dataset.show===tab;
+      item.setAttribute('aria-selected',String(selected));
+      item.tabIndex=selected?0:-1;
+    }
+    panel.scrollTop=0;
+  }
+  function showSheet(tab = $('m-read').dataset.panel, focus=true) {
     const active=tabs.find(item=>item.dataset.show===tab);
     if (!active) return;
     stopPlaying();
     popover();
     if (tab==='story') {
-      if (!window.chronicle && $('chronicle').hidden) { $('event-directory').click(); return; }
+      if (!window.chronicle && $('chronicle').hidden) loadDirectory();
       window.chronicle?.expand();
     }
-    if (!expanded()) returnTo = menu.contains(document.activeElement) ? more : document.activeElement;
-    panel.dataset.tab=tab;
-    panel.classList.add('m-expanded');
-    grip.setAttribute('aria-expanded','true');
-    for (const item of tabs) {
-      item.setAttribute('aria-selected',String(item===active));
-      item.tabIndex=item===active?0:-1;
+    if (atlasHandheld.matches) {
+      if (!expanded()) returnTo = menu.contains(document.activeElement) ? more : document.activeElement;
+      panel.classList.add('m-expanded');
+      grip.setAttribute('aria-expanded','true');
     }
+    selectTab(tab);
     if (tab==='heritage') openCatalogue();
-    panel.scrollTop=0;
-    active.focus({preventScroll:true});
+    if (focus) active.focus({preventScroll:true});
     fitKeyboard();
   }
   $('m-tabs').addEventListener('keydown',e=>{
@@ -4905,7 +4957,7 @@ function initMobileAtlas() {
     scheduleMap();
   }
   window.mobileAtlas = {
-    showSheet, closeSheet,
+    showSheet, closeSheet, catalogueVisible,
     blank() {
       if (popover()) return;
       if (expanded()) closeSheet();
@@ -4942,7 +4994,6 @@ function initMobileAtlas() {
     if (expanded()) closeSheet();
     else if (body.classList.contains('m-immersive')) immersive(false);
   });
-  const heritagePanel=$('heritage-panel');
   const catalogueTools=$('m-catalogue-tools'), catalogueRetry=$('m-catalogue-retry');
   let catalogueTimer, layerTimer, toolsFailed=false;
   function catalogueUnavailable() {
@@ -4967,7 +5018,7 @@ function initMobileAtlas() {
     clearTimeout(layerTimer);
     toolsFailed=!heritage;
     if (dialog.open && dialog.dataset.mode==='layers') syncCategories();
-    if (!expanded() || panel.dataset.tab!=='heritage') return;
+    if (!catalogueVisible()) return;
     if (heritage?.openCatalogue) openCatalogue();
     else catalogueUnavailable();
   };
@@ -4978,7 +5029,9 @@ function initMobileAtlas() {
   for (const id of ['heritage-detail','heritage-nearby']) {
     const section=$(id);
     new MutationObserver(()=>{
-      if (!section.hidden) showSheet('heritage');
+      if (section.hidden) return;
+      if (!catalogueVisible()) showSheet('heritage',atlasHandheld.matches);
+      else panel.scrollTop=0;
     }).observe(section,{attributes:true,attributeFilter:['hidden']});
   }
 
@@ -4987,7 +5040,7 @@ function initMobileAtlas() {
     let origin, ignoreClick = false;
     el.addEventListener('pointerdown',e=>{
       ignoreClick=false;
-      if (!e.isPrimary || e.button!==0) return;
+      if (!atlasHandheld.matches || !e.isPrimary || e.button!==0) return;
       origin={x:e.clientX,y:e.clientY,id:e.pointerId};
     });
     el.addEventListener('pointermove',e=>{
@@ -5195,17 +5248,7 @@ function initMobileAtlas() {
     popover();
     closeSheet();
     body.classList.remove('m-immersive');
-    heritagePanel.hidden=!atlasHandheld.matches && !heritage?.enabled;
-    for(const {tab,content,label} of sections) {
-      if (atlasHandheld.matches) {
-        content.setAttribute('role','tabpanel');
-        content.setAttribute('aria-labelledby',tab.id);
-      } else {
-        content.removeAttribute('role');
-        if(label) content.setAttribute('aria-labelledby',label);
-        else content.removeAttribute('aria-labelledby');
-      }
-    }
+    if (catalogueVisible()) openCatalogue();
     fitKeyboard();
     syncMobileDate(yearFor(+slider.value));
     mobileSummary();
@@ -5213,6 +5256,8 @@ function initMobileAtlas() {
     resizeMap();
     scheduleMap();
   }
+  // A shared folded event starts on the legend without expanding it or changing playback.
+  if (storyLink.get('story')==='0' && !atlasHandheld.matches) selectTab('legend');
   atlasHandheld.addEventListener('change',refresh);
   mapOverlays.push($('m-head'),more,$('m-stack'),menu,$('city-summary'),$('event-notice'));
   const overlayResize=new ResizeObserver(()=>scheduleMap());

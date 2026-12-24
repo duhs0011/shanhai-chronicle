@@ -204,7 +204,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       const yearNote = !scoped && !visible.has(site) ? ' · 当年未标注' : '';
       button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + yearNote + photoNote));
       button.addEventListener('click', () => {
-        if (narrowLayout.matches) listOrigin={site,index,top:$('atlas-panel').scrollTop};
+        listOrigin={site,index,top:$('atlas-panel').scrollTop};
         select(site,true);
       });
       row.append(button);
@@ -643,15 +643,20 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   function syncLayer() {
     const category = onMap ? activeCategory : null;
     const name = onMap ? heritageCategories[category] : '国保文物';
-    categoryLabel.textContent = compactCategoryLabels[name] ?? name;
-    categoryControl.setAttribute('aria-label',onMap ? '国保文物类别，当前显示' + name : '国保文物类别');
+    const failed = onMap && !retry.hidden;
+    const status = failed ? '加载失败' : onMap && loading ? '加载中…' : '';
+    categoryLabel.textContent = status || compactCategoryLabels[name] || name;
+    categoryControl.setAttribute('aria-label',onMap ? '国保文物类别，' + name + status : '国保文物类别');
     categoryControl.setAttribute('data-active',String(onMap));
     if (onMap && loading) categoryControl.setAttribute('aria-busy','true');
     else categoryControl.removeAttribute('aria-busy');
     categoryOptions.forEach((option,index) => {
       option.setAttribute('aria-checked',String(index === (category ?? heritageCategories.length)));
+      if (failed && index === category) option.setAttribute('data-retry','重试');
+      else option.removeAttribute('data-retry');
     });
-    panel.hidden = !onMap && !(chooser && atlasHandheld.matches);
+    // Cached desktop pages may still have a mobile-only tab bar.
+    panel.hidden = !onMap && !(chooser && (atlasHandheld.matches || panel.parentElement?.hasAttribute('data-tab')));
     if (chooser && activeCategory !== null) {
       chooser.selectedIndex = activeCategory;
       const label = $('m-catalogue-label');
@@ -688,7 +693,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     onMap = show;
     const live = $('heritage-load-status');
     const name = heritageCategories[category];
-    if (panel.parentElement && (!atlasHandheld.matches || panel.parentElement.dataset.tab === 'heritage')) {
+    if (panel.parentElement?.dataset.tab === 'heritage') {
       panel.parentElement.scrollTop = 0;
     }
     regionScope = undefined;
@@ -780,7 +785,6 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   $('heritage-back').addEventListener('click', () => {
     const origin=listOrigin;
     select(null);
-    if (!narrowLayout.matches) { search.focus(); return; }
     // Return to the record without bringing up the software keyboard.
     $('atlas-panel').scrollTop=origin?.top ?? 0;
     const row=origin && list.children[origin.index]?.querySelector('button');
@@ -790,10 +794,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     $(id).addEventListener('click', () => {
       page += step;
       renderResults();
-      if (narrowLayout.matches) {
-        $('heritage-results').scrollIntoView({block:'start'});
-        list.querySelector('button')?.focus({preventScroll:true});
-      }
+      $('heritage-results').scrollIntoView({block:'start'});
+      list.querySelector('button')?.focus({preventScroll:true});
     });
   }
   for (const [id,step] of [['heritage-photo-prev',-1],['heritage-photo-next',1]]) {
