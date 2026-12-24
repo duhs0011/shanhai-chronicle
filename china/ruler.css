@@ -10,3 +10,9 @@
 }
 #m-ruler::before { top: 6px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; }
 #m-ruler::after { top: 3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); }
+/* Reuse the handle's space so neither the ticks nor the map move. */
+#m-grip:has(~ #m-ruler.is-fast)::before {
+  content: '2×'; width: 34px; height: 15px; border-radius: 9px;
+  background: #a53b25; color: #fffaf0; font: 700 11px/15px -apple-system, system-ui, sans-serif;
+  text-align: center; letter-spacing: .03em;
+}

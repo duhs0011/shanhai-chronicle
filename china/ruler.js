@@ -7,12 +7,14 @@ function initAtlasRuler() {
   root.append(dial);
   root.tabIndex = 0;
   root.setAttribute('role', 'slider');
-  root.setAttribute('aria-label', '年份，左右滑动或点按刻度选择');
+  root.setAttribute('aria-label', '年份，左右慢滑逐年选择，快滑两倍速，也可点按刻度');
   root.setAttribute('aria-valuemin', MIN_YEAR);
   root.setAttribute('aria-valuemax', MAX_YEAR);
   const ctx = dial.getContext('2d');
   const pitch = 8.65;
-  let width = 0, last, drag;
+  // CSS pixels/ms. Separate thresholds prevent flicker near the cutoff.
+  const fastOn = .65, fastOff = .38;
+  let width = 0, last, drag, idleTimer;
   function draw(year) {
     if (!width || year === last) return;
     last = year;
@@ -58,27 +60,59 @@ function initAtlasRuler() {
   function commit() {
     slider.dispatchEvent(new Event('change', { bubbles: true }));
   }
+  function normalSpeed() {
+    clearTimeout(idleTimer);
+    root.classList.remove('is-fast');
+    if (drag) drag.fast = false;
+  }
+  function move(e) {
+    const dx = drag.x - e.clientX;
+    const distance = Math.abs(dx);
+    if (!distance || (!drag.moved && distance < 4)) return;
+    drag.moved = true;
+    const dt = e.timeStamp - drag.time;
+    if (drag.fast && dx * drag.previous < 0) normalSpeed();
+    // Group the first few samples on high-refresh screens. A quick one-tick
+    // correction is still precise, including just after reversing direction.
+    if (!drag.fast && e.type === 'pointermove' && distance < 12 &&
+        dt > 0 && dt < 20 && distance >= fastOn * dt) return;
+    const speed = dt >= 4 ? distance / dt : 0;
+    const fast = drag.fast ? dt < 4 || speed >= fastOff : distance >= 12 && speed >= fastOn;
+    if (fast) {
+      drag.fast = true;
+      root.classList.add('is-fast');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(normalSpeed, 110);
+    } else if (drag.fast) normalSpeed();
+
+    // Integrate each segment once. Keep fractional ticks and clamp at the
+    // ends so slowing down or reversing never rescales the preceding drag.
+    drag.index = clamp(drag.index + dx * (fast ? 2 : 1) / pitch, 0, numberOfSteps);
+    drag.x = e.clientX;
+    drag.time = e.timeStamp;
+    drag.previous = dx;
+    select(drag.index);
+  }
   root.addEventListener('pointerdown', e => {
     if (drag || !e.isPrimary || e.button !== 0) return;
     stopPlaying();
     root.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, start: +slider.value, moved: false };
+    drag = { id: e.pointerId, x: e.clientX, time: e.timeStamp, index: +slider.value,
+      previous: 0, moved: false, fast: false };
   });
   root.addEventListener('pointermove', e => {
-    if (drag?.id !== e.pointerId) return;
-    const dx = drag.x - e.clientX;
-    if (!drag.moved && Math.abs(dx) < 4) return;
-    drag.moved = true;
-    select(drag.start + dx / pitch);
+    if (drag?.id === e.pointerId) move(e);
   });
   function finish(e) {
     if (drag?.id !== e.pointerId) return;
     if (e.type === 'pointerup') {
-      const dx = drag.x - e.clientX;
-      const offset = drag.moved || Math.abs(dx) >= 4 ? dx :
-        e.clientX - root.getBoundingClientRect().left - width / 2;
-      select(drag.start + offset / pitch);
+      move(e);
+      if (!drag.moved) {
+        const offset = e.clientX - root.getBoundingClientRect().left - width / 2;
+        select(drag.index + offset / pitch);
+      }
     }
+    normalSpeed();
     drag = null;
     commit();
   }
