@@ -315,8 +315,9 @@ function initMobileAtlas() {
       for(const [period,button] of periodButtons) button.dataset.year=shortYear(period.sample);
       $('m-options').append(periods);
     } else {
-      number.value=String(Math.abs(state.year));
-      setSign(state.year<0);
+      const year=yearFor(+slider.value);
+      number.value=String(Math.abs(year));
+      setSign(year<0);
     }
     dialog.showModal();
     $('m-options').scrollTop=0;

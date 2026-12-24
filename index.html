@@ -406,12 +406,6 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
 }
 #m-ruler::before { top: 6px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; }
 #m-ruler::after { top: 3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); }
-/* Reuse the handle's space so neither the ticks nor the map move. */
-#m-grip:has(~ #m-ruler.is-fast)::before {
-  content: '2×'; width: 34px; height: 15px; border-radius: 9px;
-  background: #a53b25; color: #fffaf0; font: 700 11px/15px -apple-system, system-ui, sans-serif;
-  text-align: center; letter-spacing: .03em;
-}
 #m-lookup {
   width:min(480px,calc(100vw - 24px)); margin:max(12px,env(safe-area-inset-top)) auto 0;
   max-height:min(75dvh,610px,calc(var(--lookup-height,100dvh) - 28px - env(safe-area-inset-top))); padding:12px 14px; overflow:hidden;
@@ -572,7 +566,7 @@ h1 { font: 700 clamp(27px, 2.2vw, 36px)/1.14 var(--serif); letter-spacing: .055e
   <section class="atlas" aria-label="历史地图与政权图例">
     <div class="map" id="map">
       <canvas id="map-canvas" tabindex="0" aria-label="可交互历史地图" aria-describedby="map-help"></canvas>
-      <span id="map-help" class="sr-only">地图获得键盘焦点时，可用方向键移动地图。可点击地图上的现代城市，或在时间轴旁搜索城市。打开历史城市后可点古地名查看今址。</span>
+      <span id="map-help" class="sr-only">地图获得键盘焦点时，可用方向键移动地图。手机上轻点两下放大，可双指缩放。可点击地图上的现代城市，或在时间轴旁搜索城市。打开历史城市后可点古地名查看今址。</span>
       <div class="map-topline">
         <div class="map-caption">
           <span class="map-dot"></span><span id="map-period">战国</span>
@@ -1884,8 +1878,11 @@ function resizeMap() {
   drawMap();
 }
 function zoomAt(factor, x = view.width / 2, y = view.height / 2) {
+  zoomTo(view.zoom * factor,x,y);
+}
+function zoomTo(zoom,x,y) {
   const [lon, lat] = unproject(x, y);
-  view.zoom = clamp(view.zoom * factor, .78, maximumZoom());
+  view.zoom = clamp(zoom, .78, maximumZoom());
   updateView();
   const [newLon, newLat] = unproject(x, y);
   view.lon += lon - newLon;
@@ -2926,10 +2923,16 @@ $('play').addEventListener('click',() => {
 });
 $('prev-slice').addEventListener('click',() => step(-1));
 $('next-slice').addEventListener('click',() => step(1));
-slider.addEventListener('input',() => {
+// Keep year labels responsive while the wheel moves, without rebuilding the
+// map and event panel on every frame. finishScrub always flushes the last year.
+let lastRulerUpdate = -Infinity;
+slider.addEventListener('input',event => {
   const year = yearFor(Number(slider.value));
   stopPlaying();
-  if (atlasRangeReady(ranges[sliceIndexFor(year)])) {
+  const rolling = event.detail?.rulerMoving;
+  const now = performance.now();
+  if ((!rolling || now - lastRulerUpdate >= 110) && atlasRangeReady(ranges[sliceIndexFor(year)])) {
+    lastRulerUpdate = now;
     changeYear(year);
     return;
   }
@@ -2938,7 +2941,8 @@ slider.addEventListener('input',() => {
   yearPending = true;
   setYearSlider(year);
   updateStepButtons();
-  setAtlasLoadStatus('地图仍为' + shortYear(state.year));
+  if (!rolling) setAtlasLoadStatus('地图仍为' + shortYear(state.year));
+  else if (!$('atlas-progress').hidden) setAtlasLoadStatus('');
   clearTimeout(dragTimer);
   dragTimer = setTimeout(() => changeYear(year),110);
 });
@@ -3051,14 +3055,50 @@ function mapPosition(event) {
   const rect = canvas.getBoundingClientRect();
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
 }
+// A first tap must not resize the map or open a place before the second lands.
+const tapWindow = 260;
+let pendingMapTap, tapZoomFrame;
+function cancelMapTap() {
+  if (pendingMapTap) clearTimeout(pendingMapTap.timer);
+  pendingMapTap = null;
+  if (tapZoomFrame) cancelAnimationFrame(tapZoomFrame);
+  tapZoomFrame = null;
+}
+function zoomAtTap(x,y) {
+  const from = view.zoom, to = Math.min(maximumZoom(), from * 2);
+  if (to === from) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    zoomTo(to,x,y);
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const t = clamp((now - start) / 200,0,1);
+    const zoom = to - (to - from) * (1 - t) ** 3;
+    zoomTo(zoom,x,y);
+    tapZoomFrame = t < 1 ? requestAnimationFrame(frame) : null;
+  }
+  tapZoomFrame = requestAnimationFrame(frame);
+}
+for (const type of ['pointerdown','click','keydown']) {
+  document.addEventListener(type,event => {
+    if (event.target !== canvas || type === 'keydown') cancelMapTap();
+  },true);
+}
+window.addEventListener('resize',cancelMapTap);
+document.addEventListener('visibilitychange',cancelMapTap);
 canvas.addEventListener('pointerdown',(event) => {
   if (event.button !== 0 || pointers.size >= 2) return;
   // All map taps are handled on pointerup. Avoid a synthetic mouse focus.
   if (atlasHandheld.matches && event.pointerType==='touch' && event.cancelable) event.preventDefault();
   const location = mapPosition(event);
+  const doubleTap = pendingMapTap && !pointers.size && event.pointerType === 'touch' &&
+    event.timeStamp - pendingMapTap.time <= tapWindow &&
+    Math.hypot(location.x - pendingMapTap.x,location.y - pendingMapTap.y) <= 26;
+  cancelMapTap();
   if (!pointers.size) {
     hasDragged = false;
-    panOrigin = {...location, started:event.timeStamp, lon:view.lon, lat:view.lat, city:cityAtPointer(location,event.pointerType), ancient:historicalCityAt(location.x,location.y)};
+    panOrigin = {...location, doubleTap, started:event.timeStamp, lon:view.lon, lat:view.lat, city:cityAtPointer(location,event.pointerType), ancient:historicalCityAt(location.x,location.y)};
   } else {
     hasDragged = true;
     canvas.classList.add('dragging');
@@ -3094,6 +3134,23 @@ canvas.addEventListener('pointermove',(event) => {
   view.lat = panOrigin.lat + dy / view.scale;
   scheduleMap();
 });
+function activateMapPoint(origin,position,type) {
+  const {x,y} = position;
+  const city = cityAtPointer(position,type);
+  if (atlasHandheld.matches && document.body.classList.contains('m-immersive')) {
+    globalThis.mobileAtlas?.blank();
+  } else if (city && city === origin.city) {
+    chooseCity(city);
+  } else if (!city && !origin.city) {
+    const ancient = historicalCityAt(x,y);
+    const building = heritage?.hit(x,y,type === 'touch' ? 15 : 10);
+    if (ancient && ancient === origin.ancient) showAncientPlace(ancient);
+    else if (building && !ancient && !origin.ancient) {
+      heritage.openMarker(building);
+      if (building.provinces) globalThis.mobileAtlas?.showSheet('heritage');
+    } else if (!ancient && !origin.ancient && atlasHandheld.matches) globalThis.mobileAtlas?.blank();
+  }
+}
 function finishGesture(event) {
   if (!pointers.delete(event.pointerId)) return;
   if (pointers.size) {
@@ -3105,21 +3162,19 @@ function finishGesture(event) {
   if (event.type === 'pointerup' && !hasDragged && !held) {
     const position = mapPosition(event);
     const {x,y} = position;
-    const city = cityAtPointer(position,event.pointerType);
-    const stayedInPlace = Math.hypot(x - panOrigin.x,y - panOrigin.y) < 5;
-    if (stayedInPlace && atlasHandheld.matches && document.body.classList.contains('m-immersive')) {
-      globalThis.mobileAtlas?.blank();
-    } else if (stayedInPlace && city && city === panOrigin.city) {
-      chooseCity(city);
-    } else if (stayedInPlace && !city && !panOrigin.city) {
-      const radius = event.pointerType === 'touch' ? 15 : 10;
-      const ancient = historicalCityAt(x,y);
-      const building = heritage?.hit(x,y,radius);
-      if (ancient && ancient === panOrigin.ancient) showAncientPlace(ancient);
-      else if (building && !ancient && !panOrigin.ancient) {
-        heritage.openMarker(building);
-        if (building.provinces) globalThis.mobileAtlas?.showSheet('heritage');
-      } else if (!ancient && !panOrigin.ancient && atlasHandheld.matches) globalThis.mobileAtlas?.blank();
+    const origin = panOrigin;
+    if (Math.hypot(x - origin.x,y - origin.y) < 5) {
+      if (!atlasHandheld.matches || event.pointerType !== 'touch') {
+        activateMapPoint(origin,position,event.pointerType);
+      } else if (origin.doubleTap) {
+        zoomAtTap(x,y);
+      } else {
+        const timer = setTimeout(() => {
+          pendingMapTap = null;
+          activateMapPoint(origin,position,'touch');
+        },tapWindow);
+        pendingMapTap = {x,y,time:event.timeStamp,timer};
+      }
     }
   }
   panOrigin = null;
@@ -4287,24 +4342,28 @@ function initAtlasRuler() {
   root.append(dial);
   root.tabIndex = 0;
   root.setAttribute('role', 'slider');
-  root.setAttribute('aria-label', '年份，左右慢滑逐年选择，快滑两倍速，也可点按刻度');
+  root.setAttribute('aria-label', '年份，慢拖微调，快滑后按住可停止，也可点按刻度');
   root.setAttribute('aria-valuemin', MIN_YEAR);
   root.setAttribute('aria-valuemax', MAX_YEAR);
   const ctx = dial.getContext('2d');
   const pitch = 8.65;
-  // CSS pixels/ms. Separate thresholds prevent flicker near the cutoff.
-  const fastOn = .65, fastOff = .38;
-  let width = 0, last, drag, idleTimer;
-  function draw(year) {
-    if (!width || year === last) return;
-    last = year;
-    root.setAttribute('aria-valuenow', year);
-    root.setAttribute('aria-valuetext', fullYear(year));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let width = 0, position, drag, glide;
+
+  // Draw fractional ticks under the fixed needle, but only expose whole years.
+  function draw(middle) {
+    if (!width || middle === position) return;
+    const tick = Math.round(middle), year = yearFor(tick);
+    if (tick !== Math.round(position)) {
+      root.setAttribute('aria-valuenow', year);
+      root.setAttribute('aria-valuetext', fullYear(year));
+    }
+    position = middle;
     ctx.clearRect(0, 0, width, 44);
     ctx.textAlign = 'center';
     ctx.font = '11px -apple-system, system-ui, sans-serif';
-    const middle = indexFor(year), span = Math.ceil(width / (2 * pitch));
-    for (let i = Math.max(middle - span, 0); i <= Math.min(middle + span, numberOfSteps); i++) {
+    const span = Math.ceil(width / (2 * pitch));
+    for (let i = Math.max(tick - span, 0); i <= Math.min(tick + span, numberOfSteps); i++) {
       const x = width / 2 + (i - middle) * pitch;
       const value = yearFor(i);
       const major = value % 5 === 0 || value === 1;
@@ -4322,82 +4381,114 @@ function initAtlasRuler() {
     }
   }
   function resize() {
+    if (width === root.clientWidth) return;
+    interrupt();
     width = root.clientWidth;
-    last = null;
+    position = undefined;
     if (!width) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     dial.width = Math.round(width * dpr);
     dial.height = Math.round(44 * dpr);
     ctx.scale(dial.width / width, dial.height / 44);
-    draw(yearFor(+slider.value));
+    draw(+slider.value);
   }
-  function select(index) {
+  function select(index, moving = false) {
     const next = clamp(Math.round(index), 0, numberOfSteps);
+    draw(moving ? index : next);
     if (next === +slider.value) return;
     slider.value = next;
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slider.dispatchEvent(new CustomEvent('input', { bubbles: true, detail: { rulerMoving: moving } }));
   }
   function commit() {
+    draw(+slider.value);
     slider.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  function normalSpeed() {
-    clearTimeout(idleTimer);
-    root.classList.remove('is-fast');
-    if (drag) drag.fast = false;
+  function interrupt() {
+    if (!glide && !drag) return false;
+    if (glide) cancelAnimationFrame(glide.frame);
+    glide = drag = null;
+    commit();
+    return true;
   }
   function move(e) {
     const dx = drag.x - e.clientX;
-    const distance = Math.abs(dx);
-    if (!distance || (!drag.moved && distance < 4)) return;
+    if (!dx || (!drag.moved && Math.abs(dx) < 4)) return;
     drag.moved = true;
-    const dt = e.timeStamp - drag.time;
-    if (drag.fast && dx * drag.previous < 0) normalSpeed();
-    // Group the first few samples on high-refresh screens. A quick one-tick
-    // correction is still precise, including just after reversing direction.
-    if (!drag.fast && e.type === 'pointermove' && distance < 12 &&
-        dt > 0 && dt < 20 && distance >= fastOn * dt) return;
-    const speed = dt >= 4 ? distance / dt : 0;
-    const fast = drag.fast ? dt < 4 || speed >= fastOff : distance >= 12 && speed >= fastOn;
-    if (fast) {
-      drag.fast = true;
-      root.classList.add('is-fast');
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(normalSpeed, 110);
-    } else if (drag.fast) normalSpeed();
-
-    // Integrate each segment once. Keep fractional ticks and clamp at the
-    // ends so slowing down or reversing never rescales the preceding drag.
-    drag.index = clamp(drag.index + dx * (fast ? 2 : 1) / pitch, 0, numberOfSteps);
+    const samples = drag.samples;
+    // Only the last stroke matters. A short reversal should brake a long flick.
+    if (dx * drag.direction < 0) samples.splice(0, samples.length - 1);
+    drag.direction = dx;
     drag.x = e.clientX;
-    drag.time = e.timeStamp;
-    drag.previous = dx;
-    select(drag.index);
+    samples.push({ x: drag.x, time: e.timeStamp });
+    while (samples.length > 2 && e.timeStamp - samples[1].time >= 65) samples.shift();
+    drag.index = clamp(drag.index + dx / pitch, 0, numberOfSteps);
+    select(drag.index, true);
+  }
+  function releaseSpeed(samples, time) {
+    const first = samples[0], last = samples[samples.length - 1];
+    const dt = last.time - first.time, dx = first.x - last.x;
+    const pause = time - last.time;
+    // Ignore jitter, one-tick corrections, held fingers and invalid timestamps.
+    if (dt < 6 || Math.abs(dx) < 12 || pause >= 75) return 0;
+    return clamp(dx / dt, -5, 5) * clamp((75 - pause) / 55, 0, 1);
+  }
+  function coast(start, velocity) {
+    // Project recent velocity (CSS px/ms) onto the nearest tick. Ease into
+    // coasting above a slow drag, with longer travel for a stronger throw.
+    const speed = Math.abs(velocity);
+    const travel = Math.min(450, 120 + 110 * speed) * clamp((speed - .3) / .45, 0, 1);
+    const end = clamp(Math.round(start + velocity * travel / pitch), 0, numberOfSteps);
+    const distance = end - start;
+    if (reduced.matches || Math.abs(distance) < .01) {
+      select(reduced.matches ? start : end);
+      commit();
+      return;
+    }
+    // Cubic ease-out starts at release velocity and ends at zero, independent
+    // of frame rate. Shorten the animation when an endpoint cuts travel short.
+    const duration = travel ? clamp(3 * Math.abs(distance) * pitch / speed, 70, 1350) : 85;
+    const began = performance.now();
+    function frame(now) {
+      const t = clamp((now - began) / duration, 0, 1);
+      if (t < 1) {
+        select(start + distance * (1 - (1 - t) ** 3), true);
+        glide.frame = requestAnimationFrame(frame);
+      } else {
+        glide = null;
+        select(end);
+        commit();
+      }
+    }
+    glide = { frame: requestAnimationFrame(frame) };
   }
   root.addEventListener('pointerdown', e => {
     if (drag || !e.isPrimary || e.button !== 0) return;
+    const braking = interrupt();
     stopPlaying();
     root.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, time: e.timeStamp, index: +slider.value,
-      previous: 0, moved: false, fast: false };
+    drag = { id: e.pointerId, x: e.clientX, index: +slider.value, direction: 0,
+      samples: [{ x: e.clientX, time: e.timeStamp }], braking, moved: false };
   });
   root.addEventListener('pointermove', e => {
     if (drag?.id === e.pointerId) move(e);
   });
   function finish(e) {
     if (drag?.id !== e.pointerId) return;
-    if (e.type === 'pointerup') {
-      move(e);
-      if (!drag.moved) {
-        const offset = e.clientX - root.getBoundingClientRect().left - width / 2;
-        select(drag.index + offset / pitch);
-      }
-    }
-    normalSpeed();
+    if (e.type !== 'pointerup') { interrupt(); return; }
+    move(e);
+    const stroke = drag;
     drag = null;
-    commit();
+    if (stroke.moved) {
+      coast(stroke.index, releaseSpeed(stroke.samples, e.timeStamp));
+    } else if (!stroke.braking) {
+      const offset = e.clientX - root.getBoundingClientRect().left - width / 2;
+      select(stroke.index + offset / pitch);
+      commit();
+    }
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, finish);
   root.addEventListener('keydown', e => {
+    interrupt();
     const i = +slider.value;
     const dest = {
       ArrowLeft: i - 1, ArrowDown: i - 1, ArrowRight: i + 1, ArrowUp: i + 1,
@@ -4408,7 +4499,21 @@ function initAtlasRuler() {
     select(dest);
     commit();
   });
-  globalThis.syncAtlasRuler = draw;
+  // A new interaction takes priority, including keyboard-activated controls.
+  for (const type of ['pointerdown','click','keydown']) {
+    document.addEventListener(type, e => {
+      if (glide && !root.contains(e.target)) interrupt();
+    }, true);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
+  atlasHandheld.addEventListener('change', interrupt);
+  globalThis.syncAtlasRuler = year => {
+    const index = indexFor(year);
+    if ((glide || drag) && index === Math.round(position)) return;
+    if (glide) cancelAnimationFrame(glide.frame);
+    glide = drag = null;
+    draw(index);
+  };
   new ResizeObserver(resize).observe(root);
   resize();
 }
@@ -4879,8 +4984,9 @@ function initMobileAtlas() {
       for(const [period,button] of periodButtons) button.dataset.year=shortYear(period.sample);
       $('m-options').append(periods);
     } else {
-      number.value=String(Math.abs(state.year));
-      setSign(state.year<0);
+      const year=yearFor(+slider.value);
+      number.value=String(Math.abs(year));
+      setSign(year<0);
     }
     dialog.showModal();
     $('m-options').scrollTop=0;
