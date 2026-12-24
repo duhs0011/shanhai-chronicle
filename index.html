@@ -609,6 +609,42 @@ function appendLine(path, points, closed) {
 const atlasHandheld = matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
 // The opening paint, live map and reset button all use the same overview.
 const atlasOverview = [105.5,35.7,1];
+const atlasExtent = {west:53, east:153, south:5, north:64};
+// Some portrait screens are taller than the entire basemap at overview
+// scale. Let its clipped edges fade into paper instead of drawing a false
+// coastline. This is only a canvas margin; geography and scale stay fixed.
+function paintMapMargins(ctx,w,h,lon,lat,scale) {
+  const x = v => w/2 + (v-lon)*scale*.82;
+  const y = v => h/2 - (v-lat)*scale;
+  const left=x(atlasExtent.west), right=x(atlasExtent.east);
+  const top=y(atlasExtent.north), bottom=y(atlasExtent.south);
+  if (top<=0 && bottom>=h && left<=0 && right>=w) return;
+  function fade(x1,y1,x2,y2,color='#f5f2e8') {
+    const wash=ctx.createLinearGradient(x1,y1,x2,y2);
+    wash.addColorStop(0,color);
+    wash.addColorStop(1,color+'00');
+    ctx.fillStyle=wash;
+  }
+  const feather=Math.min(16,scale*1.5);
+  ctx.save();
+  if(top>0) {
+    fade(0,top,0,top+feather,'#ebe8d8');
+    ctx.fillRect(0,0,w,top+feather);
+  }
+  if(bottom<h) {
+    fade(0,bottom,0,bottom-feather,atlasHandheld.matches?'#d6e8e8':'#e2ece9');
+    ctx.fillRect(0,bottom-feather,w,h-bottom+feather);
+  }
+  if(left>0) {
+    fade(left,0,left+feather,0);
+    ctx.fillRect(0,0,left+feather,h);
+  }
+  if(right<w) {
+    fade(right,0,right-feather,0);
+    ctx.fillRect(right-feather,0,w-right+feather,h);
+  }
+  ctx.restore();
+}
 // Draw straight into the map canvas. No images, fonts, or extra requests.
 function paintOpeningMap(data) {
   const canvas=document.getElementById('map-canvas'), ctx=canvas.getContext('2d');
@@ -651,6 +687,7 @@ function paintOpeningMap(data) {
     ctx.fillStyle='#e2ece9';
     ctx.fill(lakes,'evenodd');
     ctx.restore();
+    paintMapMargins(ctx,w,h,centerX,centerY,scale);
     const boxes=[],wide=w>570;
     ctx.textBaseline='middle';
     ctx.textAlign='center';
@@ -1852,10 +1889,36 @@ function unproject(x, y) {
 function baseScale() {
   return Math.min(view.width / 52.4, view.height / 32.8);
 }
+// The land is clipped at 53–153 E, 5–64 N. Leave a small inset at the
+// sides and keep the full-map centre on axes wider than the available data.
+// The westernmost story (Qatwan, 67.02 E) must stay reachable at high zoom.
+const mapLimits = {west:66, east:143, south:13, north:57};
+function limitPan(previousLon = initialView[0], previousLat = initialView[1]) {
+  if (!view.width || !view.height) return;
+  const scale = baseScale() * view.zoom;
+  const halfWidth = view.width / (2 * scale * horizontalScale);
+  const halfHeight = view.height / (2 * scale);
+  const sideInset = 4;
+  // A search can intentionally centre a place beyond the normal drag limit.
+  // Let the user move back from there without jumping or moving farther out.
+  view.lon = clamp(view.lon,
+    Math.min(previousLon,initialView[0],Math.max(mapLimits.west,atlasExtent.west + sideInset + halfWidth)),
+    Math.max(previousLon,initialView[0],Math.min(mapLimits.east,atlasExtent.east - sideInset - halfWidth)));
+  view.lat = clamp(view.lat,
+    Math.min(previousLat,initialView[1],Math.max(mapLimits.south,atlasExtent.south + halfHeight)),
+    Math.max(previousLat,initialView[1],Math.min(mapLimits.north,atlasExtent.north - halfHeight)));
+}
+function panBy(deltaLon,deltaLat) {
+  const {lon,lat} = view;
+  view.lon += deltaLon;
+  view.lat += deltaLat;
+  limitPan(lon,lat);
+  scheduleMap();
+}
 function updateView() {
   view.scale = baseScale() * view.zoom;
-  view.lon = clamp(view.lon, 70, 143);
-  view.lat = clamp(view.lat, 13, 57);
+  view.lon = clamp(view.lon, mapLimits.west, mapLimits.east);
+  view.lat = clamp(view.lat, mapLimits.south, mapLimits.north);
   $('zoom-in').disabled = $('m-zoom-in').disabled = view.zoom >= maximumZoom();
   $('zoom-out').disabled = $('m-zoom-out').disabled = view.zoom <= .78;
   canvas.classList.toggle('is-zoomed', view.zoom > 1);
@@ -1875,18 +1938,18 @@ function resizeMap() {
   view.dpr = dpr;
   canvas.width = Math.round(box.width * view.dpr);
   canvas.height = Math.round(box.height * view.dpr);
+  limitPan();
   drawMap();
 }
 function zoomAt(factor, x = view.width / 2, y = view.height / 2) {
   zoomTo(view.zoom * factor,x,y);
 }
-function zoomTo(zoom,x,y) {
-  const [lon, lat] = unproject(x, y);
+function zoomTo(zoom,x,y,[lon,lat] = unproject(x,y)) {
   view.zoom = clamp(zoom, .78, maximumZoom());
-  updateView();
-  const [newLon, newLat] = unproject(x, y);
-  view.lon += lon - newLon;
-  view.lat += lat - newLat;
+  view.scale = baseScale() * view.zoom;
+  view.lon = lon - (x - view.width / 2) / (view.scale * horizontalScale);
+  view.lat = lat + (y - view.height / 2) / view.scale;
+  limitPan();
   hideTooltip();
   scheduleMap();
 }
@@ -1975,6 +2038,7 @@ function drawMap() {
     ctx.stroke(path);
   }
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  paintMapMargins(ctx,view.width,view.height,view.lon,view.lat,view.scale);
   drawGrid();
   drawLabels();
   updateScaleLabel();
@@ -3071,11 +3135,12 @@ function zoomAtTap(x,y) {
     zoomTo(to,x,y);
     return;
   }
-  const start = performance.now();
+  // Keep the original anchor even if the first animation frames hit a limit.
+  const start = performance.now(), anchor = unproject(x,y);
   function frame(now) {
     const t = clamp((now - start) / 200,0,1);
     const zoom = to - (to - from) * (1 - t) ** 3;
-    zoomTo(zoom,x,y);
+    zoomTo(zoom,x,y,anchor);
     tapZoomFrame = t < 1 ? requestAnimationFrame(frame) : null;
   }
   tapZoomFrame = requestAnimationFrame(frame);
@@ -3098,7 +3163,7 @@ canvas.addEventListener('pointerdown',(event) => {
   cancelMapTap();
   if (!pointers.size) {
     hasDragged = false;
-    panOrigin = {...location, doubleTap, started:event.timeStamp, lon:view.lon, lat:view.lat, city:cityAtPointer(location,event.pointerType), ancient:historicalCityAt(location.x,location.y)};
+    panOrigin = {...location, doubleTap, started:event.timeStamp, city:cityAtPointer(location,event.pointerType), ancient:historicalCityAt(location.x,location.y)};
   } else {
     hasDragged = true;
     canvas.classList.add('dragging');
@@ -3121,18 +3186,18 @@ canvas.addEventListener('pointermove',(event) => {
     const distance = Math.hypot(position.x - other.x,position.y - other.y);
     view.lon -= (position.x - start.x) / (2 * view.scale * horizontalScale);
     view.lat += (position.y - start.y) / (2 * view.scale);
-    if (oldDistance > 5) zoomAt(distance / oldDistance,(position.x + other.x) / 2,(position.y + other.y) / 2);
-    scheduleMap();
+    zoomAt(oldDistance > 5 ? distance / oldDistance : 1,(position.x + other.x) / 2,(position.y + other.y) / 2);
     return;
   }
-  const dx = position.x - panOrigin.x;
-  const dy = position.y - panOrigin.y;
+  // Use incremental movement after crossing the tap threshold. Discard
+  // overshoot so reversing direction responds even before the next paint.
+  const origin = hasDragged ? start : panOrigin;
+  const dx = position.x - origin.x;
+  const dy = position.y - origin.y;
   if (!hasDragged && Math.hypot(dx,dy) < 5) return;
   hasDragged = true;
   canvas.classList.add('dragging');
-  view.lon = panOrigin.lon - dx / (view.scale * horizontalScale);
-  view.lat = panOrigin.lat + dy / view.scale;
-  scheduleMap();
+  panBy(-dx / (view.scale * horizontalScale),dy / view.scale);
 });
 function activateMapPoint(origin,position,type) {
   const {x,y} = position;
@@ -3154,7 +3219,7 @@ function activateMapPoint(origin,position,type) {
 function finishGesture(event) {
   if (!pointers.delete(event.pointerId)) return;
   if (pointers.size) {
-    panOrigin = {...pointers.values().next().value,lon:view.lon,lat:view.lat};
+    panOrigin = pointers.values().next().value;
     return;
   }
   canvas.classList.remove('dragging');
@@ -3195,9 +3260,7 @@ canvas.addEventListener('keydown',(event) => {
   }[event.key];
   if (movement) {
     event.preventDefault();
-    view.lon += movement[0] / view.zoom;
-    view.lat += movement[1] / view.zoom;
-    scheduleMap();
+    panBy(movement[0] / view.zoom,movement[1] / view.zoom);
   }
 });
 document.addEventListener('visibilitychange',() => { if (document.hidden) stopPlaying(); });
@@ -3243,7 +3306,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=57324c66b8082772';
+const toolsURL = 'map-tools.js?v=05880d47ee1e019c';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';

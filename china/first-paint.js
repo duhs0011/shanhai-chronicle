@@ -1,6 +1,42 @@
 const atlasHandheld = matchMedia('(max-width: 680px), (max-width: 950px) and (max-height: 480px)');
 // The opening paint, live map and reset button all use the same overview.
 const atlasOverview = [105.5,35.7,1];
+const atlasExtent = {west:53, east:153, south:5, north:64};
+// Some portrait screens are taller than the entire basemap at overview
+// scale. Let its clipped edges fade into paper instead of drawing a false
+// coastline. This is only a canvas margin; geography and scale stay fixed.
+function paintMapMargins(ctx,w,h,lon,lat,scale) {
+  const x = v => w/2 + (v-lon)*scale*.82;
+  const y = v => h/2 - (v-lat)*scale;
+  const left=x(atlasExtent.west), right=x(atlasExtent.east);
+  const top=y(atlasExtent.north), bottom=y(atlasExtent.south);
+  if (top<=0 && bottom>=h && left<=0 && right>=w) return;
+  function fade(x1,y1,x2,y2,color='#f5f2e8') {
+    const wash=ctx.createLinearGradient(x1,y1,x2,y2);
+    wash.addColorStop(0,color);
+    wash.addColorStop(1,color+'00');
+    ctx.fillStyle=wash;
+  }
+  const feather=Math.min(16,scale*1.5);
+  ctx.save();
+  if(top>0) {
+    fade(0,top,0,top+feather,'#ebe8d8');
+    ctx.fillRect(0,0,w,top+feather);
+  }
+  if(bottom<h) {
+    fade(0,bottom,0,bottom-feather,atlasHandheld.matches?'#d6e8e8':'#e2ece9');
+    ctx.fillRect(0,bottom-feather,w,h-bottom+feather);
+  }
+  if(left>0) {
+    fade(left,0,left+feather,0);
+    ctx.fillRect(0,0,left+feather,h);
+  }
+  if(right<w) {
+    fade(right,0,right-feather,0);
+    ctx.fillRect(right-feather,0,w-right+feather,h);
+  }
+  ctx.restore();
+}
 // Draw straight into the map canvas. No images, fonts, or extra requests.
 function paintOpeningMap(data) {
   const canvas=document.getElementById('map-canvas'), ctx=canvas.getContext('2d');
@@ -43,6 +79,7 @@ function paintOpeningMap(data) {
     ctx.fillStyle='#e2ece9';
     ctx.fill(lakes,'evenodd');
     ctx.restore();
+    paintMapMargins(ctx,w,h,centerX,centerY,scale);
     const boxes=[],wide=w>570;
     ctx.textBaseline='middle';
     ctx.textAlign='center';

@@ -94,13 +94,19 @@ function createMapSharing(startup = {}) {
     const map = startup.moved ? '' : params.get('map') || '';
     if (/^\d{1,3}(?:\.\d{1,6})?(?:,\d{1,3}(?:\.\d{1,6})?){2}$/.test(map)) {
       const [lon,lat,zoom] = map.split(',').map(Number);
-      if (lon >= 70 && lon <= 143 && lat >= 13 && lat <= 57 && zoom >= .78 && zoom <= (hasCategory ? 64 : 12)) {
+      if (lon >= mapLimits.west && lon <= mapLimits.east && lat >= mapLimits.south && lat <= mapLimits.north &&
+          zoom >= .78 && zoom <= (hasCategory ? 64 : 12)) {
         // Older mobile pages automatically put their cropped starting view
         // into the URL. Migrate that preset and keep deliberately shared views.
         const oldPreset = typeof atlasHandheld!=='undefined' && atlasHandheld.matches &&
           lon===112.5 && lat===34.5 && (zoom===2.66 || zoom===1.25 ||
             zoom===+((view.height-78)/Math.max(1,view.width)*1.9).toFixed(5));
-        if (!oldPreset) Object.assign(view,{lon,lat,zoom});
+        if (!oldPreset) {
+          Object.assign(view,{lon,lat,zoom});
+          // Old links and links from a different aspect ratio may expose
+          // the clipped basemap. Preserve an intentional city lookup.
+          if (!city || lon!==city.lon || lat!==city.lat) limitPan();
+        }
       }
     }
     scheduleMap();
