@@ -423,5 +423,8 @@ function initMobileAtlas() {
   const overlayResize=new ResizeObserver(()=>scheduleMap());
   for(const id of ['city-summary','event-notice','map-prompts']) overlayResize.observe($(id));
   refresh();
+  // An embedded or cached catalogue can finish restoring the linked monument
+  // before the observer above starts watching for a selection.
+  if (!$('heritage-detail').hidden) showSheet('heritage',atlasHandheld.matches);
 }
 initMobileAtlas();
