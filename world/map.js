@@ -6,8 +6,22 @@ const nearest=y=>years.reduce((a,b)=>Math.abs(y-a)<=Math.abs(y-b)?a:b);
 const yearText=y=>(y<0?'公元前 ':'公元 ')+Math.abs(y)+' 年',short=y=>y<0?'前'+-y:''+y;
 const byDate=(a,b)=>Math.abs(a.year-S.year)-Math.abs(b.year-S.year);
 const hist=(city,y)=>city[4].find(r=>r[0]<=y&&y<=r[1]);
-const S={pair:null,year:1500,sy:1500,tab:0,detail:null,focus:null,open:false,region:0,solo:false,cat:'全部',eligible:false,
+const S={pair:null,year:1500,sy:1500,tab:0,detail:null,focus:null,open:false,region:0,solo:false,siteTypes:new Set(),eligible:false,
  layers:{modern:false,ancient:true,events:false,sites:false,routes:true,states:true},route:-1};
+// An empty selection means no category restriction. Map pins always respect the
+// current year, while the catalogue can also show later sites for comparison.
+const siteTypes=['古城','建筑','宗教','遗址'];
+function toggleSiteType(type){
+ if(type==='全部')S.siteTypes.clear();
+ else if(siteTypes.includes(type)&&!S.siteTypes.delete(type))S.siteTypes.add(type);
+}
+function restoreSiteTypes(params){
+ const names=params.getAll('type').flatMap(value=>value.split(','));
+ S.siteTypes=new Set(siteTypes.filter(type=>names.includes(type)));
+}
+function matchesSite(site,byYear){
+ return (!S.siteTypes.size||S.siteTypes.has(site.type))&&(!byYear||site.year<=S.year);
+}
 const regions=[['全球视野',0,13,360,165],['东亚',112,34,76,61],['亚洲',89,33,133,95],['欧洲',15,50,60,49],['非洲',18,2,88,91],['北美洲',-99,38,120,100],['南美洲',-61,-21,81,87],['大洋洲',142,-21,89,71],['地中海',18,36,64,40],['安第斯山脉',-73,-13,40,62]];
 const palette=['#d3a777','#a7bd86','#e7c579','#c1acc7','#8dbdb4','#de9c86','#a2b7ca','#c5c68b','#9cb5a1','#e5b889','#d3a6a3','#b6b2d1','#95b7b9','#e0bc85','#cfb896','#9bc1a4','#e1a374','#b8bb8b'];
 const special={'明':'#e3986d','元':'#e8b274','清':'#e5a776','唐':'#dfa478','东汉':'#e3a16d','西汉':'#e5aa79','北宋':'#e59d6c','南宋':'#e59d6c','奥斯曼帝国':'#77ad92','桑海':'#e5b058','印加帝国':'#d99974','阿兹特克帝国':'#82b198','莫斯科大公国':'#b6abce','罗马帝国':'#d48e79','安息帝国':'#8bbba9','贵霜帝国':'#e0c377','莫切文化':'#d1876b','神圣罗马帝国':'#e5bc75','卡尔马联盟':'#99b7c6','阿拔斯王朝':'#86b79b','马穆鲁克苏丹国':'#cfab76','亚历山大帝国':'#d4a174','中国':'#df9a75','俄罗斯':'#b8b4d1','苏联':'#c9a6ae','俄罗斯帝国':'#b8b2ca','美国':'#8fb9b2','加拿大':'#d8b68b','巴西':'#a5bd86','蒙古帝国':'#e1b77d','阿契美尼德帝国':'#cc9d79','玛雅城邦':'#e7b358','西伯利亚诸族':'#ded4b6','澳大利亚原住民':'#d9c8a6','亚马孙狩猎采集人群':'#bfcaa3','亚北极森林狩猎采集人群':'#c5caa9','班图人群':'#b0c2a2','科伊桑人群':'#d7c39b','安第斯狩猎采集人群':'#d8be94'};
@@ -198,7 +212,7 @@ function draw(){
  if(S.pair)S.pair.forEach((i,k)=>{let c=cities[i],r=hist(c,S.year);mark('city',i,c[1],c[2],r?r[2]:c[0],k?'B':'A',true)});
  if(S.layers.routes&&!S.pair)routeLines();
  if(S.layers.events)for(let [i,a] of events.entries())if(nearest(a.year)===S.sy||a.year===S.year)mark('event',i,a.lon,a.lat,short(a.year)+' · '+a.name);
- if(S.layers.sites)for(let [i,a] of sites.entries())if(a.year<=S.year&&(S.cat==='全部'||S.cat===a.type))mark('site',i,a.lon,a.lat,C.z>=2.6?a.name:'');
+ if(S.layers.sites)for(let [i,a] of sites.entries())if(matchesSite(a,true))mark('site',i,a.lon,a.lat,C.z>=2.6?a.name:'');
  const list=F.items.slice().sort((a,b)=>rank(b)-rank(a));
  function rank(e){const i=priority.indexOf(e.label);return e===selected?1e9:i>=0?1e6-i:e.area*(e.c?.15:1)}
  const printed=new Set();

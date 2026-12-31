@@ -37,7 +37,7 @@ function createMapSharing(startup = {}) {
     if (heritage?.category != null) {
       params.set('category',String(heritage.category));
       if (heritage.selected) params.set('site',heritage.selected.nationalId);
-    }
+    } else if (heritage?.catalogueCategory != null) params.set('catalogue',String(heritage.catalogueCategory));
     const coords = [view.lon,view.lat,view.zoom].map(number => +number.toFixed(5)).join(',');
     if ((typeof atlasHandheld!=='undefined' && atlasHandheld.matches) || coords !== '105.5,35.7,1' || state.selectedCity) params.set('map',coords);
     return params.toString();
@@ -87,10 +87,13 @@ function createMapSharing(startup = {}) {
     if (params.get('boundaries') === '0') $('modern-boundary-toggle').click();
     if (params.get('history') === '1') $('historical-city-toggle').click();
 
-    const category = params.get('category');
+    const category = params.get('category') ?? params.get('catalogue');
     const site = params.get('site');
-    const hasCategory = heritage && /^[0-5]$/.test(category);
-    const detail = hasCategory && heritage.restore(Number(category),/^\d-\d{4}-\d-\d{3}$/.test(site) ? site : undefined);
+    const valid = heritage && /^[0-5](?:,[0-5]){0,5}$/.test(category);
+    const hasCategory = valid && params.has('category');
+    const choices = valid ? [...new Set(category.split(',').map(Number))].sort() : [];
+    const detail = valid && heritage.restore(choices.length === 1 ? choices[0] : choices,
+      hasCategory && /^\d-\d{4}-\d-\d{3}$/.test(site) ? site : undefined, hasCategory);
     const map = startup.moved ? '' : params.get('map') || '';
     if (/^\d{1,3}(?:\.\d{1,6})?(?:,\d{1,3}(?:\.\d{1,6})?){2}$/.test(map)) {
       const [lon,lat,zoom] = map.split(',').map(Number);
@@ -128,7 +131,7 @@ function createMapSharing(startup = {}) {
       return ok;
     }),detail,modeReady]);
     const yearReady = committed || state.year !== initialYear;
-    const detailReady = !hasCategory || loaded || heritage.category !== Number(category);
+    const detailReady = !valid || loaded || String(hasCategory ? heritage.category : heritage.catalogueCategory) !== choices.join(',');
     if (yearReady && detailReady) {
       // Synchronize successful restores and newer choices. Keep failed links for retry.
       restoring = false;

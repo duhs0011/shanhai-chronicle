@@ -24,6 +24,7 @@ function setup(search, {path='china/', startup, ...overrides}={}) {
     history:{replaceState(a,b,url) {input.href = new URL(url,base).href; writes.push(input.hash);}},
     navigator:{clipboard:{async writeText(text) {clips.push(text);}}},
     $(id){return elements[id];},MIN_YEAR:-403,MAX_YEAR:1945,
+    mapLimits:{west:66,east:143,south:13,north:57},limitPan(){},
     shortYear:y=>y+'年',state,view,
     cities:[{name:'杭州',fullName:'杭州市',lon:120.16,lat:30.25}],
     setCityMode:on=>{state.cityMode = on;},
@@ -182,4 +183,32 @@ test('a same-year event preserves city tracking, overlays and map coordinates in
   const p=new URLSearchParams(new URL(mock.clips[0]).hash.slice(1));
   assert.deepEqual(['year','chapter','step','city','map','mode','history'].map(k=>p.get(k)),
     ['1127','song','6','杭州','120.5,30.5,2','changes','1']);
+});
+
+test('shared heritage links preserve multiple categories, layer visibility and selected monuments', async () => {
+  for (const on of [true,false]) {
+    const key=on ? 'category' : 'catalogue';
+    const heritage={
+      async restore(indices,id,show){
+        this.catalogueCategory=indices.join(',');
+        this.category=show ? this.catalogueCategory : null;
+        if (id) this.selected={nationalId:id};
+        return true;
+      }
+    };
+    const mock=setup('#year=1279&'+key+'=3,2,3&site=1-0072-3-025',{heritage});
+    await mock.api.ready;
+    assert.equal(heritage.catalogueCategory,'2,3');
+    assert.equal(heritage.category,on?'2,3':null);
+    await mock.share();
+    const params=new URLSearchParams(new URL(mock.clips[0]).hash.slice(1));
+    assert.equal(params.get(key),'2,3');
+    assert.equal(params.get('site'),on?'1-0072-3-025':null);
+    assert.ok(!params.has(on?'catalogue':'category'));
+  }
+  for (const invalid of ['1,6','0,','1,a','1,2,3,4,5,0,2']) {
+    const mock=setup('#year=1142&category='+invalid);
+    await mock.api.ready;
+    assert.equal(mock.attempts.length,0);
+  }
 });

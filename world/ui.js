@@ -31,7 +31,6 @@ const tabs=['同期世界','事件','政权','遗址'];
 const mobile=matchMedia('(max-width:860px)');
 let playing=0,toastId=0,saveId=0,filter='',momentum=0;
 const dialog=$('dialog'),read=$('read');
-const cats=['全部','古城','建筑','宗教','遗址'];
 const labelsLayer={states:'历史疆域与文化区',modern:'现代城市',ancient:'历史城市与都城',events:'历史事件',sites:'历史遗址',routes:'商路与航线'};
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,2600)}
 function switcher(k){return '<button class="row" role="switch" aria-checked="'+S.layers[k]+'" data-act="toggle" data-id="'+k+'">'+labelsLayer[k]+'<span class="switch"></span></button>'}
@@ -40,9 +39,30 @@ function modal(title,html){
  if(!dialog.open)dialog.showModal();$('dialogbody').scrollTop=0;
 }
 dialog.onclick=e=>{if(e.target===dialog&&(!e.offsetX||e.offsetX<0||e.offsetX>dialog.offsetWidth||e.offsetY<0||e.offsetY>dialog.offsetHeight))dialog.close()};
-function categories(){return '<div class="seg">'+cats.map(n=>btn('cat',n,'pill '+(S.cat===n?'active':''),n)).join('')+'</div>'}
+function typePressed(type){return type==='全部'?!S.siteTypes.size:S.siteTypes.has(type)}
+function categories(){
+ return '<div class="site-types" role="group" aria-label="遗址类别，可多选">'+['全部',...siteTypes].map(type=>
+  '<button type="button" data-act="cat" data-id="'+type+'" aria-pressed="'+typePressed(type)+'">'+type+'</button>'
+ ).join('')+'</div>'
+}
+function sitePinCount(){return '类别可多选 · 当年已有 '+sites.filter(site=>matchesSite(site,true)).length+' 处'}
+function chooseSiteType(type){
+ toggleSiteType(type);
+ if(S.detail?.kind==='site'&&!matchesSite(sites[S.detail.id],false))resetDetail();
+ // Keep the actual buttons mounted so consecutive taps and keyboard focus stay put.
+ for(const button of document.querySelectorAll('[data-act="cat"]'))button.setAttribute('aria-pressed',String(typePressed(button.dataset.id)));
+ if($('site-map-count'))$('site-map-count').textContent=sitePinCount();
+ if($('site-results')){
+  $('site-results').innerHTML=siteResults();
+  drawSoon();save();
+ }else panel(false)
+}
 function layers(){
- modal('地图图层',Object.keys(labelsLayer).map(k=>switcher(k)+(k==='sites'&&S.layers.sites?categories():'')).join('')+'<p class="fine">菱形代表都城，圆点代表城市。事件标记对应当前图幅附近的年份。已选地点会单独高亮。</p><div class="between">'+btn('defaults','恢复默认','pill')+btn('close','完成','action')+'</div>')
+ const scroll=dialog.open?$('dialogbody').scrollTop:0;
+ const focus=document.activeElement?.dataset?.id;
+ modal('地图图层',Object.keys(labelsLayer).map(k=>switcher(k)+(k==='sites'&&S.layers.sites?categories()+'<p class="fine" id="site-map-count" role="status">'+sitePinCount()+'</p>':'')).join('')+'<p class="fine">菱形代表都城，圆点代表城市。事件标记对应当前图幅附近的年份。已选地点会单独高亮。</p><div class="between">'+btn('defaults','恢复默认','pill')+btn('close','完成','action')+'</div>');
+ $('dialogbody').scrollTop=scroll;
+ if(Object.hasOwn(labelsLayer,focus))$('dialogbody').querySelector('[data-id="'+focus+'"]')?.focus({preventScroll:true})
 }
 function about(){
  modal('地图与资料说明','<h3>山河纪 · 世界篇</h3><p>顶部切换中国与世界时，沿用你选择的年份。两张地图各自保留视野和图层。中国篇从公元前 403 年开始，世界篇从公元前 3000 年开始，两篇都截止到 1945 年。</p><p>世界篇收录 '+years.length+' 张世界图幅、'+cities.length+' 座现代城市、'+events.length+' 条事件与 '+sites.length+' 处遗址。选择任意年份时采用最接近的图幅，公元前和公元后之间没有 0 年。</p><h3>怎样读这张图</h3><p>不同颜色代表政权、属地或文化活动范围。空白处表示资料不足。早期文化区、草原和殖民时期的色块尤其粗略，同一颜色不表示同属一个政权。边界仅供历史阅读。</p><p>现代地名仅用于定位。城市条目优先采用独立的时段记录，缺失时按参考点读取图幅。古城可能在今日城区附近。年代为样本，不能据此断定建城或易手年份。</p><p>遗址按近似始建或最早遗存时间编排，并不表示建筑一直存续。商路与航线表示选取的节点和大致走向。</p><h3>操作</h3><p>拖动地图，双击或双指缩放。点年份输入纪年。横滑刻度可快进，播放按图幅前进。选中城市后可只播放该地变化。</p><h3>数据来源</h3><p>'+link('https://github.com/aourednik/historical-basemaps/tree/2bc211ee968eef5706857a171e68c199ae47c80f','Historical Basemaps')+' · André Ourednik，按 '+link('https://www.gnu.org/licenses/gpl-3.0.html','GPL-3.0')+' 使用。基于山河纪原世界篇图幅，补充年份并简化几何、校订部分地名。海岸线来自 '+link('https://www.naturalearthdata.com/','Natural Earth')+' 公共领域数据。</p><p>部分原图存在跨年代错位。700 年中国区域沿用旧图概形，1200 年宋金、1400 年明与北元仅合并示意。1492 年美洲以地方群体为主，和 1500 年图幅的政权口径不同。部分小区域保留原名。</p><p>事件、路线和遗址的具体来源见各自详情。</p>'+btn('refs','城市沿革参考资料','pill'))
@@ -139,12 +159,15 @@ function detailCard(){
  }
  if(kind==='site'){
   const a=sites[id];
-  s+=label(a.type+' · '+a.place)+'<h2>'+a.name+'</h2><p>'+a.text+'</p>'+btn('siteYear',a.dating+' · 查看当时','pill',Math.max(-3000,a.year))+'<br>'+link(a.source,'查看遗址资料')+head('同类遗址')+sites.map((b,i)=>({b,i})).filter(t=>t.b.type===a.type&&t.i!==id).sort((x,y)=>Math.abs(x.b.year-a.year)-Math.abs(y.b.year-a.year)).slice(0,4).map(t=>siteRow(t.i)).join('')
+  const wiki=a.wiki?link(a.wiki,a.wiki.startsWith('https://en.')?'维基百科（英文）':'维基百科'):'';
+  s+=label(esc(a.type+' · '+a.place))+'<h2>'+esc(a.name)+'</h2><p>'+esc(a.text)+'</p>'+
+  btn('siteYear',esc(a.dating)+' · 查看当时','pill',Math.max(-3000,a.year))+
+  '<div class="site-links">'+wiki+link(a.source,'查看遗址资料')+'</div>'+head('同类遗址')+sites.map((b,i)=>({b,i})).filter(t=>t.b.type===a.type&&t.i!==id).sort((x,y)=>Math.abs(x.b.year-a.year)-Math.abs(y.b.year-a.year)).slice(0,4).map(t=>siteRow(t.i)).join('')
  }
  if(kind==='land'){
   const e=frame(S.sy).index.get(id),near=cities.map((c,i)=>({c,i,r:hist(c,S.sy)})).filter(o=>o.r?.[3]===e.label||contains(e.path,...project(o.c[1],o.c[2]))).sort((a,b)=>(b.r?.[4]||0)-(a.r?.[4]||0));
   const sample=years.filter(y=>DATA.maps[y].some(f=>labelFor(f[0],y)===e.label));
-  const rel=sites.map((a,i)=>({a,i})).filter(t=>t.a.year<=S.year&&contains(e.path,...project(t.a.lon,t.a.lat)));
+  const rel=sites.map((a,i)=>({a,i})).filter(t=>matchesSite(t.a,true)&&contains(e.path,...project(t.a.lon,t.a.lat)));
   s+=label(swatch(e.paint)+yearText(S.sy)+'图幅')+'<h2>'+esc(e.label)+'</h2><p class="fine">'+esc([corrections[S.sy]?.[e.name]?'':e.name,e.note].filter(Boolean).join(' · '))+'</p>'+(snippets[S.sy]?.find(q=>q[0]===e.label)?.[1]||'')+head('图幅对照')+'<p class="fine">有相同名称的参考图幅，点选可看范围变化。</p><div class="seg">'+sample.map(y=>btn('compare',short(y),'pill '+(S.sy===y?'active':''),y)).join('')+'</div>'+
   (near.length?head('区域内的城市')+near.map(({c,i,r})=>line('city',i,c[0],r?r[2]+' · '+r[3]:'今日城市参考点',icon('pin'))).join(''):'')+
   (rel.length?head('区域内的遗址')+rel.map(t=>siteRow(t.i)).join(''):'')+head('同期对照')+contemporaries()
@@ -154,12 +177,15 @@ function detailCard(){
  }
  return s+'</div>'
 }
+function siteResults(){
+ const picks=sites.map((a,i)=>({a,i})).filter(t=>matchesSite(t.a,S.eligible)).reverse();
+ return '<p class="fine" role="status">可多选 · 共 '+picks.length+' 处 · 按始建或遗存年代排列</p>'+(picks.map(t=>siteRow(t.i)).join('')||'<p>暂无符合条件的遗址。</p>')
+}
 function listCard(){
  if(S.tab===0)return overviewCard();
  if(S.tab===1)return '<div class="between"><h3>前后事件</h3>'+btn('events','完整目录 '+icon('book'),'subtle accent')+'</div><p class="fine">按距所选年份的远近排列</p>'+nearbyEvents().map(t=>eventRow(t.i)).join('');
  if(S.tab===2)return '<div class="sticky"><div class="between"><h3>政权与文化区</h3><span class="fine">'+yearText(S.sy)+'</span></div><label class="field">'+icon('search')+'<input type="search" placeholder="筛选本图政权或地区" id="filter" value="'+esc(filter)+'"></label></div><div id="found">'+filtered()+'</div>';
- const picks=sites.map((a,i)=>({a,i})).filter(t=>(S.cat==='全部'||t.a.type===S.cat)&&(!S.eligible||t.a.year<=S.year)).reverse();
- return '<div class="between"><h3>世界遗址</h3>'+btn('eligible',S.eligible?'✓ 当时已有':'只看当时已有','pill '+(S.eligible?'active':''))+'</div>'+categories()+'<p class="fine">共 '+picks.length+' 处 · 按始建或遗存年代排列</p>'+(picks.map(t=>siteRow(t.i)).join('')||'<p>暂无符合条件的遗址。</p>')
+ return '<div class="between"><h3>世界遗址</h3>'+btn('eligible',S.eligible?'✓ 当时已有':'只看当时已有','pill '+(S.eligible?'active':''))+'</div>'+categories()+'<div id="site-results">'+siteResults()+'</div>'
 }
 const norm=s=>String(s).trim().toLowerCase().replaceAll('默切','莫切').replaceAll('莫奇','莫切').replaceAll('·','').replaceAll(' ','');
 function filtered(){
@@ -172,7 +198,8 @@ function summary(){
   const {kind,id}=S.detail;
   return ({city:cities[id]?.[0],event:events[id]?.name,site:sites[id]?.name,route:trails[id]?.name,land:frame(S.sy).index.get(id)?.label})[kind]
  }
- return [overview[S.sy][0],nearbyEvents()[0].a.name,'政权与文化区 · '+frame(S.sy).items.length+' 项','世界遗址 · '+sites.length+' 处'][S.tab]
+ if(S.tab===3)return '世界遗址 · '+sites.filter(site=>matchesSite(site,S.eligible)).length+' 处';
+ return [overview[S.sy][0],nearbyEvents()[0].a.name,'政权与文化区 · '+frame(S.sy).items.length+' 项'][S.tab]
 }
 function panel(reset=true){
  let y=reset?0:read.scrollTop;
@@ -347,7 +374,7 @@ function address(){
  let p=new URLSearchParams({year:S.year,tab:S.tab,layers:Object.values(S.layers).map(Number).join(''),view:[C.x,C.y,C.z].map(n=>n.toFixed(3)).join(','),region:S.region});
  if(S.pair)p.set('pair',S.pair.join(','));
  if(S.detail)p.set('item',S.detail.kind+','+S.detail.id);
- if(S.cat!=='全部')p.set('type',S.cat);
+ if(S.siteTypes.size)p.set('type',siteTypes.filter(type=>S.siteTypes.has(type)).join(','));
  if(S.solo)p.set('solo','1');if(S.eligible)p.set('old','1');if(S.open&&mobile.matches)p.set('open','1');
  return location.href.split('#')[0]+'#'+p
 }
@@ -367,7 +394,7 @@ function restore(){
  let flags=p.get('layers')||'';
  if(/^[01]{7}$/.test(flags))flags=flags.slice(1); // old links included a boundary overlay
  if(/^[01]{6}$/.test(flags))Object.keys(S.layers).forEach((k,i)=>S.layers[k]=flags[i]==='1');
- S.cat=cats.includes(p.get('type'))?p.get('type'):'全部';S.eligible=p.get('old')==='1';
+ restoreSiteTypes(p);S.eligible=p.get('old')==='1';
  S.open=p.get('open')==='1';
  const [kind,sid]=(p.get('item')||'').split(','),id=Number(sid);
  if(Number.isInteger(id)&&id>=0&&({land:frame(S.sy).items.length,city:cities.length,event:events.length,site:sites.length,route:trails.length})[kind]>id){
@@ -404,8 +431,8 @@ const actions={
  region:id=>{dialog.close();clearDetail();region(+id)},plus:()=>zoomAt(C.w/2,C.h/2,1.5),minus:()=>zoomAt(C.w/2,C.h/2,1/1.5),
  expand:()=>{dialog.close();expand()},reset:()=>{resetDetail();S.tab=0;S.open=false;region(0);panel()},
  toggle:k=>{S.layers[k]=!S.layers[k];if(k==='states'&&!S.layers.states&&S.focus!=null)resetDetail();if(k==='routes'&&!S.layers.routes&&S.route>=0)resetDetail();layers();panel(false)},
- defaults:()=>{Object.assign(S.layers,{modern:false,ancient:true,events:false,sites:false,routes:true,states:true});S.cat='全部';layers();panel()},
- cat:k=>{S.cat=k;if(dialog.open)layers();panel()},eligible:()=>{S.eligible=!S.eligible;panel()},
+ defaults:()=>{Object.assign(S.layers,{modern:false,ancient:true,events:false,sites:false,routes:true,states:true});S.siteTypes.clear();layers();panel()},
+ cat:chooseSiteType,eligible:()=>{S.eligible=!S.eligible;panel()},
  prev:()=>{stop();step(-1)},next:()=>{stop();step(1)},play:()=>playing?stop():start(),
  solo:()=>{S.solo=!S.solo;panel(false);renderTime()},cityYear:id=>setYear(+id),
  siteYear:id=>{setYear(+id,true,true);if(mobile.matches){S.open=false;panel()}},

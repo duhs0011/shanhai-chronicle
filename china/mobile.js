@@ -235,11 +235,19 @@ function initMobileAtlas() {
         return button;
       }));
     }
-    let current='未显示';
+    const selected=heritage?.categories ?? [];
+    let current=selected.length>1 ? '已选 '+selected.length+' 类' : '未显示';
     options.forEach((option,i)=>{
-      const checked=option.dataset.heritageCategory===String(heritage?.category ?? '');
-      categories.children[i].setAttribute('aria-pressed',String(checked));
-      if (checked && option.dataset.heritageCategory!=='') current=option.textContent;
+      const button=categories.children[i];
+      if (option.dataset.heritageCategory==='all') {
+        button.disabled=selected.length===6;
+        button.textContent=button.disabled ? '已全选' : '全选';
+      } else if (option.dataset.heritageCategory==='') button.disabled=!selected.length;
+      else {
+        const checked=option.getAttribute('aria-checked')==='true';
+        button.setAttribute('aria-pressed',String(checked));
+        if (checked && selected.length===1) current=option.textContent;
+      }
     });
     const busy=categoryControl.hasAttribute('aria-busy') || (!heritage && !toolsFailed && !categories.hidden);
     const failed=toolsFailed || (!busy && heritage?.enabled && $('heritage-retry')?.hidden===false);

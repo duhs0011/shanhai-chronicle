@@ -20,11 +20,22 @@
 #atlas-panel #heritage-heading,#atlas-panel .heritage-total {display:none}
 #atlas-panel #heritage-panel .heritage-map-key {display:none}
 #m-catalogue-tools {display:flex;align-items:center;justify-content:space-between;gap:8px}
-#m-catalogue-tools label {position:relative;display:flex;min-height:44px;align-items:center;gap:6px;
+#m-catalogue-category {position:relative;display:flex;min-height:44px;align-items:center;gap:6px;
   color:var(--m-deep,#183f37);font:650 16px/1.3 var(--sans);padding:0 2px;min-width:0}
 #m-catalogue-label {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#m-catalogue-tools select {position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
-#m-catalogue-tools label:has(select:focus-visible) {outline:2px solid #347765;border-radius:6px}
+#m-catalogue-category {background:none;border:none;text-align:left}
+#m-catalogue-category[aria-expanded=true] svg {transform:rotate(180deg)}
+#catalogue-choices {margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+#catalogue-choices>div:first-child {display:flex;align-items:center;justify-content:space-between;color:#566a62;font-size:13px}
+#catalogue-all {min-height:42px;padding:0 6px;border:0;background:none;color:#196050;font-weight:650}
+#catalogue-all:disabled,#m-categories button:disabled {opacity:.55;cursor:default}
+#catalogue-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#catalogue-options button {display:flex;align-items:center;gap:6px;min-height:44px;padding:5px 7px;text-align:left;
+  font:500 13px/1.35 var(--sans);border-radius:8px;background:#fffdf5;color:#3d5049;border:1px solid #d8ddd4}
+#catalogue-options button::before {content:"";background:var(--category-color);height:7px;width:7px;border-radius:50%;flex:none}
+#catalogue-options button[aria-pressed=true] {background:#e5efe7;color:#174e42;border-color:#779e8d;font-weight:650}
+#catalogue-options button[aria-pressed=true]::after {content:"✓";margin-left:auto}
+#m-catalogue-category:focus-visible {outline:2px solid #347765;border-radius:6px}
 #m-catalogue-tools svg {flex:none;width:16px;height:16px;pointer-events:none}
 #heritage-browse .heritage-filters {grid-template-columns:minmax(0,1fr) 110px}
 #heritage-browse .heritage-filters select {text-overflow:ellipsis}
@@ -70,7 +81,7 @@
   #atlas-panel .legend-heading {min-height:44px;margin:3px 0 0}
   #heritage-browse .heritage-mode button {min-height:36px}
   #heritage-browse .heritage-filters {grid-template-columns:minmax(0,1fr) 102px}
-  #m-catalogue-map:hover,#m-catalogue-tools label:hover {color:#12674e}
+  #m-catalogue-map:hover,#m-catalogue-category:hover {color:#12674e}
   #heritage-browse #heritage-photo-filter {border-width:4px;height:36px}
 }
 
@@ -256,7 +267,7 @@
   #m-categories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:8px}
   #m-jump #m-categories button {position:relative;padding:5px 14px;font-size:clamp(13px,3.6vw,14px);font-weight:550}
   #m-categories button[aria-pressed=true]::after {top:calc(50% - 6px)}
-  #m-categories button:last-child {grid-column:1/-1}
+  #m-jump #m-categories button:nth-last-child(-n+2) {color:#285e50;background:transparent;border-color:#cfdbd2}
   #m-jump #periods button {display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:2px;height:55px;font-weight:600;line-height:1.3;font-size:clamp(12px,3.6vw,15px)}
   #m-jump #periods button::after {content:attr(data-year);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums;opacity:.86}
