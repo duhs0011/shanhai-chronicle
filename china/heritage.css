@@ -110,6 +110,9 @@
   background: #efeee6; color: #385048; font-size: .75rem; cursor: zoom-in;
 }
 .photo-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-thumb:only-child { width: 148px; height: 98px; max-width: 100%; }
+.photo-thumb:only-child img { min-height: 0; object-fit: contain; }
+.heritage-image-search { display: inline-block; padding: 8px 0; color: #215e50; font-size: .8rem; }
 #heritage-thumbnails .photo-thumb:focus-visible { outline-offset: -3px; outline-width: 3px; }
 @media (hover: hover) { .photo-thumb:hover { border-color: #507e6c; } }
 #heritage-viewer {

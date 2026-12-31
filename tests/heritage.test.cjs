@@ -2,7 +2,9 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
+const {gzipSync} = require('node:zlib');
 const vm = require('node:vm');
+const images = JSON.parse(readFileSync(join(__dirname,'../china/heritage-images.json'),'utf8'));
 
 async function click(button) {
   button.click();
@@ -14,6 +16,7 @@ function harness(loader) {
   const elements = new Map();
   function element(tag, className, textContent) {
     return {
+      after(node) { this.nextSibling = node; },
       tag, textContent, value: '', children: [], attributes: {}, dataset: {}, style: {}, listeners: {},
       scrollTop: 0, offsetTop: 0, offsetHeight: 36, clientHeight: 480,
       set id(value) { this._id = value; elements.set(value, this); },
@@ -28,7 +31,6 @@ function harness(loader) {
       click() {return this.listeners.click?.({target:this});},
       append(...nodes) { this.children.push(...nodes); },
       prepend(...nodes) { this.children.unshift(...nodes); },
-      after() {},
       replaceChildren(...nodes) { this.children = nodes; },
       setAttribute(name, value) {
         this.attributes[name] = String(value);
@@ -54,6 +56,11 @@ function harness(loader) {
   const view = {width:1200, height:800, lon:108, lat:35, zoom:1};
   const project = (lon,lat) => [view.width/2+(lon-view.lon)*view.zoom*12,view.height/2-(lat-view.lat)*view.zoom*12];
   const context = vm.createContext({
+    async loadAtlasJSON(file,validate) {
+      const rows = JSON.parse(readFileSync(join(__dirname,'../china',file),'utf8'));
+      validate(rows);
+      return rows;
+    },
     create:element, $:get, state, view, project, MIN_YEAR:-403, MAX_YEAR:1945,
     document:{documentElement:{clientWidth:1200,clientHeight:800},addEventListener() {}}, window:{addEventListener() {}},
     atlasHandheld:{matches:false, addEventListener() {}}, setTimeout, clearTimeout, AbortController,
@@ -88,7 +95,10 @@ function harness(loader) {
   // toggles (including the menu staying open) are exercised separately below.
   const choose = category => layer.setCategory(category === '' ? null : category);
   const visible = () => layer.markers().flatMap(m => m.sites ?? []).map(site => site.id);
-  return {layer, sites, catalogue, packed, context, photos:vm.runInContext('heritagePhotographs',context), find, get, state, view, project, at, choose, visible};
+  const siteIds = new Map(catalogue.map(site => [site.nationalId,site.id]));
+  const photos = [...vm.runInContext('heritagePhotographs',context),
+    ...images.map(([number,page,,author,license,caption,,link]) => [siteIds.get(number),page,caption,author,license,link])];
+  return {layer, sites, catalogue, packed, context, photos, find, get, state, view, project, at, choose, visible};
 }
 
 test('single-category selection replaces the previous filter and clearing it turns off the layer', async () => {
@@ -347,10 +357,12 @@ test('regional counts have a distinct marker and open the matching catalogue ent
 });
 
 test('details load small previews, retain photo credit and only open the chosen full image on demand', async () => {
-  const {choose,get,find} = harness();
+  const {choose,get,find,packed,photos} = harness();
   await choose(2);
   find('六和塔');
   assert.equal(get('heritage-photo').hidden,false);
+  const searchImages = get('heritage-photo').nextSibling;
+  assert.equal(searchImages.hidden,true);
   const thumbnails = get('heritage-thumbnails').children;
   assert.equal(thumbnails.length,2);
   assert.match(thumbnails[1].children[0].src,/thumbs\/.+\.webp$/);
@@ -368,21 +380,84 @@ test('details load small previews, retain photo credit and only open the chosen 
   assert.match(get('heritage-photo-credit').children[2].href,/commons.wikimedia.org/);
   get('heritage-viewer').close();
   await choose(4);
-  find('7-1991-5-330');
+  const illustrated = new Set(photos.map(([id]) => id));
+  const missing = packed[4].sites.find(site => !site.album && !illustrated.has(site.id));
+  find(missing.nationalId);
   assert.equal(get('heritage-photo').hidden,true);
   assert.equal(get('heritage-thumbnails').children.length,0);
+  assert.equal(searchImages.hidden,false);
+  const url = new URL(searchImages.href);
+  assert.equal(url.hostname,'image.baidu.com');
+  assert.equal(url.searchParams.get('word'),missing.location.replaceAll(' · ',' ') + ' ' + missing.unit + ' 文保');
+  assert.match(searchImages.rel,/noreferrer/);
 });
 
-test('each credited photograph belongs to a catalogue site and ships with a lightweight thumbnail', () => {
+test('each credited photograph belongs to a catalogue site and ships with a lightweight thumbnail', async () => {
   const {catalogue,photos} = harness();
   const ids = new Set(catalogue.map(site => site.id));
+  const pages = new Set();
+  for (const [number,page,title,author,license,,source] of images) {
+    assert.ok(Number.isSafeInteger(page) && page > 0 && !pages.has(page),number);
+    assert.ok(title && author && license && source,number);
+    pages.add(page);
+  }
   for (const [id,file,caption,author,license] of photos) {
-    assert.ok(ids.has(id) && caption && author && license,file);
-    const path = join(__dirname,'../china/heritage-photos',file);
-    assert.equal(readFileSync(path).readUInt16BE(),0xffd8,file);
+    assert.ok(ids.has(id) && author && license,String(file));
+    if (pages.has(file)) {
+      const full = readFileSync(join(__dirname,'../china/heritage-photos/full',file+'.webp'));
+      assert.equal(full.toString('ascii',8,12),'WEBP',String(file));
+      assert.equal(full.readUInt32LE(4)+8,full.length);
+      assert.ok(full.length <= 180000,String(file));
+    } else {
+      assert.ok(caption,file);
+      const path = join(__dirname,'../china/heritage-photos',file);
+      assert.equal(readFileSync(path).readUInt16BE(),0xffd8,file);
+    }
     const thumbnail = readFileSync(join(__dirname,'../china/heritage-photos/thumbs',file+'.webp'));
-    assert.equal(thumbnail.toString('ascii',8,12),'WEBP',file);
-    assert.ok(thumbnail.length < 30000,file);
+    assert.equal(thumbnail.toString('ascii',8,12),'WEBP',String(file));
+    assert.equal(thumbnail.readUInt32LE(4)+8,thumbnail.length);
+    assert.ok(thumbnail.length < (pages.has(file) ? 12000 : 30000),String(file));
+  }
+});
+
+test('new photos use same-site WebPs on demand and link to the credited Commons page', async () => {
+  const {choose,get,find,catalogue} = harness();
+  const [number,page,,author,license] = images.find(row => !row[5] && row[4].startsWith('CC BY'));
+  const site = catalogue.find(site => site.nationalId === number);
+  await choose(site.category);
+  assert.equal(get('heritage-thumbnails').children.length,0);
+  find(number);
+  const [thumb] = get('heritage-thumbnails').children;
+  assert.equal(thumb.children[0].src,'heritage-photos/thumbs/'+page+'.webp');
+  assert.equal(thumb.children[0].loading,'lazy');
+  const full = get('heritage-photo-image');
+  assert.equal(full.src,undefined);
+  thumb.listeners.click();
+  assert.equal(full.src,'heritage-photos/full/'+page+'.webp');
+  assert.equal(full.alt,site.unit);
+  full.listeners.load();
+  assert.equal(full.hidden,false);
+  assert.equal(get('heritage-photo-fallback').hidden,true);
+  const credits = get('heritage-photo-credit').children;
+  assert.equal(credits[0].textContent,author);
+  assert.equal(credits[1].textContent,license);
+  assert.match(credits[1].href,/creativecommons\.org\/licenses/);
+  assert.equal(credits[2].href,'https://commons.wikimedia.org/?curid='+page);
+});
+
+test('all six category packs stay small and keep credits aligned with their sites', async () => {
+  const {context,packed} = harness();
+  const manifest = vm.runInContext('heritagePacks',context);
+  for (const [category,{file}] of manifest.entries()) {
+    const bytes = readFileSync(join(__dirname,'../china',file));
+    assert.ok(gzipSync(bytes).length < 110 * 1024,file);
+    const data = JSON.parse(bytes);
+    assert.equal(data.covers.length,data.rows.length);
+    assert.ok(data.covers.some(Boolean));
+    assert.ok(packed[category].photos.every(([id]) => typeof id === 'string'));
+    context.data = data;
+    data.covers.pop();
+    assert.throws(() => vm.runInContext('decodeHeritagePack(data,'+category+')',context),/photo index/);
   }
 });
 
@@ -394,12 +469,25 @@ test('the photo filter exposes credited entries in the selected category', async
   at(1945);
   get('heritage-photo-filter').listeners.click();
   assert.equal(get('heritage-photo-filter').attributes['aria-pressed'],'true');
-  assert.equal(get('heritage-results').textContent,'找到 ' + filteredCount + ' 条');
-  assert.ok(get('heritage-list').children.every(row => row.children[0].children[0].textContent.endsWith('有实拍')));
+  assert.equal(get('heritage-results').textContent,'找到 ' + filteredCount.toLocaleString('zh-CN') + ' 条');
+  assert.ok(get('heritage-list').children.every(row => !row.children[0].children[0].textContent.includes('有配图')));
   find('瑞光塔');
   assert.equal(get('heritage-thumbnails').children.length,2);
   await choose(4);
   find('中山陵');
+  assert.equal(get('heritage-photo').hidden,false);
+});
+
+test('unfiltered results show the place, date and year status without a photo label', async () => {
+  const {choose,get,at} = harness();
+  await choose(4);
+  at(-403);
+  const search = get('heritage-search');
+  search.value = '北京大学地质学馆旧址';
+  search.listeners.input();
+  const row = get('heritage-list').children[0].children[0];
+  assert.equal(row.children[0].textContent,'北京市 · 1935年 · 当年未标注');
+  row.listeners.click();
   assert.equal(get('heritage-photo').hidden,false);
 });
 
@@ -409,7 +497,7 @@ test('search and the photo filter include matches from every checked category', 
   get('heritage-photo-filter').click();
   const withPhoto = new Set(photos.map(([id]) => id));
   const count = catalogue.filter(site => [2,4].includes(site.category) && withPhoto.has(site.id)).length;
-  assert.equal(get('heritage-results').textContent,'找到 ' + count + ' 条');
+  assert.equal(get('heritage-results').textContent,'找到 ' + count.toLocaleString('zh-CN') + ' 条');
   for (const [name,category] of [['瑞光塔',2],['中山陵',4]]) {
     find(name);
     assert.equal(layer.selected.category,category);
@@ -586,7 +674,16 @@ test('explicit years separated by tilde and 至 are indexed by the end of the ra
 test('every registered monument has a short profile and optional direct article, independent of marker visibility', async () => {
   const {packed,get,layer,find} = harness();
   const sites=packed.flatMap(pack=>pack.sites);
+  const source = JSON.parse(readFileSync(join(__dirname,'../china/heritage-profiles.json'),'utf8'));
+  const chunks = new Map();
   for (const site of sites) {
+    if (!chunks.has(site.profileFile)) {
+      const bytes = readFileSync(join(__dirname,'../china',site.profileFile));
+      assert.ok(gzipSync(bytes).length < 25000);
+      chunks.set(site.profileFile,JSON.parse(bytes));
+    }
+    site.profile = chunks.get(site.profileFile)[site.nationalId];
+    assert.deepEqual(site.profile,source[site.nationalId]);
     const [brief,article,revision] = site.profile;
     assert.ok(brief.length>=15 && brief.length<=120,site.nationalId);
     assert.doesNotMatch(brief,/(?:<[^>]*>|待补充|资料缺失|消歧义|本列表|&#x|\uFFFD)/);
@@ -600,16 +697,74 @@ test('every registered monument has a short profile and optional direct article,
   const quoted=sites.find(s=>s.profile[2]);
   await layer.restore([0,1,2,3,4,5],undefined,false);
   find('1-0091-3-044');
+  await new Promise(setImmediate);
   assert.match(get('heritage-intro').textContent,/薄伽教藏殿/);
   const link=get('heritage-reading').children[0];
   assert.match(decodeURIComponent(link.href),/^https:\/\/zh.wikipedia.org\/wiki\/华严寺_\(大同\)/);
   assert.equal(link.target,'_blank');
   assert.match(link.rel,/noopener/);
   find(quoted.nationalId);
+  await new Promise(setImmediate);
   assert.equal(get('heritage-reading').children[1].children[0].textContent,'CC BY-SA 4.0');
   assert.ok(get('heritage-links').children.some(el=>el.href.endsWith('oldid='+quoted.profile[2])));
   find(plain.nationalId);
+  await new Promise(setImmediate);
   assert.equal(get('heritage-intro').textContent,plain.profile[0]);
   assert.equal(get('heritage-reading').hidden,true);
   assert.equal(get('heritage-reading').children.length,0);
+});
+
+test('late introductions are ignored and failed requests can be retried in place', async () => {
+  const {context,choose,find,get,packed} = harness();
+  const requests = [];
+  context.loadAtlasJSON = () => new Promise((resolve,reject) => requests.push({resolve,reject}));
+  await choose(4);
+  assert.equal(requests.length,0);
+  const [first,second] = packed[4].sites;
+  find(first.nationalId);
+  find(second.nationalId);
+  requests[1].reject(new Error('offline'));
+  await new Promise(setImmediate);
+  assert.match(get('heritage-intro').textContent,/无法加载/);
+  await click(get('heritage-reading').children[0]);
+  requests[2].resolve({[second.nationalId]:['第二处简介']});
+  requests[0].resolve({[first.nationalId]:['第一处简介','zh:第一处']});
+  await new Promise(setImmediate);
+  assert.equal(get('heritage-intro').textContent,'第二处简介');
+  assert.equal(get('heritage-reading').hidden,true);
+});
+
+test('an external album opens the verified entry and does not count as a local photo', async () => {
+  const {choose,packed,get,find,photos} = harness();
+  const illustrated = new Set(photos.map(([id]) => id));
+  const site = packed.flatMap(pack => pack.sites).find(s=>s.album && !illustrated.has(s.id));
+  const albums = JSON.parse(readFileSync(join(__dirname,'../china/heritage-albums.json')));
+  await choose(site.category);
+  find(site.nationalId);
+  assert.equal(get('heritage-photo').hidden,true);
+  const link = get('heritage-photo').nextSibling;
+  assert.equal(link.hidden,false);
+  assert.equal(link.href,'https://www.iwenbo.fun/index.php/index/heritage/'+albums[site.nationalId]+'.html');
+  assert.equal(link.target,'_blank');
+  assert.match(link.rel,/noreferrer/);
+  get('heritage-back').click();
+  get('heritage-photo-filter').click();
+  assert.equal(get('heritage-results').textContent,'没有符合条件的配图项目');
+});
+
+test('archive images link to their original records, and a component article names its subject', async () => {
+  const {choose,get,find,catalogue} = harness();
+  const [number,,,,,caption,,source] = images.find(row=>row[7]?.startsWith('https://codh.rois.ac.jp/'));
+  await choose(catalogue.find(site=>site.nationalId===number).category);
+  find(number);
+  get('heritage-thumbnails').children[0].click();
+  assert.equal(get('heritage-photo-caption').textContent,caption);
+  assert.equal(get('heritage-photo-credit').children[2].href,source);
+  get('heritage-viewer').close();
+  await choose(2);
+  find('7-1459-3-757');
+  await new Promise(setImmediate);
+  const article = get('heritage-reading').children[0];
+  assert.match(article.textContent,/高家祠堂/);
+  assert.equal(decodeURIComponent(article.href),'https://zh.wikipedia.org/wiki/高家祠堂');
 });

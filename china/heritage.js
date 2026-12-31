@@ -44,6 +44,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
   const chooser = $('m-catalogue-category');
   const mapSwitch = $('m-catalogue-map');
   let selected = null;
+  let introRequest = 0;
   let matched = [];
   let active = [];
   let drawn = [];
@@ -201,9 +202,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       const row = create('li');
       const button = create('button','heritage-result',site.name);
       button.type = 'button';
-      const photoNote = photosBySite.has(site.id) ? ' · 有实拍' : '';
       const yearNote = !scoped && !visible.has(site) ? ' · 当年未标注' : '';
-      button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + (activeCategories.length > 1 ? ' · ' + heritageCategories[site.category] : '') + yearNote + photoNote));
+      button.append(create('small','',heritageProvinces[site.province][0] + ' · ' + site.era + (activeCategories.length > 1 ? ' · ' + heritageCategories[site.category] : '') + yearNote));
       button.addEventListener('click', () => {
         listOrigin={site,index,top:$('atlas-panel').scrollTop};
         select(site,true);
@@ -301,56 +301,83 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
 
   const viewer = $('heritage-viewer');
   const thumbnails = $('heritage-thumbnails');
+  const findImages = sourceLink('查找相关图片 ↗', '');
+  findImages.className = 'heritage-image-search';
+  findImages.hidden = true;
+  $('heritage-photo').after(findImages);
   const photoImage = $('heritage-photo-image');
   const photoFallback = $('heritage-photo-fallback');
+  photoImage.addEventListener('load', () => {
+    photoImage.hidden = false;
+    photoFallback.hidden = true;
+  });
   photoImage.addEventListener('error', () => {
     photoImage.hidden = true;
+    photoFallback.textContent = '图片暂时无法显示，可查看原图';
     photoFallback.hidden = false;
   });
 
   function renderPhoto() {
     const row = photos[photoIndex];
     if (!row) return;
-    const [,file,caption,author,license] = row;
+    const [,file,description,author,license,link] = row;
+    const caption = description || selected.unit;
+    const webp = typeof file === 'number';
     const filename = encodeURIComponent(file);
-    const original = 'https://commons.wikimedia.org/wiki/File:' + filename;
+    const original = link ?? (webp ? 'https://commons.wikimedia.org/?curid=' + file :
+      'https://commons.wikimedia.org/wiki/File:' + filename);
     $('heritage-photo-caption').textContent = caption;
     $('heritage-photo-number').textContent = (photoIndex + 1) + ' / ' + photos.length;
     $('heritage-photo-nav').hidden = photos.length < 2;
     const credit = [sourceLink(author,original)];
-    const cc = license.match(/^CC (BY(?:-SA)?) (\d\.\d)$/);
-    const licenseUrl = cc ? 'https://creativecommons.org/licenses/' + cc[1].toLowerCase() + '/' + cc[2] + '/' :
+    const cc = license.match(/^CC (BY(?:-SA)?) (\d\.\d)(?: ([a-z]{2}))?$/);
+    const licenseUrl = cc ? 'https://creativecommons.org/licenses/' + cc[1].toLowerCase() + '/' + cc[2] + '/' + (cc[3] ? cc[3] + '/' : '') :
       license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '';
     credit.push(licenseUrl ? sourceLink(license,licenseUrl) : create('span','',license));
     credit.push(sourceLink('查看原图', original));
     credit.push(create('span','','本站已缩放压缩'));
     $('heritage-photo-credit').replaceChildren(...credit);
-    photoImage.hidden = false;
-    photoFallback.hidden = true;
+    photoImage.hidden = true;
+    photoFallback.textContent = '正在加载大图…';
+    photoFallback.hidden = false;
     photoImage.alt = caption;
-    photoImage.src = 'heritage-photos/' + filename;
+    photoImage.src = webp ? 'heritage-photos/full/' + filename + '.webp' : 'heritage-photos/' + filename;
   }
 
   function renderThumbnails(site) {
     photos = photosBySite.get(site.id) ?? [];
     $('heritage-photo').hidden = photos.length === 0;
-    thumbnails.replaceChildren(...photos.map(([,file,caption], index) => {
+    const caption = photos[0]?.[2] || '';
+    // Identify related material before the user opens the full-size image.
+    $('heritage-photo-label').textContent = caption.startsWith('相关人物') ? '相关人物' :
+      /出土|遗址采集|标本/.test(caption) ? '出土文物' :
+      /国保碑|文保碑|文保标志|保护标志|保护单位标志/.test(caption) ? '保护标志' :
+      /历史照片|档案卡/.test(caption) ? '历史照片' : '图片';
+    findImages.hidden = photos.length > 0 && !site.album;
+    if (!findImages.hidden) {
+      const query = site.location.replaceAll(' · ',' ') + ' ' + site.unit + ' 文保';
+      findImages.textContent = site.album ? '查看站外图文 ↗' : '查找相关图片 ↗';
+      findImages.href = site.album ? 'https://www.iwenbo.fun/index.php/index/heritage/' + site.album + '.html' :
+        'https://image.baidu.com/search/index?tn=baiduimage&word=' + encodeURIComponent(query);
+    }
+    thumbnails.replaceChildren(...photos.map(([,file,description], index) => {
+      const caption = description || site.unit;
       const button = create('button','photo-thumb');
       button.type = 'button';
-      button.setAttribute('aria-label', '查看实拍：' + caption);
+      button.setAttribute('aria-label', '查看图片：' + caption);
       button.setAttribute('aria-haspopup','dialog');
       button.title = caption;
       const img = create('img');
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.addEventListener('error', () => { button.textContent = '照片 ' + (index + 1); });
+      img.addEventListener('error', () => { button.textContent = '图片 ' + (index + 1); });
       img.src = 'heritage-photos/thumbs/' + encodeURIComponent(file) + '.webp';
       button.append(img);
       button.addEventListener('click', () => {
         photoIndex = index;
         renderPhoto();
-        $('heritage-viewer-title').textContent = site.name + ' · 实拍';
+        $('heritage-viewer-title').textContent = site.name + ' · 图片';
         button.focus({preventScroll:true});
         viewer.showModal();
       });
@@ -377,8 +404,8 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
 
   // Only link to a reviewed article. A Wikidata point, a page listing sites in
   // a province, or an unverified search for a name is not an article match.
-  function renderIntro(site,links) {
-    const [text,article,revision,sources] = site.profile ?? [];
+  function renderIntro(site,links,profile) {
+    const [text,article,revision,sources] = profile;
     const intro = $('heritage-intro');
     const reading = $('heritage-reading');
     if (!intro || !reading) return;
@@ -396,8 +423,10 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     const origin = 'https://' + lang + '.wikipedia.org';
     const path = encodeURIComponent(title.replace(/ /g,'_'));
     const label = '维基百科' + (languages[lang] ? '（' + languages[lang] + '）' : '');
-    const link = sourceLink(label + ' ↗',origin + '/wiki/' + path);
-    link.setAttribute('aria-label',label + '，' + site.name + '，在新标签页打开');
+    const titleName = title.replace(/_/g,' ').replace(/ [（(].+[）)]$/,'');
+    const subject = titleName === site.unit ? '' : ' · ' + titleName;
+    const link = sourceLink(label + subject + ' ↗',origin + '/wiki/' + path);
+    link.setAttribute('aria-label',label + '，' + title + '，在新标签页打开');
     reading.append(link);
     reading.hidden = false;
     if (revision) {
@@ -407,6 +436,39 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       links.push(sourceLink('维基百科原文',origin + '/w/index.php?oldid=' + revision),
         sourceLink('条目贡献者',origin + '/w/index.php?title=' + path + '&action=history'));
     }
+  }
+
+  // Load the text and credit links only after a site is opened. A slow response
+  // must never replace the current site's introduction or its references.
+  async function loadIntro(site) {
+    const request = ++introRequest;
+    const intro = $('heritage-intro');
+    const reading = $('heritage-reading');
+    reading.replaceChildren();
+    reading.hidden = true;
+    intro.hidden = false;
+    intro.textContent = '正在加载简介…';
+    let data;
+    try {
+      data = await loadAtlasJSON(site.profileFile, rows => {
+        if (!rows?.[site.nationalId] || Object.values(rows).some(row =>
+          !Array.isArray(row) || typeof row[0] !== 'string' || !row[0])) throw new Error('Invalid heritage profile');
+      });
+      if (!data[site.nationalId]) throw new Error('Missing heritage profile');
+    } catch {
+      if (selected !== site || request !== introRequest) return;
+      intro.textContent = '简介暂时无法加载';
+      const reload = create('button','heritage-secondary','重试');
+      reload.type = 'button';
+      reload.addEventListener('click', () => loadIntro(site));
+      reading.replaceChildren(reload);
+      reading.hidden = false;
+      return;
+    }
+    if (selected !== site || request !== introRequest) return;
+    const links = [];
+    renderIntro(site,links,data[site.nationalId]);
+    $('heritage-links').append(...links);
   }
 
   function renderHistory(site) {
@@ -447,7 +509,6 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
     ].filter(Boolean).join(' · ');
     $('heritage-references').open = false;
     const links = site.sources.map(([label,url]) => sourceLink(label,url));
-    renderIntro(site,links);
     links.push(sourceLink('国家文物局名录','https://app.gjzwfw.gov.cn/jmopen/webapp/html5/gjwwjqgzdwwbhdwmlcx/index.html'));
     if (site.coordinateSource) {
       links.push(
@@ -462,6 +523,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       ? '地图标出参考位置。建筑群和遗址的保护范围可查阅原始资料。'
       : '地图定位到所在省区，遗产本体坐标待核对。';
     renderThumbnails(site);
+    loadIntro(site);
   }
 
   function select(site, center = false, restoring = false) {

@@ -48,7 +48,7 @@
 </style>
 <!-- end navigation -->
 <script type="application/json" id="boundary-data" data-src="atlas-data/modern-boundaries-base.a3cd3ae7fa4b13682390.js"></script>
-<script type="application/json" id="heritage-code" data-src="heritage.js?v=9e4b520ce34dbfc9"></script>
+<script type="application/json" id="heritage-code" data-src="heritage.js?v=c02762b596a7924d"></script>
 <style>
 :root {
   color-scheme: light;
@@ -1765,7 +1765,7 @@ document.getElementById('map').append(document.getElementById('map-actions').con
           <button id="heritage-clear-region" class="heritage-secondary" type="button" hidden></button>
           <div class="heritage-result-tools">
             <p id="heritage-results" role="status"></p>
-            <button id="heritage-photo-filter" type="button" aria-pressed="false">有实拍</button>
+            <button id="heritage-photo-filter" type="button" aria-pressed="false">有配图</button>
           </div>
           <ol id="heritage-list" aria-label="国保名录检索结果"></ol>
           <div id="heritage-pages" hidden>
@@ -1784,7 +1784,7 @@ document.getElementById('map').append(document.getElementById('map-actions').con
           <p id="heritage-location-note" hidden></p>
           <p id="heritage-status"></p>
           <div class="heritage-photos" id="heritage-photo" role="group" aria-labelledby="heritage-photo-label" hidden>
-            <span id="heritage-photo-label">实拍</span>
+            <span id="heritage-photo-label">图片</span>
             <div id="heritage-thumbnails"></div>
           </div>
           <ol id="heritage-events" aria-label="遗产沿革"></ol>
@@ -3575,7 +3575,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=cb609c8d709c4e5f';
+const toolsURL = 'map-tools.js?v=dd7f0b6a21e8ef39';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';
@@ -4492,6 +4492,9 @@ scheduleMap();
   background: #efeee6; color: #385048; font-size: .75rem; cursor: zoom-in;
 }
 .photo-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-thumb:only-child { width: 148px; height: 98px; max-width: 100%; }
+.photo-thumb:only-child img { min-height: 0; object-fit: contain; }
+.heritage-image-search { display: inline-block; padding: 8px 0; color: #215e50; font-size: .8rem; }
 #heritage-thumbnails .photo-thumb:focus-visible { outline-offset: -3px; outline-width: 3px; }
 @media (hover: hover) { .photo-thumb:hover { border-color: #507e6c; } }
 #heritage-viewer {
@@ -4615,12 +4618,12 @@ scheduleMap();
 <dialog id="heritage-viewer" aria-labelledby="heritage-viewer-title">
   <div class="photo-heading">
     <h2 id="heritage-viewer-title"></h2>
-    <form method="dialog"><button type="submit" class="photo-close" aria-label="关闭照片" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></form>
+    <form method="dialog"><button type="submit" class="photo-close" aria-label="关闭图片" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></form>
   </div>
   <figure>
     <div class="photo-stage">
       <img id="heritage-photo-image" alt="" decoding="async">
-      <span id="heritage-photo-fallback" hidden>照片暂时无法显示，可查看原图。</span>
+      <span id="heritage-photo-fallback" hidden>图片暂时无法显示，可查看原图</span>
     </div>
     <figcaption>
       <div class="photo-info" aria-live="polite" aria-atomic="true">
@@ -4628,9 +4631,9 @@ scheduleMap();
         <div id="heritage-photo-credit"></div>
       </div>
       <div id="heritage-photo-nav" hidden>
-        <button id="heritage-photo-prev" type="button" aria-label="上一张照片">‹</button>
+        <button id="heritage-photo-prev" type="button" aria-label="上一张图片">‹</button>
         <span id="heritage-photo-number"></span>
-        <button id="heritage-photo-next" type="button" aria-label="下一张照片">›</button>
+        <button id="heritage-photo-next" type="button" aria-label="下一张图片">›</button>
       </div>
     </figcaption>
   </figure>
@@ -4650,7 +4653,7 @@ scheduleMap();
   <p>图例的起止年份指政权存续期。年数按起止年份之差估算，跨公元前后时跳过公元 0 年。部分政权的起止有不同口径，图例可悬停查看具体说明。</p>
   <ul>
   <li>元末政权称谓参考<a href="https://www.sipac.gov.cn/szdaglzx/yqfzxtzz/202102/e0af1f3883fa4f4b867171f5e5b32bb9.shtml" target="_blank" rel="noreferrer">苏州地方志</a>和<a href="https://www.njyh.gov.cn/zt/wyyh/yhldm/202412/t20241210_5029753.html" target="_blank" rel="noreferrer">南京市雨花台区史志资料</a>，其余城市记录可从城市沿革查阅。</li>
-  <li>国保身份可查<a href="https://app.gjzwfw.gov.cn/jmopen/webapp/html5/gjwwjqgzdwwbhdwmlcx/index.html" target="_blank" rel="noreferrer">国家文物局全国重点文物保护单位名录</a>。本页名单索引参考<a href="https://github.com/lingdian1226/china-cultural-heritage/tree/0dbd96e11d03fcecca2dfa7edeeb48a6e609afea" target="_blank" rel="noreferrer">中国文物保护单位数据库</a>。各处资料、坐标及照片授权见详情。</li>
+  <li>国保身份可查<a href="https://app.gjzwfw.gov.cn/jmopen/webapp/html5/gjwwjqgzdwwbhdwmlcx/index.html" target="_blank" rel="noreferrer">国家文物局全国重点文物保护单位名录</a>。本页名单索引参考<a href="https://github.com/lingdian1226/china-cultural-heritage/tree/0dbd96e11d03fcecca2dfa7edeeb48a6e609afea" target="_blank" rel="noreferrer">中国文物保护单位数据库</a>。各处资料、坐标及图片授权见详情</li>
     <li>历史疆域矢量数据取自 <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noreferrer">江山时序</a>（© 2026 DeanChensj），本页对图形、名称及邻近范围做了简化。数据按 <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noreferrer">GPL-3.0</a> 使用。山河纪为独立制作的应用，疆域仅使用上游 GPL-3.0 的政权轮廓图层，参考资料见 <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noreferrer">Historical Basemaps</a>。</li>
     <li>海岸、湖泊和河流来自 <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/" target="_blank" rel="noreferrer">Natural Earth</a>（公有领域），使用现代自然地理底图作定位参考。</li>
     <li>历史背景可参阅国家博物馆 <a href="https://www.chnmuseum.cn/portals/0/web/zt/gudai/default.html" target="_blank" rel="noreferrer">《古代中国》</a> 和 <a href="https://history-map.osgeo.cn/" target="_blank" rel="noreferrer">《中国历史地图集》在线版</a>。</li>

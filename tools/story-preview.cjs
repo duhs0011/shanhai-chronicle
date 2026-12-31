@@ -7,7 +7,14 @@ const read=name=>fs.readFileSync(path.join(dir,name),'utf8');
 const dataURL=(name,type)=>'data:'+type+';base64,'+fs.readFileSync(path.join(dir,name)).toString('base64');
 const wrap=js=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>';
 const packs={};
-for(const folder of ['atlas-data','heritage-packs','story-data']) {
+// Only embed current category packs and the detail chunks they point to.
+// Older versions may remain on the server for already-open maps.
+const catalogue = JSON.parse(read('heritage-menu.js').match(/^const heritagePacks = (.*);$/m)[1]);
+for(const {file} of catalogue) {
+  const group = packs[file] = JSON.parse(read(file));
+  for(const chunk of group.details) packs[chunk] = JSON.parse(read(chunk));
+}
+for(const folder of ['atlas-data','story-data']) {
   for(const name of fs.readdirSync(path.join(dir,folder)).sort()) {
     const file=folder+'/'+name;
     if(name.endsWith('.json')) packs[file]=JSON.parse(read(file));
@@ -20,10 +27,12 @@ const embedded=`const previewData=${JSON.stringify(packs).replaceAll('<','\\u003
     if(!Object.hasOwn(previewData,name)) return Promise.reject(new Error('Missing '+name));
     return Promise.resolve({ok:true,json:async()=>previewData[name]});
   }`;
-const tools=read('map-tools.js').replace('fetch(heritagePacks','previewJSON(heritagePacks');
+// The offline entry is one directory above china/. Both the bundled layer and
+// the standalone fallback resolve image paths relative to the HTML document.
+const localPhotos = code => code.replaceAll("'heritage-photos/","'china/heritage-photos/");
+const tools=localPhotos(read('map-tools.js')).replace('fetch(heritagePacks','previewJSON(heritagePacks');
 const boundary=page.match(/id="boundary-data" data-src="([^"]+)"/)[1];
-const panel='data:text/javascript;base64,'+Buffer.from(read('heritage.js')
-  .replaceAll("'heritage-photos/","'china/heritage-photos/")).toString('base64');
+const panel='data:text/javascript;base64,'+Buffer.from(localPhotos(read('heritage.js'))).toString('base64');
 page=page.replace('<title>山河纪 · 中国历史地图</title>','<title>山河纪 · 政权更替</title>')
   .replace(/<!-- generate story-loader -->[\s\S]*?<!-- end story-loader -->/,
     ()=>wrap('let installDirectory, indexReadyForPanel=true;\n'+read('chronicles.js')))

@@ -10,7 +10,8 @@
 - 「现代边界」默认显示浅色的当代轮廓及省级界线，地图放大后增加地级界，可随时关闭。
 - 可搜索或点选现代城市，随时间轴查看所选城市城区参考点相应年份的政权归属。搜索覆盖 293 个地级市、4 个直辖市，以及地图原有的其他现代地点。
 - 「国保文物」图层默认关闭。点地图上的「国保文物」可多选类别或全选，名录和地图展示所选类别的并集。关闭地图标注后名录保留筛选，分享链接也会保留类别。名录覆盖前八批的 5,058 处国保及 50 条合并项目，可按省区、名称和编号查询。
-- 地图实心图钉标记可核验的位置。空心圆按省区汇总尚未核实坐标的项目，数字依据当前年份计算。名录年代较宽时，索引从所列最早时期的末年起计。部分文物附有逐年沿革。在名录选「有实拍」可筛选有照片的条目。详情中的实拍以一行缩略图展示，点开可看大图、图注和来源。
+- 地图实心图钉标记可核验的位置。空心圆按省区汇总尚未核实坐标的项目，数字依据当前年份计算。名录年代较宽时，索引从所列最早时期的末年起计。部分文物附有逐年沿革
+- 选择「有配图」可筛选已收录图片的条目。打开详情才请求缩略图，点开可看大图、图注和来源。部分项目使用出土器物、相关人物肖像、历史资料或保护标志等相关图像，具体内容见图注。没有本地图片的条目可点「查看站外图文」打开忆起追迹对应页面，或点「查找相关图片」按地点和名称到百度图片搜索
 
 ## 读史和访古
 
@@ -25,7 +26,7 @@
 
 ## 运行和校验
 
-运行 `node tools/story-preview.cjs` 生成 `山河纪-政权更替.html` 后，可双击文件离线浏览地图和全部历史事件。文物实拍沿用相邻目录中的图片，外部史料链接需联网
+运行 `node tools/story-preview.cjs` 生成 `山河纪-政权更替.html` 后，可双击文件离线浏览地图和全部历史事件。文保图片取自相邻的 `china/heritage-photos/` 目录，站外链接需联网
 
 按时期编辑 `tools/stories/01.json` 至 `06.json`。原有的「两宋之交」「宋元易代」两章保留在 `china/chronicles.js` 的生成区块之前。跨章节的同年顺序在 `sequence.json` 中，搜索别名在 `aliases.json` 中。改标题时同步检查这两处，避免打断旧链接。修改事件后依次运行
 
@@ -69,7 +70,7 @@ node --test
 - 地级市和直辖市名称按[国家统计局 2023 年区划代码整理版](https://github.com/modood/Administrative-divisions-of-China/releases/tag/2.7.0)核对，数量与[2024 年末行政区划资料](https://www.xzqh.org/show/china/2024/2024.html)一致。新增和修正的现代城区参考点核对自 Wikimedia 地理坐标。三沙采用永兴岛的参考点。
 - 国保名录根据[国家文物局名录](https://app.gjzwfw.gov.cn/jmopen/webapp/html5/gjwwjqgzdwwbhdwmlcx/index.html)收录，基础索引采用 [中国文物保护单位数据库](https://github.com/lingdian1226/china-cultural-heritage/tree/0dbd96e11d03fcecca2dfa7edeeb48a6e609afea) 的省级公开资料，依据其说明按 CC BY 4.0 标注来源。去掉重复的八宝山革命公墓记录，保留第八批单列的合并项目。各国保点位在详情页标注坐标出处。
 - [Wikidata](https://www.wikidata.org/wiki/Q1188574) 的国保坐标采用[结构化数据 CC0 许可](https://www.wikidata.org/wiki/Wikidata:Licensing)。这些参考点须满足国保性质、中文名称或别名唯一匹配和坐标落在名录所列省区。已有单独核验出处的点位优先使用。
-- 实拍图取自 Wikimedia Commons，缩放、压缩后随站点托管。每张照片的作者、许可和原图出处可在详情查阅，照片沿用各自的许可。
+- 文保配图取自 Wikimedia Commons、[华北交通档案](https://codh.rois.ac.jp/north-china-railway/)和开放许可的学术论文等来源，缩放、压缩后随站点托管。每张照片的作者、许可和原图出处可在详情查阅，照片沿用各自的许可。
 
 项目使用 GPL-3.0，详见 [LICENSE](LICENSE)。
 
@@ -79,4 +80,13 @@ node --test
 
 带版本号的文字由相应维基百科条目贡献者撰写，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans) 许可节编（简体转换、删节和标点整理），改编内容沿用该许可。各条目详情提供原文版本与贡献者链接。其他内容根据[国家文物局名录](https://app.gjzwfw.gov.cn/jmopen/webapp/html5/gjwwjqgzdwwbhdwmlcx/index.html)、国务院公布的合并项目与各条所列资料整理。名录中的地名与年代按公布时的记录保留，保护单位的年代可能与单体建筑的始建或重建时间不同。
 
-更新简介后运行 `node scripts/build-heritage.cjs` 和 `node tools/version-assets.cjs`，再运行 `node --test tests/heritage.test.cjs tests/share-view.test.cjs tests/linked-tabs.test.cjs`。简介随各类别数据加载，浏览详情无需联网访问维基百科。
+更新简介后运行 `node scripts/build-heritage.cjs` 和 `node tools/version-assets.cjs`，再运行 `node --test tests/heritage.test.cjs tests/share-view.test.cjs tests/linked-tabs.test.cjs`。简介每 80 条一份，按国保编号查找。打开详情时才加载相应文件，浏览详情无需联网访问维基百科
+
+
+### 文保图片维护
+
+`china/heritage-images.json` 每行依次记录国保编号、图片编号、原文件名或图版、署名、许可、图注、匹配依据和可选的外部原图出处。维基共享资源使用其文件页 ID，其他来源使用单独的编号并指定 HTTPS 原图出处。图注为空时沿用名录名称。匹配依据包括 Wikidata 条目、维基百科名录修订版、维基共享资源分类或原图说明。原有图集保留在 `china/heritage-places.js`，同一条目只用一种记录方式
+
+单张图片的大图和缩略图按图片编号命名，均为 WebP，分别放入 `china/heritage-photos/full/` 和 `china/heritage-photos/thumbs/`。分类包只记录显示所需的编号、署名、许可、可选图注和必要的外部出处，首页及名录列表都不下载照片。`china/heritage-albums.json` 单独保存国保编号对应的站外图文页编号，站外内容只在访客点击时打开，不计为本站有图
+
+更新后运行 `node scripts/build-heritage.cjs`、`node tools/version-assets.cjs` 和 `node tools/story-preview.cjs`，发布时带上新生成的 `china/heritage-packs/`、`china/heritage-details/` 和图片文件
