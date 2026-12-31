@@ -63,7 +63,7 @@
 .heritage-panel { padding-bottom: 15px; margin-bottom: 13px; border-bottom: 1px solid var(--line); }
 .heritage-panel h2 { color: #18544c; }
 #heritage-count, #heritage-location, #heritage-unit, #heritage-location-note,
-.heritage-total, .heritage-map-key, #heritage-results {
+.heritage-total, .heritage-map-key, #heritage-results, .heritage-image-note {
   color: var(--muted);
   font-size: .76rem;
 }

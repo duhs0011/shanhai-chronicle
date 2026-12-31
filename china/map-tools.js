@@ -1021,10 +1021,13 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
 
   const viewer = $('heritage-viewer');
   const thumbnails = $('heritage-thumbnails');
+  const imageNote = create('span','heritage-image-note','暂未获得图片授权，');
+  imageNote.hidden = true;
   const findImages = sourceLink('查找相关图片 ↗', '');
   findImages.className = 'heritage-image-search';
   findImages.hidden = true;
-  $('heritage-photo').after(findImages);
+  $('heritage-photo').after(imageNote);
+  imageNote.after(findImages);
   const photoImage = $('heritage-photo-image');
   const photoFallback = $('heritage-photo-fallback');
   photoImage.addEventListener('load', () => {
@@ -1073,6 +1076,7 @@ function createHeritageLayer(load = loadHeritageCategory,menu) {
       /出土|遗址采集|标本/.test(caption) ? '出土文物' :
       /国保碑|文保碑|文保标志|保护标志|保护单位标志/.test(caption) ? '保护标志' :
       /历史照片|档案卡/.test(caption) ? '历史照片' : '图片';
+    imageNote.hidden = photos.length > 0 || !site.album;
     findImages.hidden = photos.length > 0 && !site.album;
     if (!findImages.hidden) {
       const query = site.location.replaceAll(' · ',' ') + ' ' + site.unit + ' 文保';

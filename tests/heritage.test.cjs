@@ -361,7 +361,9 @@ test('details load small previews, retain photo credit and only open the chosen 
   await choose(2);
   find('六和塔');
   assert.equal(get('heritage-photo').hidden,false);
-  const searchImages = get('heritage-photo').nextSibling;
+  const imageNote = get('heritage-photo').nextSibling;
+  const searchImages = imageNote.nextSibling;
+  assert.equal(imageNote.hidden,true);
   assert.equal(searchImages.hidden,true);
   const thumbnails = get('heritage-thumbnails').children;
   assert.equal(thumbnails.length,2);
@@ -385,6 +387,7 @@ test('details load small previews, retain photo credit and only open the chosen 
   find(missing.nationalId);
   assert.equal(get('heritage-photo').hidden,true);
   assert.equal(get('heritage-thumbnails').children.length,0);
+  assert.equal(imageNote.hidden,true);
   assert.equal(searchImages.hidden,false);
   const url = new URL(searchImages.href);
   assert.equal(url.hostname,'image.baidu.com');
@@ -742,14 +745,25 @@ test('an external album opens the verified entry and does not count as a local p
   await choose(site.category);
   find(site.nationalId);
   assert.equal(get('heritage-photo').hidden,true);
-  const link = get('heritage-photo').nextSibling;
+  const imageNote = get('heritage-photo').nextSibling;
+  assert.equal(imageNote.hidden,false);
+  assert.equal(imageNote.textContent,'暂未获得图片授权，');
+  const link = imageNote.nextSibling;
   assert.equal(link.hidden,false);
+  assert.equal(link.textContent,'查看站外图文 ↗');
   assert.equal(link.href,'https://www.iwenbo.fun/index.php/index/heritage/'+albums[site.nationalId]+'.html');
   assert.equal(link.target,'_blank');
   assert.match(link.rel,/noreferrer/);
   get('heritage-back').click();
   get('heritage-photo-filter').click();
   assert.equal(get('heritage-results').textContent,'没有符合条件的配图项目');
+  const withPhoto = packed.flatMap(pack => pack.sites).find(s=>s.album && illustrated.has(s.id));
+  await choose(withPhoto.category);
+  find(withPhoto.nationalId);
+  assert.equal(get('heritage-photo').hidden,false);
+  assert.equal(imageNote.hidden,true);
+  assert.equal(link.hidden,false);
+  assert.equal(link.textContent,'查看站外图文 ↗');
 });
 
 test('archive images link to their original records, and a component article names its subject', async () => {
