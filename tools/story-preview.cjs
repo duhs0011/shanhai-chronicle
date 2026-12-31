@@ -27,7 +27,7 @@ const panel='data:text/javascript;base64,'+Buffer.from(read('heritage.js')
 page=page.replace('<title>山河纪 · 中国历史地图</title>','<title>山河纪 · 政权更替</title>')
   .replace(/<!-- generate story-loader -->[\s\S]*?<!-- end story-loader -->/,
     ()=>wrap('let installDirectory, indexReadyForPanel=true;\n'+read('chronicles.js')))
-  .replace('href="../" aria-label="山河纪首页"','href="./山河纪-政权更替.html" aria-label="回到专题开头"')
+  .replace('<body data-atlas="china">','<body data-atlas="china" data-offline>')
   .replace('data-src="'+boundary+'"','data-src="'+dataURL(boundary,'text/javascript')+'"')
   .replace(/data-src="heritage\.js[^"]*"/, 'data-src="'+panel+'"')
   // A link to a non-opening period needs its map before the tools script runs.
@@ -36,7 +36,7 @@ page=page.replace('<title>山河纪 · 中国历史地图</title>','<title>山�
   .replace(/const toolsURL = [\s\S]*?document\.head\.append\(hint\);/,'')
   .replace(/<script>\s*function loadMapTools\(\) \{[\s\S]*?<\/script>/,()=>wrap(tools))
   .replaceAll('chronicle-art.svg',dataURL('chronicle-art.svg','image/svg+xml'))
-  .replace('</head>','<style>#share-map{display:none}</style></head>');
+  .replace('</head>','<style>#share-map,.atlas-switch,#atlas-search{display:none!important}</style></head>');
 if(page.includes('src="chronicle') || page.includes('fetch(url,') || page.includes('document.head.append(hint)')) throw Error('Unresolved dependencies');
 if(!page.includes(embedded) || page.indexOf(embedded)>page.indexOf('const linkedYear =')) {
   throw Error('Embedded data must be available before opening a linked year');

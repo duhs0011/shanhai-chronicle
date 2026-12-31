@@ -193,5 +193,5 @@ function createMapSharing(startup = {}) {
 
   const ready = restore().catch(() => notice('未能完整恢复地图，请刷新重试'))
     .finally(() => { restoring = false; });
-  return {sync,ready,get restoring() { return restoring; }};
+  return {sync,ready,snapshot,get restoring() { return restoring; }};
 }

@@ -1719,7 +1719,7 @@ function createMapSharing(startup = {}) {
 
   const ready = restore().catch(() => notice('未能完整恢复地图，请刷新重试'))
     .finally(() => { restoring = false; });
-  return {sync,ready,get restoring() { return restoring; }};
+  return {sync,ready,snapshot,get restoring() { return restoring; }};
 }
 // end tools
 /* Additional modern city coordinates from China_City_Geolocation_List.
@@ -2880,7 +2880,7 @@ function cityEvidence(city,year) {
 function updateCitySummary() {
   const city = state.selectedCity;
   $('city-summary').hidden = !city;
-  const searchLabel = city ? '换城市' : '搜索城市';
+  const searchLabel = city ? '换城市' : '选城看沿革';
   $('city-search-label').textContent = searchLabel;
   $('open-city-search').setAttribute('aria-label',searchLabel);
   if (!city) return;

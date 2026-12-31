@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f4">
+<meta name="description" content="沿时间轴探索世界历史，查看同年中国与世界的政权、城市、事件和遗址。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='7' fill='%239a422d'/%3E%3Cpath d='M9 14V30H31V14M20 6V30' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<title>山河纪 · 世界历史地图</title>
+<link rel="stylesheet" href="atlas.css?v=13d1806311fd67bc">
+<link rel="stylesheet" href="../linked.css?v=76b7896cd29b8787">
+</head>
+<body data-atlas="world">
+<header>
+<div class="atlas-nav"><div class="atlas-brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="6" fill="#9c392b"/><path stroke="#fff8e8" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" d="M7 24 14 12l3 5m-4 7L22 8l6 11 2-3 4 8M6 28q4-3 9 0t10 0 9 0M8 32q3-2 7 0t10 0 7-1"/></svg>山河纪</div>
+    <div class="atlas-switch" role="navigation" aria-label="历史地图切换"><a data-atlas-link="china" href="../china/" aria-label="中国">中国</a><a data-atlas-link="world" href="../world/" aria-label="世界" aria-current="page">世界</a></div></div>
+  <button id="search" data-act="search" aria-label="全站搜索"><i data-icon="search"></i><span>搜索城市、政权、事件或遗址</span><kbd>⌘ K</kbd></button>
+  <nav>
+    <button data-act="events" aria-label="事件目录"><i data-icon="book"></i>事件目录</button>
+    <button data-act="share" aria-label="复制当前视图链接"><i data-icon="link"></i>分享</button>
+    <button data-act="about" aria-label="地图说明"><i data-icon="info"></i>说明</button>
+    <button class="mobile" data-act="more" aria-label="更多功能"><i data-icon="more"></i></button>
+  </nav>
+</header>
+<main>
+  <section id="globe" aria-label="世界历史地图">
+    <canvas id="map" tabindex="0" aria-label="可拖动地图，双击或双指缩放，方向键平移，加减键缩放"></canvas>
+    <div class="overlay controls">
+      <button data-act="view" id="view"><i data-icon="globe"></i><span>全球视野</span><i data-icon="down"></i></button>
+      <button data-act="layers" id="layers"><i data-icon="layers"></i>图层</button>
+      <button data-act="expand" id="expand" class="square" aria-label="沉浸看图" title="沉浸看图"><i data-icon="expand"></i></button>
+    </div>
+    <div class="overlay" id="compass" aria-hidden="true"><svg viewBox="-42 -51 84 94"><text x="0" y="-37" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#2d4447">N</text><g fill="none" stroke="currentColor" stroke-width=".8"><circle r="24"/><circle r="21" stroke-dasharray="1.5 4"/><circle r="15"/><path d="M-21-21 0 5 21-21 -5 0 21 21 0-5 -21 21 5 0Z" fill="#849998"/><path d="M-32 0 -5-5 0-34 5-5 32 0 5 5 0 34-5 5Z" fill="#fcf8eb"/><path d="M0 0 -5-5 0-34Z" fill="#a03b27"/><path d="M0 0 5-5 32 0ZM0 0 5 5 0 34ZM0 0-5 5-32 0Z" fill="currentColor"/><circle r="2.5" fill="#f9f5e7"/></g></svg></div>
+    <div id="focus" class="overlay" hidden></div>
+    <div class="overlay" id="zoom">
+      <button data-act="plus" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
+      <button data-act="minus" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
+      <button data-act="reset" aria-label="恢复全球视野" title="恢复全球视野"><i data-icon="fit"></i></button>
+    </div>
+    <div class="overlay" id="routes"></div>
+    <button class="overlay" data-act="about" id="credit">历史疆域示意</button>
+    <button class="overlay" data-act="retry" id="loading" hidden></button>
+    <div id="tip" hidden></div>
+  </section>
+  <aside id="sheet">
+    <button data-act="sheet" id="grip" class="mobile" aria-label="展开或收起详情"></button>
+    <div id="tabs" role="tablist" aria-label="地图详情"></div>
+    <div id="read" role="tabpanel"></div>
+  </aside>
+</main>
+<footer>
+  <div id="time">
+    <button id="date" data-act="date" title="跳转年份"></button>
+    <div id="transport">
+      <button data-act="prev" id="prev" title="上一幅" aria-label="上一幅"><i data-icon="prev"></i></button>
+      <button data-act="play" id="play" title="播放" aria-label="播放"><i data-icon="play"></i></button>
+      <button data-act="next" id="next" title="下一幅" aria-label="下一幅"><i data-icon="next"></i></button>
+    </div>
+    <canvas id="ruler" tabindex="0" role="slider" aria-valuemin="-3000" aria-valuemax="1945" aria-label="拖动切换历史图幅"></canvas>
+  </div>
+  <div id="eras"></div>
+</footer>
+<dialog id="dialog"><div class="modal-head"><strong id="title"></strong><button data-act="close" aria-label="关闭"><i data-icon="close"></i></button></div><div id="dialogbody"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script src="atlas-data.js?v=63c67671bd1b55d2"></script>
+<script src="names.js?v=17b291bbb2b9713e"></script>
+<script src="content.js?v=e6f8d90696a42e40"></script>
+<script src="map.js?v=549bca6906367e39"></script>
+<script src="ui.js?v=b3fb6b1315660eac"></script>
+<script src="../bridge.js?v=90d58393af6e38e3"></script>
+</body>
+</html>

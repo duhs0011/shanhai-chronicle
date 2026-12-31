@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="用时间轴探索战国至1945年的中国历史疆域，对照同时期的政权与历史城市。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23963e31'/%3E%3Cpath d='M7 11V24H25V11M16 6V24' stroke='%23fff7e8' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>山河纪 · 中国历史地图</title>
@@ -511,8 +511,154 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
 #m-matches .lookup-examples button {border-radius:22px;background:#edf1e8 padding-box;border:4px solid transparent;padding:0 8px;min-height:44px;font-size:13px}
 </style>
 <!-- end mobile-style -->
+<!-- generate atlas-navigation -->
+<style>
+/* Same placement, type and touch targets across the two independent map pages. */
+:root {
+  --bar-bg:#fcfbf6;
+  --bar-ink:#233a33;
+  --bar-rule:#e2dfd5;
+  --bar-red:#963d2e;
+  --bar-gutter:clamp(18px,2.1vw,38px);
+  --bar-height:66px;
+  --bar-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --bar-title:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;
+}
+body[data-atlas] .site-header,body[data-atlas=world]>header {
+  background:var(--bar-bg);border-bottom:1px solid var(--bar-rule);color:var(--bar-ink);
+}
+body[data-atlas] .site-head,body[data-atlas=world]>header {
+  display:flex;justify-content:space-between;align-items:center;gap:18px;
+  padding:0 var(--bar-gutter);max-width:none;min-height:var(--bar-height);flex:none;
+}
+body[data-atlas=world]>header {min-height:calc(var(--bar-height) + 1px)}
+.atlas-nav,.atlas-brand,.atlas-switch {display:flex;align-items:center;flex:none}
+.atlas-nav {gap:clamp(18px,2vw,34px)}
+.atlas-brand {
+  gap:10px;white-space:nowrap;color:var(--bar-ink);letter-spacing:.075em;
+  font:700 24px/1 var(--bar-title);user-select:none;
+}
+body[data-atlas] .atlas-brand svg {display:block;width:35px;height:35px;flex:none;stroke:none;fill:none}
+.atlas-switch {position:relative;isolation:isolate;gap:2px;min-height:44px}
+.atlas-switch::before {
+  content:"";position:absolute;inset:1px 0;z-index:-1;border-radius:11px;
+  background:#eeece4;border:1px solid #e6e3d8;
+}
+body[data-atlas] .atlas-switch a,#m-head .atlas-switch a {
+  font:550 15px/1.1 var(--bar-font);color:#50605a;white-space:nowrap;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:0;position:relative;
+  padding:0 21px;height:44px;box-sizing:border-box;letter-spacing:.035em;
+  border-radius:10px;touch-action:manipulation;
+}
+.atlas-switch a::before {content:"";position:absolute;inset:5px 4px;z-index:-1;border-radius:7px}
+.atlas-switch a:first-child::before {right:0}
+.atlas-switch a:last-child::before {left:0}
+.atlas-switch a[aria-current]::before {background:var(--bar-red);box-shadow:0 1px 3px #62291b30}
+body[data-atlas] .atlas-switch a[aria-current],#m-head .atlas-switch a[aria-current] {
+  color:#fffdf6;font-weight:650;cursor:default;
+}
+.atlas-switch a:focus-visible {outline:2px solid #2e6d61;outline-offset:1px}
+@media(hover:hover) {
+  .atlas-switch a:not([aria-current]):hover::before {background:#fffdf6}
+  #atlas-search:hover {border-color:#cbc7b8}
+}
+body[data-atlas] #atlas-search,body[data-atlas=world] #search {
+  display:flex;align-items:center;gap:10px;padding:0 13px;height:39px;min-height:39px;
+  border:1px solid var(--bar-rule);background:#f3f2ed;border-radius:9px;
+  width:min(31vw,406px);min-width:0;color:#637069;white-space:nowrap;
+  font:400 14px/1.4 var(--bar-font);flex:0 1 406px;
+}
+#atlas-search span,#search span {text-overflow:ellipsis;overflow:hidden;min-width:0}
+#atlas-search svg,#m-head #m-search svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
+#atlas-search kbd,header #search kbd {
+  font:12px/1 var(--bar-font);color:#69716b;padding:4px 6px;margin-left:auto;
+  border:1px solid #dcdad1;border-radius:4px;box-shadow:none;background:#fcfbf6;
+}
+body[data-atlas] .header-actions,body[data-atlas=world] header nav {gap:22px;flex:none}
+body[data-atlas] .header-actions .source-button,body[data-atlas=world] header nav button {
+  display:inline-flex;align-items:center;gap:6px;padding:0;min-height:42px;color:var(--bar-ink);
+  background:none;white-space:nowrap;border:0;box-shadow:none;font:500 14px/1.2 var(--bar-font);
+}
+body[data-atlas] .header-actions .source-button:hover,body[data-atlas=world] header nav button:hover {color:var(--bar-red)}
+body[data-atlas] .header-actions svg {width:19px;height:19px}
+body[data-atlas] #event-total,body[data-atlas] main .intro {display:none}
+body[data-atlas] #credit.is-reference {padding:3px 7px;border-radius:5px;box-shadow:0 1px 2px #0001;background:#fffdf3ef;color:#823b27}
+#range-tip {
+  position:fixed;z-index:50;left:50%;top:calc(var(--bar-height) + env(safe-area-inset-top,0px) + 12px);
+  transform:translateX(-50%);width:max-content;max-width:calc(100vw - 30px);padding:11px 16px;
+  background:#193d36f5;color:white;border-radius:10px;box-shadow:0 4px 18px #112d2122;
+  pointer-events:none;font:14px/1.65 var(--bar-font);
+}
+@media(min-width:681px) and (min-height:481px),(min-width:951px) {
+  body[data-atlas=china] main {max-width:none;padding:0}
+  body[data-atlas=china] .atlas {border:0;border-radius:0;border-bottom:1px solid var(--bar-rule)}
+  body[data-atlas=china] .map,body[data-atlas=china] .panel {height:clamp(330px,calc(100dvh - var(--bar-height) - 166px),1400px)}
+  body[data-atlas=china] .timeline {margin:0;border:0;border-radius:0;padding-inline:var(--bar-gutter)}
+  body[data-atlas=china] #m-lookup {margin:80px auto 0}
+}
+@media(max-width:1060px){
+  :root {--bar-height:58px}
+  body[data-atlas] .header-actions,body[data-atlas=world] header nav {gap:13px}
+  .atlas-nav {gap:17px}
+  .atlas-brand {font-size:22px}
+  body[data-atlas] .atlas-switch a {padding:0 15px}
+  body[data-atlas] header #atlas-search kbd,body[data-atlas] header #search kbd {display:none}
+}
+@media(max-width:930px){
+  body[data-atlas] .site-head,body[data-atlas=world]>header {gap:8px}
+  .atlas-nav {margin-right:auto}
+  body[data-atlas] #atlas-search,body[data-atlas=world] #search {
+    background:none;color:var(--bar-ink);justify-content:center;border:none;padding:0;
+    width:42px;height:44px;flex:0 0 42px;
+  }
+  #atlas-search span,#search span {display:none}
+}
+@media(max-width:860px){
+  body[data-atlas=world] header nav button:not(.mobile) {display:none}
+  body[data-atlas=world] header nav button.mobile {width:42px;height:44px;justify-content:center}
+}
+@media(max-width:680px),(max-width:950px) and (max-height:480px) {
+  :root {--bar-height:56px;--bar-gutter:13px;--bar-safe:env(safe-area-inset-top,0px)}
+  body[data-atlas=world]>header,#map #m-head {
+    gap:0;min-height:0;height:calc(var(--bar-height) + var(--bar-safe));padding:var(--bar-safe) 7px 0 var(--bar-gutter);
+    background:var(--bar-bg);border:0;border-bottom:1px solid var(--bar-rule);
+  }
+  #map #m-head {top:0;left:0;right:0;padding-right:49px;border-radius:0;max-width:none;box-shadow:none}
+  #map #m-more {
+    width:42px;right:7px;top:var(--bar-safe);height:calc(var(--bar-height) - 1px);
+    border-radius:0;border:0;box-shadow:none;background:transparent;z-index:5;color:var(--bar-ink);
+  }
+  #m-head #m-search {flex:0 0 42px;width:42px;justify-content:center;gap:0;padding:0;color:var(--bar-ink)}
+  #m-head #m-search::before,#m-head #m-search span {display:none}
+  body[data-atlas=world] #search svg,#m-head #m-search svg {width:21px;height:21px}
+  #map #m-menu {top:calc(var(--bar-height) + var(--bar-safe) + 6px)}
+  .atlas-brand {font-size:20px;gap:7px;letter-spacing:.05em}
+  body[data-atlas] .atlas-brand svg {width:29px;height:29px}
+  .atlas-nav {gap:clamp(12px,4.5vw,22px)}
+  body[data-atlas] .atlas-switch a,#m-head .atlas-switch a {
+    padding:0;font-size:15px;letter-spacing:.04em;width:clamp(55px,16.2vw,74px)
+  }
+  .atlas-switch::before {inset:2px 0}
+  .atlas-switch a::before {top:6px;bottom:6px}
+  body[data-atlas=world] header nav button:not(.mobile) {display:none}
+  body[data-atlas=world] header nav button.mobile {display:inline-flex!important;width:42px;justify-content:center}
+}
+@media(max-width:355px){
+  :root {--bar-gutter:8px}
+  .atlas-nav {gap:9px}
+  .atlas-brand {font-size:17px;gap:5px}
+  body[data-atlas] .atlas-brand svg {width:25px;height:25px}
+  body[data-atlas] .atlas-switch a,#m-head .atlas-switch a {width:49px;font-size:14px}
+}
+@media(max-height:480px){:root{--bar-height:46px}}
+@media(max-height:590px) and (max-width:860px){
+  body[data-atlas] #credit.is-reference {display:flex;bottom:8px}
+  body[data-atlas] #globe:has(#credit.is-reference) #routes {bottom:38px}
+}
+</style>
+<!-- end atlas-navigation -->
 </head>
-<body>
+<body data-atlas="china">
 <script>
 // The header and the first article are readable before the complete directory.
 // Reserve the controller name before #chronicle can become a named window property.
@@ -559,7 +705,10 @@ for (const type of initialEvents) document.addEventListener(type,queueAction,tru
 </script>
 <header class="site-header">
   <div class="site-head">
-    <a class="site-brand" href="../" aria-label="山河纪首页"><span class="site-seal" aria-hidden="true">山</span>山河纪</a>
+    <div class="atlas-nav"><div class="atlas-brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="6" fill="#9c392b"/><path stroke="#fff8e8" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" d="M7 24 14 12l3 5m-4 7L22 8l6 11 2-3 4 8M6 28q4-3 9 0t10 0 9 0M8 32q3-2 7 0t10 0 7-1"/></svg>山河纪</div>
+    <div class="atlas-switch" role="navigation" aria-label="历史地图切换"><a data-atlas-link="china" href="../china/" aria-label="中国" aria-current="page">中国</a><a data-atlas-link="world" href="../world/" aria-label="世界">世界</a></div></div><button id="atlas-search" type="button" aria-haspopup="dialog" aria-label="搜索城市、事件、人物或年份">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="7.2"/><path d="m15.5 15.5 5.5 5.5"/></svg>
+  <span>搜索城市、事件、人物或年份</span><kbd>⌘ K</kbd></button>
     <div class="header-actions">
     <button id="event-directory" class="source-button" type="button" aria-haspopup="dialog" aria-controls="event-list">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>事件目录<span id="event-total">1,149</span>
@@ -569,7 +718,7 @@ for (const type of initialEvents) document.addEventListener(type,queueAction,tru
     </button>
     <button class="source-button" id="open-sources" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-      数据与说明
+      说明
     </button>
     </div>
   </div>
@@ -1516,8 +1665,9 @@ dialog a { color: var(--accent-dark); }
 <!-- end event-styles -->
 <template id="map-actions">
       <div id="m-head" class="m-only">
-        <a href="../" aria-label="山河纪首页"><span aria-hidden="true">山</span>山河纪</a>
-        <button id="m-search" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="7.2"/><path d="m15.5 15.5 5.5 5.5"/></svg><span>搜索城市、事件</span></button>
+        <div class="atlas-nav"><div class="atlas-brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="6" fill="#9c392b"/><path stroke="#fff8e8" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" d="M7 24 14 12l3 5m-4 7L22 8l6 11 2-3 4 8M6 28q4-3 9 0t10 0 9 0M8 32q3-2 7 0t10 0 7-1"/></svg>山河纪</div>
+    <div class="atlas-switch" role="navigation" aria-label="历史地图切换"><a data-atlas-link="china" href="../china/" aria-label="中国" aria-current="page">中国</a><a data-atlas-link="world" href="../world/" aria-label="世界">世界</a></div></div>
+        <button id="m-search" aria-label="搜索城市、事件" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="7.2"/><path d="m15.5 15.5 5.5 5.5"/></svg><span>搜索城市、事件</span></button>
       </div>
       <button class="m-only" type="button" id="m-more" aria-label="更多操作" aria-expanded="false" aria-controls="m-menu">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
@@ -1695,9 +1845,9 @@ document.getElementById('chronicle').before(document.getElementById('heritage-pa
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
         </button>
       </div>
-      <button class="city-search-trigger" title="搜索城市" id="open-city-search" type="button" aria-haspopup="dialog">
+      <button class="city-search-trigger" title="选择城市，查看历代归属" id="open-city-search" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
-        <span id="city-search-label">搜索城市</span>
+        <span id="city-search-label">选城看沿革</span>
       </button>
     </div>
     <span class="sr-only" role="status" id="city-notice"></span>
@@ -3409,7 +3559,7 @@ openingJump = jumpTo;
 
 // Hide the tools round trip behind the remaining timeline data. Add the hint
 // dynamically so speculative loading cannot compete with the first canvas.
-const toolsURL = 'map-tools.js?v=cda0e05b6f4ac67f';
+const toolsURL = 'map-tools.js?v=760163eed9684b45';
 const hint = document.createElement('link');
 hint.rel = 'preload';
 hint.as = 'script';
@@ -4428,7 +4578,7 @@ scheduleMap();
 <!-- end secondary-styles -->
 <dialog id="city-search-dialog" aria-labelledby="city-search-title">
   <div class="dialog-title">
-    <h2 id="city-search-title">搜索现代城市</h2>
+    <h2 id="city-search-title">选择城市，查看历代归属</h2>
     <form method="dialog"><button type="submit" aria-label="关闭城市搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></form>
   </div>
   <label class="sr-only" for="city-query">城市名称或省区</label>
@@ -5265,5 +5415,138 @@ function initMobileAtlas() {
 initMobileAtlas();
 </script>
 <!-- end mobile-runtime -->
+<!-- generate atlas-switch -->
+<script>
+(() => {
+  'use strict';
+  const cnYear = n => Math.max(-403, Math.min(1945,n));
+  const caption = n => (n < 0 ? '公元前 ' : '公元 ') + Math.abs(n) + ' 年';
+
+  // An item index in a world snapshot identifies a different state in another year.
+  // Only carry selections whose meaning survives the date change.
+  function transfer(page, year, saved = '') {
+    if (!Number.isInteger(year) || !year || year < -3000 || year > 1945) throw RangeError('无效年份');
+    const p = new URLSearchParams(saved);
+    const y = page === 'china' ? cnYear(year) : year;
+    if (Number(p.get('year')) !== y) {
+      if (page === 'china') {
+        for (const key of ['step','chapter']) p.delete(key);
+      } else if (!p.get('item')?.startsWith('city,')) {
+        p.delete('item');
+        p.delete('solo');
+      }
+    }
+    p.set('year',y);
+    p.delete('returnYear');
+    if (year !== y) p.set('returnYear',year);
+    return p.toString();
+  }
+  function previous(p) {
+    const y = Number(p.get('returnYear'));
+    return Number.isInteger(y) && y >= -3000 && y <= 1945 &&
+      cnYear(y) !== y && cnYear(y) === Number(p.get('year')) ? y : null;
+  }
+  if (typeof document === 'undefined') {
+    module.exports = {transfer,previous};
+    return;
+  }
+
+  const page = document.body.dataset.atlas;
+  const china = page === 'china';
+  // The downloadable Chinese story edition has no sibling world page.
+  if (document.body.hasAttribute('data-offline')) return;
+  const other = china ? 'world' : 'china';
+  const name = china ? '世界地图' : '中国地图';
+  const start = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+  const readYear = () => china ? (yearPending ? targetYear : state.year) : S.year;
+  const nav = () => document.querySelectorAll('a[data-atlas-link]');
+  let back = china ? previous(start) : null;
+  const key = 'shanhai.atlas.v1.';
+  function read(kind) {
+    try {return sessionStorage.getItem(key+kind) || ''} catch {return ''}
+  }
+  function remember() {
+    let snapshot;
+    if (china) {
+      const raw = mapSharing && !mapSharing.restoring ? mapSharing.snapshot() : start.toString();
+      const p = new URLSearchParams(transfer(page,readYear(),raw));
+      const panel = document.getElementById('atlas-panel');
+      if ((!atlasHandheld.matches || panel.classList.contains('m-expanded')) && panel.dataset.tab) {
+        p.set('panel',panel.dataset.tab);
+      } else p.delete('panel');
+      snapshot = p.toString();
+    } else snapshot = new URL(address()).hash.slice(1);
+    try {sessionStorage.setItem(key+page, snapshot)} catch {}
+  }
+  function update() {
+    const y = readYear();
+    if (back && y !== cnYear(back)) {
+      back = null;
+      document.getElementById('range-tip')?.remove();
+    }
+    const to = back || y;
+    const next = transfer(other,to,read(other));
+    const href = '../'+other+'/#'+next;
+    for (const a of nav()) {
+      const active = a.dataset.atlasLink === page;
+      a.setAttribute('href',active ? location.href : href);
+      a.title = active ? '当前地图 · '+caption(y) : (back ? '返回' : '查看')+name+' · '+caption(+new URLSearchParams(next).get('year'));
+    }
+    if (!china) {
+      const credit = document.getElementById('credit');
+      credit.classList.toggle('is-reference',S.sy !== S.year);
+      credit.title = S.sy === S.year ? '地图说明' : '已选 '+caption(y)+'，地图采用最接近的 '+caption(S.sy)+' 图幅';
+    }
+  }
+  function handle(e) {
+    const a = e.target.closest?.('a[data-atlas-link]');
+    if (!a) return;
+    if (a.dataset.atlasLink === page) {
+      if (e.type === 'click') e.preventDefault();
+      return;
+    }
+    if (e.type === 'click' || e.type === 'auxclick') {
+      if (china) stopPlaying(); else stop();
+      remember();
+    }
+    update();
+  }
+  for (const event of ['click','auxclick','focusin','pointerdown','contextmenu']) {
+    document.addEventListener(event,handle,true);
+  }
+  new MutationObserver(update).observe(document.getElementById(china ? 'active-year' : 'date'),
+    {childList:true,characterData:true,subtree:true});
+  addEventListener('pageshow',update);
+  if (china) {
+    const search = document.getElementById('atlas-search');
+    search.onclick = () => document.getElementById('m-search').click();
+    document.addEventListener('keydown',e => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k' ||
+          document.querySelector('dialog[open]') || e.defaultPrevented) return;
+      e.preventDefault();
+      search.click();
+    });
+    const tab = start.get('panel');
+    if (['story','legend','heritage'].includes(tab) && (tab !== 'story' || atlasHandheld.matches)) {
+      const restore = () => mapSharing?.ready.then(() => {
+        if (Number(start.get('year')) === readYear()) window.mobileAtlas?.showSheet(tab,false);
+      });
+      if (mapSharing) restore();
+      else document.querySelector('script[src*="map-tools.js"]')?.addEventListener('load',restore,{once:true});
+    }
+    if (back) {
+      const tip = document.createElement('div');
+      tip.id = 'range-tip';
+      tip.setAttribute('role','status');
+      tip.textContent = caption(back)+' 超出中国篇范围，已显示'+caption(cnYear(back))+'。切回世界篇可返回原年份。';
+      document.body.append(tip);
+      setTimeout(()=>tip.remove(),6500);
+    }
+  }
+  update();
+})();
+
+</script>
+<!-- end atlas-switch -->
 </body>
 </html>

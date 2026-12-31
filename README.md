@@ -1,4 +1,8 @@
-# 山河纪 · 中国历史地图
+# 山河纪 · 中国与世界历史地图
+
+顶部「中国」和「世界」分别打开[中国篇](https://duhs0011.github.io/shanhai-chronicle/china/)和[世界篇](https://duhs0011.github.io/shanhai-chronicle/world/)，共用所选年份。两页分别记住本次浏览的地图视野、图层和城市。世界篇提供 45 个参考图幅，选中其他年份时，地图标注最近图幅的年份，时间轴保留选中年。中国篇范围外的日期暂时显示最近端点，在中国篇未改年时切回世界可返回原年。
+
+联动脚本和样式在 `bridge.js` 和 `linked.css`，运行 `node tools/version-assets.cjs` 会内联到中国篇和根入口。世界篇的构建和校验见 [world/README.md](world/README.md)。
 
 [访问山河纪](https://duhs0011.github.io/shanhai-chronicle/)，或直接打开 [中国历史地图](https://duhs0011.github.io/shanhai-chronicle/china/)。
 

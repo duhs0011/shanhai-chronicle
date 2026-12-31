@@ -1,0 +1,522 @@
+[
+  {
+    "year": -3000,
+    "name": "乌鲁克与早期城市",
+    "place": "乌鲁克",
+    "lon": 45.638,
+    "lat": 31.324,
+    "people": "两河流域的居民与书吏",
+    "text": "约在这时，乌鲁克已是两河流域的大城。居民建起巨大的泥砖公共建筑，书吏用泥板记录粮食和牲畜，城市的日常账目得以保存。",
+    "source": "https://www.metmuseum.org/essays/uruk-the-first-city"
+  },
+  {
+    "year": -2600,
+    "name": "卡拉尔的公共建筑兴起",
+    "place": "苏佩河谷",
+    "lon": -77.52,
+    "lat": -10.89,
+    "people": "安第斯中部沿海的居民",
+    "text": "约在公元前三千纪，河谷居民修建了台基和下沉式广场。秘鲁海岸的聚落与内陆往来，同一时期，尼罗河谷的金字塔也拔地而起。",
+    "source": "https://whc.unesco.org/uploads/activities/documents/activity-21-20.pdf#page=198"
+  },
+  {
+    "year": -1750,
+    "name": "巴比伦的王权与法典",
+    "place": "巴比伦",
+    "lon": 44.42,
+    "lat": 32.54,
+    "people": "汉谟拉比",
+    "text": "公元前十八世纪，汉谟拉比将两河流域多座城邦纳入统治。刻在石碑上的法条谈到土地、雇工和借贷，也留下社会身份如何影响判决的记录。",
+    "source": "https://whc.unesco.org/document/166322#page=94"
+  },
+  {
+    "year": -1300,
+    "name": "商王都邑落在洹河两岸",
+    "place": "殷墟",
+    "lon": 114.32,
+    "lat": 36.13,
+    "people": "商王与贞人",
+    "text": "商代晚期，洹河两岸聚集了宫殿宗庙、手工业作坊和王陵。祭祀、出征和收成都能在甲骨卜辞里找到痕迹。",
+    "source": "https://whc.unesco.org/en/list/1114/"
+  },
+  {
+    "year": -900,
+    "name": "查文的山谷祭祀中心",
+    "place": "查文德万塔尔",
+    "lon": -77.1785,
+    "lat": -9.593,
+    "people": "安第斯高地的工匠和朝圣者",
+    "text": "约在这个时期，多层台地、石砌广场和幽暗廊道组成祭祀空间。遗址中的兽面和蛇形纹样，也出现在相隔遥远的其他地区。",
+    "source": "https://whc.unesco.org/en/list/330/"
+  },
+  {
+    "year": -403,
+    "name": "韩赵魏列为诸侯",
+    "place": "洛邑",
+    "lon": 112.45,
+    "lat": 34.68,
+    "people": "周威烈王、魏斯、赵籍、韩虔",
+    "text": "晋国实权早已落入卿族之手。这一年，周天子正式承认韩、赵、魏三家为诸侯，原本同朝的大夫从此可以各自的名义与列国往来。",
+    "source": "https://guwensou.com/book/zizhitongjian/a3877102.html"
+  },
+  {
+    "year": -331,
+    "name": "高加米拉之战",
+    "place": "高加米拉平原",
+    "lon": 43.44,
+    "lat": 36.56,
+    "people": "亚历山大、大流士三世",
+    "text": "波斯军特意整平战场，让战车更容易冲锋。亚历山大却率骑兵穿过阵线缺口，直逼大流士。波斯王撤离后，通往巴比伦的道路随之敞开。",
+    "source": "https://www.worldhistory.org/Battle_of_Gaugamela/"
+  },
+  {
+    "year": -261,
+    "name": "孔雀王朝征服羯陵伽",
+    "place": "羯陵伽·陶利一带",
+    "lon": 85.84,
+    "lat": 20.19,
+    "people": "阿育王、羯陵伽人",
+    "text": "约在这一年，孔雀王朝攻下印度东海岸的羯陵伽。阿育王后来把对杀戮和强迁的悔意刻进诏书，宣称以正法赢得人心才是更好的征服。",
+    "source": "https://odisha.gov.in/en/odisha-profile/ancient/261-bc"
+  },
+  {
+    "year": -221,
+    "name": "秦统一六国",
+    "place": "咸阳",
+    "lon": 108.86,
+    "lat": 34.41,
+    "people": "秦王政、李斯",
+    "text": "最后一个对手齐国降秦。秦王政改称始皇帝，把郡县制度推广到新征服的土地。各地的公文、度量衡和货币逐渐采用统一标准。",
+    "source": "https://www.metmuseum.org/essays/qin-dynasty-221-206-b-c"
+  },
+  {
+    "year": -146,
+    "name": "迦太基陷落",
+    "place": "迦太基",
+    "lon": 10.33,
+    "lat": 36.85,
+    "people": "小西庇阿、迦太基守军",
+    "text": "围城持续到第三个年头，罗马军队终于攻入迦太基。这个曾与罗马争夺西地中海的城邦被摧毁，罗马在北非设立了阿非利加行省。",
+    "source": "https://www.worldhistory.org/carthage/"
+  },
+  {
+    "year": -30,
+    "name": "埃及归入罗马",
+    "place": "亚历山大里亚",
+    "lon": 29.91,
+    "lat": 31.2,
+    "people": "屋大维、克娄巴特拉七世",
+    "text": "亚克兴海战失利后，安东尼和克娄巴特拉退回埃及。屋大维追至亚历山大里亚，托勒密王朝覆灭，尼罗河谷的税粮从此由罗马掌握。",
+    "source": "https://www.metmuseum.org/essays/roman-egypt"
+  },
+  {
+    "year": 117,
+    "name": "哈德良继位",
+    "place": "安条克",
+    "lon": 36.16,
+    "lat": 36.2,
+    "people": "图拉真、哈德良",
+    "text": "图拉真去世时，罗马军团已深入两河流域。哈德良在安条克获拥立后，放弃了难以维持的东方新占地，把军力转向巩固边防。",
+    "source": "https://www.worldhistory.org/Hadrian/"
+  },
+  {
+    "year": 250,
+    "name": "莫切文化的西潘领主墓",
+    "place": "西潘·瓦卡拉哈达",
+    "lon": -79.6,
+    "lat": -6.8,
+    "people": "西潘领主、莫切工匠",
+    "text": "约在公元三世纪，秘鲁北海岸一位领主下葬，金银胸饰和耳饰随他入土。这座墓让我们得以窥见莫切文化中，工匠怎样用金属和宝石标记身份。",
+    "source": "https://www.peru.travel/attractions/huaca-rajada"
+  },
+  {
+    "year": 330,
+    "name": "君士坦丁堡落成",
+    "place": "拜占庭古城",
+    "lon": 28.98,
+    "lat": 41.01,
+    "people": "君士坦丁一世",
+    "text": "君士坦丁在拜占庭旧城扩建的新都正式落成。站在这里，既能扼守黑海出入口，又能调兵前往多瑙河和小亚细亚两处边疆。",
+    "source": "https://www.worldhistory.org/timeline/Byzantine_Empire/"
+  },
+  {
+    "year": 378,
+    "name": "蒂卡尔的王权更替",
+    "place": "蒂卡尔",
+    "lon": -89.62,
+    "lat": 17.22,
+    "people": "“火生者”、玛雅贵族",
+    "text": "碑铭记下了外来者“火生者”的到来，蒂卡尔的王权随之更替。考古学家又在更早的建筑里发现墨西哥中部的风格，两地的往来早已开始。",
+    "source": "https://archaeology.org/issues/january-february-2022/digs-discoveries/digs-guatemala-tikal-ciudadela/"
+  },
+  {
+    "year": 476,
+    "name": "西罗马皇帝被废",
+    "place": "拉文纳",
+    "lon": 12.2,
+    "lat": 44.42,
+    "people": "奥多亚塞、罗慕路斯·奥古斯图卢斯",
+    "text": "奥多亚塞率军推翻了驻在拉文纳的少年皇帝，随后以国王身份统治意大利。西方皇位就此空缺，东方的罗马皇帝仍在君士坦丁堡执政。",
+    "source": "https://www.worldhistory.org/Odoacer/"
+  },
+  {
+    "year": 618,
+    "name": "李渊建唐",
+    "place": "长安",
+    "lon": 108.94,
+    "lat": 34.26,
+    "people": "李渊、隋恭帝",
+    "text": "隋末群雄并起，李渊从太原起兵，进入长安后先拥立隋朝宗室。次年他接受禅让，改国号为唐，随后才逐步击败各地对手。",
+    "source": "https://www.gsjn.gov.cn/zjjn/cjmr/art/2022/art_f54451b9681e41da95a044f52708f59a.html"
+  },
+  {
+    "year": 636,
+    "name": "雅尔穆克河之战",
+    "place": "雅尔穆克河谷",
+    "lon": 35.95,
+    "lat": 32.73,
+    "people": "哈立德、东罗马军队",
+    "text": "东罗马试图夺回叙利亚的失地，双方在深切的河谷附近交战。哈里发军队取胜后，东罗马已很难把援军送到大马士革等内陆城市。",
+    "source": "https://www.worldhistory.org/Rashidun_Caliphate/"
+  },
+  {
+    "year": 750,
+    "name": "阿拔斯王朝夺取政权",
+    "place": "大扎卜河下游",
+    "lon": 43.44,
+    "lat": 36.04,
+    "people": "阿拔斯家族、马尔万二世",
+    "text": "从呼罗珊兴起的黑旗军在大扎卜河击败倭马亚军。阿拔斯家族掌握哈里发之位，帝国政治中心逐步从叙利亚移向两河流域。",
+    "source": "https://www.worldhistory.org/Abbasid_Dynasty/"
+  },
+  {
+    "year": 800,
+    "name": "查理曼在罗马加冕",
+    "place": "罗马·旧圣彼得大殿",
+    "lon": 12.45,
+    "lat": 41.9,
+    "people": "查理曼、教宗利奥三世",
+    "text": "圣诞节，教宗为法兰克国王查理曼戴上帝冠。西欧重新出现一位以罗马皇帝自居的君主，而君士坦丁堡的宫廷依然继承着罗马帝号。",
+    "source": "https://www.worldhistory.org/Charlemagne/"
+  },
+  {
+    "year": 802,
+    "name": "高棉王权在荔枝山兴起",
+    "place": "摩醯因陀罗山",
+    "lon": 104.11,
+    "lat": 13.57,
+    "people": "阇耶跋摩二世",
+    "text": "据后世碑铭追述，阇耶跋摩二世在今天的荔枝山举行仪式，宣告摆脱爪哇控制。这座高原上的早期王都，见证了吴哥时代的开端。",
+    "source": "https://whc.unesco.org/en/tentativelists/6460/"
+  },
+  {
+    "year": 960,
+    "name": "后周易代，北宋建立",
+    "place": "开封",
+    "lon": 114.35,
+    "lat": 34.8,
+    "people": "赵匡胤、后周禁军",
+    "text": "奉命北上的赵匡胤在陈桥驿获部下拥立，回到开封后取代后周。新王朝把越来越多的兵权和财权收归朝廷，试图打破武将拥兵自立的循环。",
+    "source": "https://www.worldhistory.org/Song_Dynasty/"
+  },
+  {
+    "year": 1066,
+    "name": "诺曼人赢得英格兰王位",
+    "place": "黑斯廷斯附近",
+    "lon": 0.49,
+    "lat": 50.91,
+    "people": "诺曼底公爵威廉、哈罗德二世",
+    "text": "哈罗德刚在北方击退挪威军队，又匆忙南下迎战渡海而来的威廉。英王死于战场，威廉在圣诞节加冕，诺曼贵族陆续接管英格兰庄园。",
+    "source": "https://www.english-heritage.org.uk/visit/places/1066-battle-of-hastings-abbey-and-battlefield/history-and-stories/history/"
+  },
+  {
+    "year": 1206,
+    "name": "铁木真获尊成吉思汗",
+    "place": "斡难河上游",
+    "lon": 110.6,
+    "lat": 48.72,
+    "people": "铁木真、蒙古诸部",
+    "text": "击败草原上的主要对手后，铁木真在斡难河上游的大会上获尊为成吉思汗。他以千户重编部众，许多原属不同部落的骑兵开始并肩出征。",
+    "source": "https://www.worldhistory.org/Genghis_Khan/"
+  },
+  {
+    "year": 1235,
+    "name": "基里纳之战与马里兴起",
+    "place": "基里纳一带",
+    "lon": -8.2,
+    "lat": 12.33,
+    "people": "松迪亚塔、苏曼古鲁",
+    "text": "据曼丁口述传统，松迪亚塔联合不满索索王统治的首领，在基里纳击败对手。这场约发生于十三世纪三十年代的胜利，为马里帝国奠定基础。",
+    "source": "https://www.worldhistory.org/Mali_Empire/"
+  },
+  {
+    "year": 1250,
+    "name": "马穆鲁克掌权",
+    "place": "开罗",
+    "lon": 31.26,
+    "lat": 30.03,
+    "people": "舍哲尔·杜尔、艾伯克",
+    "text": "十字军进攻埃及之际，阿尤布王朝陷入继承危机。原本担任苏丹卫队的马穆鲁克将领走上前台，开罗由此成为新苏丹国的权力中心。",
+    "source": "https://www.metmuseum.org/essays/the-art-of-the-mamluk-period-1250-1517"
+  },
+  {
+    "year": 1258,
+    "name": "蒙古军攻陷巴格达",
+    "place": "巴格达",
+    "lon": 44.37,
+    "lat": 33.34,
+    "people": "旭烈兀、穆斯台绥木",
+    "text": "旭烈兀率军包围巴格达，哈里发投降后遇害。阿拔斯家族在这座都城延续近五百年的统治告终，数年后，家族成员又在开罗获拥立。",
+    "source": "https://www.worldhistory.org/Abbasid_Dynasty/"
+  },
+  {
+    "year": 1279,
+    "name": "崖山海战，南宋覆亡",
+    "place": "崖山",
+    "lon": 113.06,
+    "lat": 22.28,
+    "people": "张弘范、陆秀夫、赵昺",
+    "text": "临安失守后，南宋朝廷沿东南海岸辗转南下。元军在崖山击破宋军最后的海上防线，陆秀夫背着幼帝投海，南宋最后一个朝廷随之覆亡。",
+    "source": "https://www.gdwsw.gov.cn/shsy/content/post_25851.html"
+  },
+  {
+    "year": 1293,
+    "name": "满者伯夷兴起",
+    "place": "东爪哇·特罗武兰",
+    "lon": 112.38,
+    "lat": -7.55,
+    "people": "罗登·韦查耶、元朝远征军",
+    "text": "元军渡海抵达爪哇时，当地王位已换了主人。韦查耶先与远征军联手击败政敌，随即反击迫使元军撤走，随后建立满者伯夷王国。",
+    "source": "https://repositori.kemendikdasmen.go.id/21612/1/X_Sejarah-Indonesia_KD-3.6_Final.pdf#page=54"
+  },
+  {
+    "year": 1368,
+    "name": "明朝建立",
+    "place": "应天府",
+    "lon": 118.79,
+    "lat": 32.06,
+    "people": "朱元璋、徐达、元顺帝",
+    "text": "朱元璋在应天称帝，建国号大明。同年，北伐军进入大都，元顺帝北撤。元朝在中原的统治结束，明军与蒙古诸部的战争仍在继续。",
+    "source": "https://www.worldhistory.org/Hongwu_Emperor/"
+  },
+  {
+    "year": 1428,
+    "name": "墨西哥谷地三城结盟",
+    "place": "特诺奇蒂特兰",
+    "lon": -99.13,
+    "lat": 19.43,
+    "people": "墨西加人、特斯科科人、特拉科潘人",
+    "text": "约在此时，特斯科科湖畔的三座城邦联合起来，打破了阿斯卡波察尔科的霸权。联盟向周边扩张，棉布、可可和羽毛等贡品源源不断运往湖中都城。",
+    "source": "https://dimensionantropologica.inah.gob.mx/wp-content/uploads/01Dimension521.pdf#page=16"
+  },
+  {
+    "year": 1438,
+    "name": "印加从库斯科崛起",
+    "place": "库斯科",
+    "lon": -71.97,
+    "lat": -13.52,
+    "people": "帕查库特克、昌卡人",
+    "text": "据印加传统，昌卡人逼近库斯科时，年轻的王子留下守城，获胜后以帕查库特克之名掌权。此后，印加的势力逐渐越出这座山谷。",
+    "source": "https://www.worldhistory.org/Pachacuti_Inca_Yupanqui/"
+  },
+  {
+    "year": 1453,
+    "name": "君士坦丁堡陷落",
+    "place": "君士坦丁堡",
+    "lon": 28.97,
+    "lat": 41.02,
+    "people": "穆罕默德二世、君士坦丁十一世",
+    "text": "奥斯曼军用重炮轰击陆墙，又把战船从陆地拖入金角湾。围城近两个月后，守军防线崩溃，东罗马帝国灭亡，旧都成为奥斯曼帝国的新中心。",
+    "source": "https://www.worldhistory.org/article/1180/1453-the-fall-of-constantinople/"
+  },
+  {
+    "year": 1492,
+    "name": "哥伦布船队抵达加勒比",
+    "place": "瓜纳哈尼岛一带",
+    "lon": -74.49,
+    "lat": 24.05,
+    "people": "哥伦布、泰诺人",
+    "text": "一支向西寻找亚洲航路的船队抵达巴哈马群岛，与泰诺人相遇。具体登陆岛屿仍有争议。随后的远航和殖民深刻改变了加勒比各岛的命运。",
+    "source": "https://loc.gov/exhibits/exploring-the-early-americas/columbus-and-the-taino.html"
+  },
+  {
+    "year": 1498,
+    "name": "达·伽马抵达古里",
+    "place": "古里",
+    "lon": 75.78,
+    "lat": 11.25,
+    "people": "达·伽马、东非领航员与印度商人",
+    "text": "船队绕过非洲南端后，在东非海岸寻找横渡印度洋的向导。抵达印度西岸时，他们面对的是一张已有数百年历史的海上贸易网。",
+    "source": "https://whc.unesco.org/uploads/nominations/1295rev.pdf#page=209"
+  },
+  {
+    "year": 1521,
+    "name": "特诺奇蒂特兰陷落",
+    "place": "特诺奇蒂特兰",
+    "lon": -99.13,
+    "lat": 19.43,
+    "people": "夸乌特莫克、科尔特斯、特拉斯卡拉人",
+    "text": "西班牙人与当地盟军从堤道和湖面合围都城。饮水和粮食告急，天花又削弱了守军。末代统治者被俘，西班牙人随后在废墟上重建墨西哥城。",
+    "source": "https://www.worldhistory.org/article/2028/the-fall-of-tenochtitlan/"
+  },
+  {
+    "year": 1526,
+    "name": "第一次帕尼帕特战役",
+    "place": "帕尼帕特",
+    "lon": 76.97,
+    "lat": 29.39,
+    "people": "巴布尔、易卜拉欣·洛迪",
+    "text": "来自喀布尔的巴布尔用车辆连接阵地，以火炮、步枪和骑兵夹击德里大军。洛迪苏丹战死，获胜者进军德里和阿格拉，奠定莫卧儿帝国的基础。",
+    "source": "https://www.worldhistory.org/timeline/First_Battle_of_Panipat/"
+  },
+  {
+    "year": 1532,
+    "name": "印加君主在会面中被俘",
+    "place": "卡哈马卡",
+    "lon": -78.51,
+    "lat": -7.16,
+    "people": "阿塔瓦尔帕、弗朗西斯科·皮萨罗",
+    "text": "印加王位内战刚刚分出胜负，获胜的阿塔瓦尔帕便在广场会面时落入西班牙人设下的埋伏。君主被扣作人质，帝国各地开始重新选择盟友。",
+    "source": "https://www.worldhistory.org/article/915/pizarro--the-fall-of-the-inca-empire/"
+  },
+  {
+    "year": 1591,
+    "name": "桑海帝国失去河谷重镇",
+    "place": "加奥",
+    "lon": -0.04,
+    "lat": 16.27,
+    "people": "曼苏尔、摩洛哥远征军、桑海军队",
+    "text": "王位内战削弱了桑海。摩洛哥远征军带着火枪横穿撒哈拉，在通迪比击败桑海大军，随后夺取加奥等城市，尼日尔河中游的贸易重镇易手。",
+    "source": "https://www.worldhistory.org/Songhai_Empire/"
+  },
+  {
+    "year": 1603,
+    "name": "江户幕府建立",
+    "place": "江户",
+    "lon": 139.75,
+    "lat": 35.69,
+    "people": "德川家康",
+    "text": "关原之战获胜三年后，德川家康获授征夷大将军，在江户开设幕府。天皇和朝廷留在京都，武家政权的中心则移到了东部的关东平原。",
+    "source": "https://www.worldhistory.org/Edo_Period/"
+  },
+  {
+    "year": 1644,
+    "name": "北京两度易手",
+    "place": "北京",
+    "lon": 116.4,
+    "lat": 39.91,
+    "people": "崇祯帝、李自成、吴三桂、多尔衮",
+    "text": "李自成攻入北京，崇祯帝自缢。数周后，清军与吴三桂合兵，在山海关击败大顺军。清廷随后迁都北京，南方仍有明朝宗室建立的政权。",
+    "source": "https://www.dpm.org.cn/court/event/159873.html"
+  },
+  {
+    "year": 1776,
+    "name": "北美十三州宣布独立",
+    "place": "费城",
+    "lon": -75.15,
+    "lat": 39.95,
+    "people": "大陆会议、托马斯·杰斐逊",
+    "text": "战事已经持续一年多，大陆会议表决脱离英国，随后在七月四日通过《独立宣言》。殖民地代表向各国解释分离的理由，也为寻求海外支援打开道路。",
+    "source": "https://www.archives.gov/milestone-documents/declaration-of-independence"
+  },
+  {
+    "year": 1788,
+    "name": "英国在悉尼湾设立殖民据点",
+    "place": "悉尼湾",
+    "lon": 151.21,
+    "lat": -33.86,
+    "people": "阿瑟·菲利普、第一舰队、加迪加尔人",
+    "text": "第一舰队放弃植物湾，在淡水条件更好的悉尼湾建立流放定居点。这里原是加迪加尔人的家园，殖民点不断向外扩张，侵占了他们赖以生活的土地。",
+    "source": "https://digital-classroom.nma.gov.au/defining-moments/first-fleet-arrives-sydney-cove"
+  },
+  {
+    "year": 1804,
+    "name": "海地宣布独立",
+    "place": "戈纳伊夫",
+    "lon": -72.69,
+    "lat": 19.45,
+    "people": "让-雅克·德萨林、海地革命军",
+    "text": "从种植园奴隶起义到击退法国远征军，圣多明各的革命者经历了十余年战争。德萨林在新年第一天宣布独立，新国家采用了海地这个名字。",
+    "source": "https://tile.loc.gov/storage-services/master/frd/copr/Haiti.pdf#page=3"
+  },
+  {
+    "year": 1810,
+    "name": "夏威夷群岛归于一王",
+    "place": "考艾岛",
+    "lon": -159.51,
+    "lat": 22.06,
+    "people": "卡美哈梅哈一世、考穆阿利伊",
+    "text": "卡美哈梅哈依靠征战掌握了群岛大部。最后，考艾岛的首领通过谈判承认他的最高权威，同时保留地方统治，夏威夷群岛由此同属一个王国。",
+    "source": "https://www.economics.hawaii.edu/research/workingpapers/WP_02-3.pdf#page=5"
+  },
+  {
+    "year": 1822,
+    "name": "巴西脱离葡萄牙",
+    "place": "圣保罗·伊皮兰加河畔",
+    "lon": -46.61,
+    "lat": -23.59,
+    "people": "佩德罗一世",
+    "text": "葡萄牙议会试图让驻巴西的王子回国，佩德罗决定留下，在伊皮兰加河畔宣布独立。这个南美新国家保留了君主制，王子成为巴西皇帝。",
+    "source": "https://al.sp.gov.br/noticia/?id=427247"
+  },
+  {
+    "year": 1840,
+    "name": "《怀唐伊条约》首签",
+    "place": "怀唐伊",
+    "lon": 174.08,
+    "lat": -35.27,
+    "people": "毛利首领、威廉·霍布森",
+    "text": "毛利首领与英国王室代表签署条约，随后多份副本传往各地。毛利文和英文对治理权与主权的表述存在差异，双方对土地和权力的理解由此产生长期分歧。",
+    "source": "https://nzhistory.govt.nz/politics/treaty/the-treaty-in-brief"
+  },
+  {
+    "year": 1868,
+    "name": "明治新政府成立",
+    "place": "京都",
+    "lon": 135.76,
+    "lat": 35.03,
+    "people": "明治天皇、德川庆喜、萨摩与长州藩士",
+    "text": "京都朝廷宣布王政复古，废除幕府等旧有机构。新政府军与旧幕府军在鸟羽、伏见交战，获胜后向江户推进。江户改名东京，天皇也在这一年首次到访。",
+    "source": "https://www.worldhistory.org/Meiji_Restoration/"
+  },
+  {
+    "year": 1896,
+    "name": "埃塞俄比亚赢得阿杜瓦之战",
+    "place": "阿杜瓦",
+    "lon": 38.9,
+    "lat": 14.17,
+    "people": "孟尼利克二世、泰图皇后、意大利远征军",
+    "text": "一份条约的两种文本，对埃塞俄比亚能否独立开展外交说法不一。意大利试图强加保护国地位，埃塞俄比亚军队在阿杜瓦取胜，迫使意方承认其独立。",
+    "source": "https://www.history.com/articles/battle-adwa-ethiopia-africa-colonization"
+  },
+  {
+    "year": 1917,
+    "name": "十月革命推翻临时政府",
+    "place": "彼得格勒",
+    "lon": 30.31,
+    "lat": 59.94,
+    "people": "列宁、彼得格勒苏维埃军事革命委员会",
+    "text": "士兵、水兵和工人先控制桥梁、车站与通信设施，再进入冬宫逮捕临时政府成员。布尔什维克掌权。按当时俄国使用的儒略历，这场十一月的革命发生在十月。",
+    "source": "https://tile.loc.gov/storage-services/master/gmd/gmd7/g7001/g7001s/2017588308.pdf#page=6"
+  },
+  {
+    "year": 1945,
+    "name": "日本签署投降书",
+    "place": "东京湾",
+    "lon": 139.76,
+    "lat": 35.35,
+    "people": "重光葵、梅津美治郎、麦克阿瑟、盟国代表",
+    "text": "日本于八月宣布接受《波茨坦公告》。九月二日，日本政府和大本营代表登上东京湾的“密苏里”号，在盟国代表面前签字，第二次世界大战正式结束。",
+    "source": "https://www.archives.gov/milestone-documents/surrender-of-japan"
+  },
+  {
+    "year": 1945,
+    "name": "签署《联合国宪章》",
+    "place": "旧金山",
+    "lon": -122.419,
+    "lat": 37.78,
+    "people": "旧金山会议各国代表",
+    "text": "各国代表在旧金山商定联合国的组织与权责，六月签署宪章。十月，宪章在达到批准条件后生效，联合国正式成立。",
+    "source": "https://www.un.org/en/about-us/un-charter"
+  }
+]

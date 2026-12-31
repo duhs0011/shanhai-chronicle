@@ -85,6 +85,8 @@ const dialogStart = eventStyles.indexOf('#event-list,#story-notes');
 const adaptive = eventStyles.indexOf('@media(max-width:680px)');
 if (layoutStart<0 || dialogStart<layoutStart || adaptive<dialogStart) throw new Error('Missing directory styles');
 const sections = {
+  'atlas-navigation':css(read('../linked.css')),
+  'atlas-switch':script(read('../bridge.js')),
   'mobile-style':css(read('mobile.css'),read('ruler.css'),read('lookup.css')),
   'mobile-runtime':script(sources(['ruler.js','lookup.js','mobile.js'])),
   'mobile-relief':script(sources(['relief.js'])),
